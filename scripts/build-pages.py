@@ -58,6 +58,7 @@ CATEGORY_MAP: dict[str, str] = {
     "reviewing-code-security": "build",
     "auditing-egress-and-telemetry": "build",
     "auditing-privilege-and-writes": "build",
+    "vetting-unfamiliar-repos": "build",
     "engineering-for-determinism": "build",
     "nix-environments": "build",
     "layered-verification-gates": "verify",

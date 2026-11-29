@@ -51,6 +51,7 @@ Unsure? `right-sizing-process`.
 | add a wait/poll handler to a request/serve loop | `keeping-event-loops-responsive` |
 | handle auth, sessions, crypto, input, exploits | `security-best-practices` |
 | security-review a diff: telemetry/egress, writes/privilege | `reviewing-code-security`, `auditing-egress-and-telemetry`, `auditing-privilege-and-writes` |
+| understand an unfamiliar repo and check if it is safe to run | `vetting-unfamiliar-repos` |
 | see flaky or churning output | `engineering-for-determinism` |
 | decouple business logic, set module boundaries | `architecture-best-practices` |
 | configure reproducible dev envs or Nix flakes | `nix-environments` |

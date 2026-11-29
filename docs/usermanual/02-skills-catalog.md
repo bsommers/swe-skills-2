@@ -2,7 +2,7 @@
 
 [← Back to User Manual](README.md) · [← Previous: Getting Started](01-getting-started.md) · [Next: Hooks & Context Guards →](03-hooks-and-context-guards.md)
 
-This chapter provides a structured breakdown of the **74 skills** in `swe-skills`, organized into seven functional domains.
+This chapter provides a structured breakdown of the **79 skills** in `swe-skills`, organized into seven functional domains.
 
 ---
 
@@ -88,6 +88,7 @@ Every skill adheres to strict authoring principles:
 | [`reviewing-code-security`](../../skills/reviewing-code-security/SKILL.md) | A diff or codebase needs a security review and it is unclear which checks apply; routes by diff signals to the egress, privilege, dependency, trust-boundary, parsing and resource-bound audits. | One merged, severity-graded findings list with stated coverage. |
 | [`auditing-egress-and-telemetry`](../../skills/auditing-egress-and-telemetry/SKILL.md) | Hunting hidden outbound traffic, telemetry, fingerprinting, secret/PII collection, install- or build-time code, and suspicious dependencies in a diff. | Per-language search recipes, destination/payload/consent classification, findings. |
 | [`auditing-privilege-and-writes`](../../skills/auditing-privilege-and-writes/SKILL.md) | Hunting writes outside the project, rc/ssh/cron edits, permission and temp-file races, traversal, spawning, `unsafe`, local servers, token quality and leakage. | Per-language recipes, severity rubric, findings. |
+| [`vetting-unfamiliar-repos`](../../skills/vetting-unfamiliar-repos/SKILL.md) | Handed an unfamiliar, newly cloned, or untrusted repository and asked what it does or whether it is safe to build or run before executing its code, binaries, installers, or tests. | Read-only static triage across egress, execution/obfuscation, and persistence/listeners producing a what-it-does summary, safety verdict, caveats, and coverage statement. |
 | [`engineering-for-determinism`](../../skills/engineering-for-determinism/SKILL.md) | Results differ between runs or machines, tests are flaky, generated files churn in diffs, simulated data must be reproducible, or ground-truth files risk being hand-edited and drifting from their generator. | Bit-for-bit reproducible runs (sorted keys, fixed seeds, UTC timestamps). |
 | [`nix-environments`](../../skills/nix-environments/SKILL.md) | Configuring reproducible development environments, hermetic build toolchains, or system-level dependencies with Nix flakes or devShells, especially when a project requires native C libraries or cross-compiler tools alongside language package managers. | 3-tier environment hierarchy (Hermetic Nix → Native Toolchain → Container/CI fallback) with hybrid `flake.nix`. |
 
