@@ -15,7 +15,12 @@ stdin and writes the hook's JSON output on stdout:
   report        Not a hook: print context use as text (status lines, debugging).
 
 Configuration (all optional, env vars):
-  SWE_SKILLS_CONTEXT_LIMIT            context window in tokens (default 200000)
+  SWE_SKILLS_CONTEXT_LIMIT            context window in tokens, or `auto` (default auto). Auto detects:
+                                      payload window size field > model id marker ([1m], -1m) in the
+                                      payload / transcript / ANTHROPIC_MODEL > observed use above 200k
+                                      (bumps to 1M) > 200000. A numeric value always wins, but is still
+                                      bumped to the next tier if observed use exceeds it, so the percentage
+                                      never passes 100 because the limit was underestimated.
   SWE_SKILLS_CONTEXT_PCT              first nudge at this %% used (default 70)
   SWE_SKILLS_CONTEXT_PCT_STEP         re-nudge every N more %% (default 10)
   SWE_SKILLS_IDLE_MINUTES             idle gap before cold-cache resume nudge (default 30)
@@ -150,11 +155,111 @@ def context_used(transcript_path):
     return used
 
 
+# ------------------------------------------------------------ context limit
+
+DEFAULT_LIMIT = 200000
+LIMIT_TIERS = (200000, 1000000)
+_ONE_M_MARKERS = ("[1m]", "-1m", "_1m", "1m-context", "1m context")
+
+
+def _num(v):
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        return None
+    return n if n > 0 else None
+
+
+def payload_window(payload):
+    """Window size (tokens) stated explicitly in the hook payload, or None."""
+    if not isinstance(payload, dict):
+        return None
+    for key in ("context_window_size", "context_window_tokens", "max_context_tokens"):
+        n = _num(payload.get(key))
+        if n:
+            return n
+    cw = payload.get("context_window")
+    if isinstance(cw, dict):
+        return _num(cw.get("context_window_size") or cw.get("size") or cw.get("limit"))
+    return _num(cw)
+
+
+def model_ids(payload, transcript_path):
+    """Candidate model id strings: payload, last transcript assistant turn, env."""
+    ids = []
+    m = payload.get("model") if isinstance(payload, dict) else None
+    if isinstance(m, dict):
+        ids += [m.get("id"), m.get("name"), m.get("display_name")]
+    else:
+        ids.append(m)
+    if transcript_path:
+        try:
+            lines = Path(transcript_path).read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            lines = []
+        for line in reversed(lines):
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(rec, dict) or rec.get("type") != "assistant" or rec.get("isSidechain"):
+                continue
+            mid = (rec.get("message") or {}).get("model")
+            if mid and mid != "<synthetic>":
+                ids.append(mid)
+                break
+    ids.append(os.environ.get("ANTHROPIC_MODEL"))
+    return [i.lower() for i in ids if isinstance(i, str) and i]
+
+
+def next_tier(used):
+    for t in LIMIT_TIERS:
+        if used <= t:
+            return t
+    return max(LIMIT_TIERS[-1], used)
+
+
+def resolve_limit(payload, used, transcript_path=None):
+    """Return (limit, how). Never returns a limit below `used`."""
+    how = None
+    limit = None
+    raw = os.environ.get("SWE_SKILLS_CONTEXT_LIMIT", "").strip().lower()
+    if raw and raw != "auto":
+        limit = _num(raw)
+        how = "env" if limit else None
+    if limit is None:
+        limit = payload_window(payload)
+        how = "payload" if limit else None
+    if limit is None:
+        ids = model_ids(payload, transcript_path)
+        if any(mk in i for i in ids for mk in _ONE_M_MARKERS):
+            limit, how = 1000000, "model-1m-marker"
+    if limit is None:
+        limit, how = DEFAULT_LIMIT, "default"
+    if used is not None and used > limit:
+        new = next_tier(used)
+        if new <= limit:  # past every tier: grow to used so pct stays <= 100
+            new = used
+        if env_flag("SWE_SKILLS_CONTEXT_GUARD_DEBUG", False):
+            sys.stderr.write(
+                f"[context guard] used {used} > limit {limit} ({how}); bumping limit to {new}\n")
+        limit, how = new, how + "+bumped"
+    return max(limit, 1), how
+
+
+def safe_limit(payload, used, transcript_path=None):
+    try:
+        return resolve_limit(payload, used, transcript_path)
+    except Exception:  # fail open: fall back to the classic default
+        return max(DEFAULT_LIMIT, used or 0, 1), "fallback"
+
+
 def pct_used(payload):
-    used = context_used(payload.get("transcript_path"))
+    tpath = payload.get("transcript_path")
+    used = context_used(tpath)
     if used is None:
         return None, None
-    limit = max(env_int("SWE_SKILLS_CONTEXT_LIMIT", 200000), 1)
+    limit, _ = safe_limit(payload, used, tpath)
     return used, used * 100.0 / limit
 
 
@@ -248,8 +353,10 @@ def cmd_nudge(payload):
     used, ts = last_turn_stats(tpath)
     if used is None:
         return 0
-    limit = max(env_int("SWE_SKILLS_CONTEXT_LIMIT", 200000), 1)
-    pct = used * 100.0 / limit
+    limit, how = safe_limit(payload, used, tpath)
+    pct = min(used * 100.0 / limit, 100.0)
+    if env_flag("SWE_SKILLS_CONTEXT_GUARD_DEBUG", False):
+        sys.stderr.write(f"[context guard] used={used} limit={limit} ({how}) pct={pct:.1f}\n")
     turns = assistant_turns(tpath)
 
     first = env_int("SWE_SKILLS_CONTEXT_PCT", 70)
@@ -482,6 +589,7 @@ def cmd_preinvocation(payload):
 def cmd_report(payload):
     tpath = payload.get("transcript_path")
     used, pct = pct_used(payload)
+    limit, how = safe_limit(payload, used, tpath) if used is not None else (None, None)
     idle_min = idle_minutes(tpath)
     turns = assistant_turns(tpath)
     cwd = payload.get("cwd") or os.getcwd()
@@ -490,7 +598,7 @@ def cmd_report(payload):
         print("context: unknown (no usage found in transcript)")
     else:
         idle_str = f", idle {idle_min:.0f}m" if idle_min is not None else ""
-        print(f"context: {used} tokens, {pct:.0f}% of {env_int('SWE_SKILLS_CONTEXT_LIMIT', 200000)}, {turns} turns{idle_str}")
+        print(f"context: {used} tokens, {pct:.0f}% of {limit} [{how}], {turns} turns{idle_str}")
     cp = newest_checkpoint(cwd)
     cp_fresh = newest_checkpoint(cwd, fresh_min * 60)
     if cp:

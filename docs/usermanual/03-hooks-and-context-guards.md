@@ -105,7 +105,7 @@ All settings can be customized via environment variables:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SWE_SKILLS_CONTEXT_LIMIT` | `200000` | Context window size in tokens for percentage calculations. |
+| `SWE_SKILLS_CONTEXT_LIMIT` | `auto` | Context window in tokens for percentages, or `auto` to detect (payload field, `[1m]` model marker, else 200000, bumped to 1M if use exceeds 200k). |
 | `SWE_SKILLS_CONTEXT_PCT` | `70` | Transcript percentage at which the initial nudge fires. |
 | `SWE_SKILLS_CONTEXT_PCT_STEP` | `10` | Frequency of follow-up nudges (+N% used). |
 | `SWE_SKILLS_AGY_STEP_LIMIT` | `50` | Step count threshold for Antigravity PreInvocation nudge. |

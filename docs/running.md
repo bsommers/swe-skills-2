@@ -96,7 +96,7 @@ All configuration settings are optional and controlled via environment variables
 
 | Variable | Default | Purpose |
 |---|:---:|---|
-| `SWE_SKILLS_CONTEXT_LIMIT` | `200000` | Context window ceiling in tokens. |
+| `SWE_SKILLS_CONTEXT_LIMIT` | `auto` | Context window ceiling in tokens, or `auto` to detect it (1M if the model id has `[1m]` or use exceeds 200k). |
 | `SWE_SKILLS_CONTEXT_PCT` | `70` | Threshold percentage to trigger first capacity compaction nudge. |
 | `SWE_SKILLS_CONTEXT_PCT_STEP` | `10` | Incremental percentage to re-nudge. |
 | `SWE_SKILLS_CHECKPOINT_CADENCE_TURNS` | `12` | Periodic assistant-turn interval in Claude Code to nudge for a checkpoint when none is fresh (`0` disables). |

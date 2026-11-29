@@ -42,7 +42,7 @@ class GuardCase(unittest.TestCase):
         e = dict(os.environ)
         e.pop("SWE_SKILLS_CHECKPOINT_GLOBS", None)
         e["SWE_SKILLS_CONTEXT_GUARD_STATE_DIR"] = str(self.state)
-        e["SWE_SKILLS_CONTEXT_LIMIT"] = e.get("SWE_SKILLS_CONTEXT_LIMIT", "200000")
+        e["SWE_SKILLS_CONTEXT_LIMIT"] = "200000"
         e.update({k: str(v) for k, v in env.items()})
         return subprocess.run(
             [sys.executable, str(GUARD), cmd], input=json.dumps(payload),
@@ -326,6 +326,65 @@ class GuardCase(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("DRY: agy", r.stdout)
         self.assertIn(str(cp), r.stdout)
+
+
+class LimitDetectionCase(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        sys.path.insert(0, str(GUARD.parent))
+        import context_guard
+        self.g = context_guard
+        self._env = dict(os.environ)
+        os.environ.pop("SWE_SKILLS_CONTEXT_LIMIT", None)
+        os.environ.pop("ANTHROPIC_MODEL", None)
+        self.addCleanup(lambda: (os.environ.clear(), os.environ.update(self._env)))
+
+    def test_explicit_env_wins(self):
+        os.environ["SWE_SKILLS_CONTEXT_LIMIT"] = "500000"
+        self.assertEqual(self.g.resolve_limit({"model": "claude-x[1m]"}, 100000), (500000, "env"))
+
+    def test_auto_value_is_detection(self):
+        os.environ["SWE_SKILLS_CONTEXT_LIMIT"] = "auto"
+        self.assertEqual(self.g.resolve_limit({}, 1000)[0], 200000)
+
+    def test_one_m_model_marker(self):
+        self.assertEqual(self.g.resolve_limit({"model": {"id": "claude-opus-4-7[1m]"}}, 160000)[0], 1000000)
+
+    def test_one_m_marker_from_transcript(self):
+        t = self.dir / "t.jsonl"
+        t.write_text(json.dumps({"type": "assistant", "message": {"model": "claude-x[1m]"}}) + "\n")
+        self.assertEqual(self.g.resolve_limit({}, 1000, str(t))[0], 1000000)
+
+    def test_payload_window_field(self):
+        self.assertEqual(self.g.resolve_limit({"context_window": {"context_window_size": 1000000}}, 5)[0], 1000000)
+
+    def test_over_limit_bumps_to_next_tier(self):
+        limit, how = self.g.resolve_limit({}, 320000)
+        self.assertEqual(limit, 1000000)
+        self.assertIn("bumped", how)
+        limit, _ = self.g.resolve_limit({}, 1500000)
+        self.assertGreaterEqual(limit, 1500000)
+
+    def test_over_limit_bump_applies_to_env_too(self):
+        os.environ["SWE_SKILLS_CONTEXT_LIMIT"] = "200000"
+        self.assertEqual(self.g.resolve_limit({}, 300000)[0], 1000000)
+
+    def test_default_fallback(self):
+        self.assertEqual(self.g.resolve_limit({}, 1000), (200000, "default"))
+
+    def test_garbage_payload_fails_open(self):
+        for bad in ({"model": 5, "context_window": "x"}, {"model": [1], "context_window_size": -3}, {}):
+            limit, _ = self.g.safe_limit(bad, 10, "/nonexistent")
+            self.assertEqual(limit, 200000)
+        os.environ["SWE_SKILLS_CONTEXT_LIMIT"] = "garbage"
+        self.assertEqual(self.g.safe_limit({}, 10)[0], 200000)
+
+    def test_report_pct_never_over_100(self):
+        t = transcript(self.dir / "t.jsonl", 320000)
+        _, pct = self.g.pct_used({"transcript_path": str(t)})
+        self.assertLess(pct, 100.0)
 
 
 class InstallerCase(unittest.TestCase):

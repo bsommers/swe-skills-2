@@ -53,7 +53,7 @@ Environment variables, all optional:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SWE_SKILLS_CONTEXT_LIMIT` | `200000` | Context window size in tokens |
+| `SWE_SKILLS_CONTEXT_LIMIT` | `auto` | Context window in tokens, or `auto` (payload field, `[1m]` model marker, then 200000; bumped to 1M if use exceeds 200k) |
 | `SWE_SKILLS_CONTEXT_PCT` | `70` | First nudge at this percent used |
 | `SWE_SKILLS_CONTEXT_PCT_STEP` | `10` | Re-nudge every N more percent |
 | `SWE_SKILLS_IDLE_MINUTES` | `30` | Idle minutes before cold-cache resume nudge (`0` disables) |
@@ -89,8 +89,10 @@ scripts/chain-session.sh --agy --max-sessions 5
 - Token use comes from the last main-thread assistant turn in the transcript; subagent
   (`isSidechain`) turns are ignored, since they don't consume the main window. The transcript is
   written asynchronously, so the reading can lag by a turn.
-- The context limit isn't in the transcript. If your model's window isn't 200k, set
-  `SWE_SKILLS_CONTEXT_LIMIT`, or the percentages will be wrong.
+- The window size isn't recorded in the transcript. The guard auto-detects it: a window-size field in
+  the payload, a `[1m]` marker in the model id (payload, transcript, `ANTHROPIC_MODEL`), else 200000;
+  if observed use exceeds the limit it bumps to 1M (percentages never exceed 100). Set
+  `SWE_SKILLS_CONTEXT_LIMIT` to a number to force a size; `auto` is the default.
 - The installed commands embed absolute paths to this repo and to the Python that ran the installer.
   Re-run the installer after moving the repo.
 - Tests: `python3 -m unittest discover tests`.
