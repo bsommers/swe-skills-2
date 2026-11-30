@@ -10,7 +10,7 @@ Nothing here is active until you install it.
 | `preinvocation` | `PreInvocation` (agy) | Runs before model generation in Antigravity. Fires a **periodic checkpoint reminder** every `25` steps without a fresh `<20m` checkpoint (`SWE_SKILLS_CHECKPOINT_CADENCE_STEPS`), and fires a **session-reset nudge** when session steps (default 50), transcript size, or idle gap (default 30 min) exceeds limits. |
 | `pretooluse` | `PreToolUse` (agy) | Intercepts `invoke_subagent` calls. Evaluates prompt and role complexity, automatically overwriting `Model` (`pro`, `flash`, `flash_lite`) to conserve tokens. |
 | `precompact` | `PreCompact` | On a **manual** `/compact` with no checkpoint touched in the last 20 min, exits 2 to block and says what to do. On **auto**-compaction it never blocks: the window is already full and the agent gets no turn to checkpoint, so blocking would stall the session. |
-| `sessionstart` | `SessionStart` (`compact`, `clear`, `resume`) | Injects the newest checkpoint plus the skill's verify-continuity instructions. With no checkpoint after a reset, it says so, and tells the agent to ask rather than reconstruct. |
+| `sessionstart` | `SessionStart` (`compact`, `clear`, `resume`) — also Cursor `sessionStart` | Injects the newest checkpoint plus verify-continuity instructions. Claude/agy: `hookSpecificOutput` / inject steps. Cursor: JSON `additional_context`. With no checkpoint after a reset, says so and tells the agent to ask rather than reconstruct. |
 | `pre-commit` | Git `pre-commit` | Blocks git commits containing absolute home paths, unmasked secrets/keys, manifest version mismatches, skill linter failures, or a duplicate `docs/CHANGELOG.md` (`git_pre_commit.py`). |
 
 `scripts/hooks/context_guard.py report` prints current use and the checkpoint it found — useful in a
@@ -22,6 +22,8 @@ status line or when checking configuration.
 scripts/hooks/install-hooks.py --claude              # ~/.claude/settings.json
 scripts/hooks/install-hooks.py --claude --project .  # this repo's .claude/settings.json
 scripts/hooks/install-hooks.py --agy                 # Antigravity (SessionStart and PreInvocation)
+scripts/hooks/install-hooks.py --cursor              # project .cursor/hooks.json (cwd or --project DIR)
+scripts/hooks/install-hooks.py --cursor-user         # user .cursor/hooks.json
 scripts/hooks/install-hooks.py --git                 # .git/hooks/pre-commit
 ```
 
@@ -47,13 +49,31 @@ ephemeral checkpoint reminder when context grows large, while `SessionStart` inj
 checkpoint on startup or reset. `--agy` writes `hooks.json` at the plugin root and gitignores it,
 so installing the plugin never turns hooks on for someone who did not ask.
 
+## Cursor
+
+`--cursor` merges `sessionStart`, `beforeSubmitPrompt`, and `preCompact` entries into `.cursor/hooks.json` (project). `--cursor-user` does the same under the user config. Flags are independent and combinable with `--claude` / `--agy`.
+
+| CLI arg | Cursor event | Emit shape |
+|---|---|---|
+| `sessionstart` | `sessionStart` | `{"additional_context": "..."}` |
+| `nudge` | `beforeSubmitPrompt` | `{"continue": true, "user_message": "..."}` (user-visible; no silent agent inject) |
+| `precompact` | `preCompact` | `{"user_message": "..."}` only — **observe-only**, always exit 0 (never exit 2) |
+
+`preCompact` may carry `context_window_size` and `context_tokens` in the hook payload; the guard prefers those over transcript scraping when computing percent used. Manual compaction is not blocked on Cursor (unlike Claude Code manual `/compact` without a fresh checkpoint).
+
+`context_guard.py report` includes `cursor=installed|missing` for project and user hook files.
+
+### Window auto-detect (all harnesses)
+
+Resolution order: explicit env (`SWE_SKILLS_CONTEXT_LIMIT` number) → payload `context_window_size` (and nested window aliases) → model-id defaults → `[1m]`-style markers → default **200000**. Tier bumps when use exceeds limit use expanded steps (e.g. 200k → 256k → 272k → 300k → 500k → 1M) so reported percent never exceeds 100. Known examples: Composer ~200k; Grok family ~256k unless max/long-context is indicated; GPT-5 family markers ~272k; Anthropic 1m markers → 1M.
+
 ## Configure
 
 Environment variables, all optional:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SWE_SKILLS_CONTEXT_LIMIT` | `auto` | Context window in tokens, or `auto` (payload field, `[1m]` model marker, then 200000; bumped to 1M if use exceeds 200k) |
+| `SWE_SKILLS_CONTEXT_LIMIT` | `auto` | Context window in tokens, or `auto` (payload `context_window_size`, model-id table, `[1m]` marker, default 200000; bump through tier ladder if use exceeds limit) |
 | `SWE_SKILLS_CONTEXT_PCT` | `70` | First nudge at this percent used |
 | `SWE_SKILLS_CONTEXT_PCT_STEP` | `10` | Re-nudge every N more percent |
 | `SWE_SKILLS_IDLE_MINUTES` | `30` | Idle minutes before cold-cache resume nudge (`0` disables) |
@@ -89,10 +109,7 @@ scripts/chain-session.sh --agy --max-sessions 5
 - Token use comes from the last main-thread assistant turn in the transcript; subagent
   (`isSidechain`) turns are ignored, since they don't consume the main window. The transcript is
   written asynchronously, so the reading can lag by a turn.
-- The window size isn't recorded in the transcript. The guard auto-detects it: a window-size field in
-  the payload, a `[1m]` marker in the model id (payload, transcript, `ANTHROPIC_MODEL`), else 200000;
-  if observed use exceeds the limit it bumps to 1M (percentages never exceed 100). Set
-  `SWE_SKILLS_CONTEXT_LIMIT` to a number to force a size; `auto` is the default.
+- The window size isn't always in the transcript. The guard auto-detects via payload fields (including Cursor `context_window_size` / `context_tokens`), model-id defaults, `[1m]` markers, else 200000; if observed use exceeds the limit it bumps along the tier ladder (percentages never exceed 100). Set `SWE_SKILLS_CONTEXT_LIMIT` to a number to force a size; `auto` is the default.
 - The installed commands embed absolute paths to this repo and to the Python that ran the installer.
   Re-run the installer after moving the repo.
 - Tests: `python3 -m unittest discover tests`.
