@@ -36,9 +36,9 @@ flowchart TD
     subgraph SkillTaxonomy["4. Domain Skill Library (79 Skills)"]
         FramePlan["Entry, Frame, Plan, Tools & Test Matrix (11)"]
         ArchDomain["Architecture & Tri-OS Drivers (12)"]
-        BuildDomain["Build, AI Loops, Security & Local CI (17)"]
-        VerifyDomain["Verify, Coverage & Browser QA (9)"]
-        CollabDomain["Collaborate, Docs, Graphics & Release (20)"]
+        BuildDomain["Build, AI Loops, Security & Local CI (21)"]
+        VerifyDomain["Verify, Coverage & Browser QA (10)"]
+        CollabDomain["Collaborate, Docs, Graphics & Release (25)"]
     end
 
     subgraph IsolationLayer["5. Subagent Log Isolation & 8-Tier Runner"]

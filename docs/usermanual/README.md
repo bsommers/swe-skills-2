@@ -51,9 +51,9 @@ flowchart TD
         Plan["Frame & Plan (9)"]
         Arch["Architecture & Modeling (12)"]
         AI["AI Systems & Loops (3)"]
-        Build["Build & Generation (14)"]
-        Verify["Verify & Measure (9)"]
-        Ops["Collaborate, Docs & Ops (20)"]
+        Build["Build & Generation (18)"]
+        Verify["Verify & Measure (10)"]
+        Ops["Collaborate, Docs & Ops (25)"]
     end
 
     subgraph RuntimeHooks["Context Guards & Verification"]
