@@ -39,9 +39,25 @@ body {
 }
 ```
 
-## 3. Automated HTML Asset Link Verification
+## 3. Documentation Hub — in-page Markdown render + raw download
 
-Test in `tests/` that every local `src="..."` and `href="..."` in `docs/index.html` resolves on disk:
+Required UI on the Pages landing page (`docs/index.html`):
+
+1. **Viewer panel** (`#md-viewer`) loaded by `docs/assets/js/md-viewer.js` (ES module).
+2. Fetch relative `.md` → parse GFM (`marked`) → sanitize (`DOMPurify`) → inject into `#md-body`.
+3. Deep link: `?doc=purpose.md`.
+4. Toolbar: **Download raw .md** (`download` attribute and/or `raw.githubusercontent.com/...`), plus optional GitHub blob link.
+5. Hub cards use `data-md="<path>.md"`; keep download links as sibling anchors (never nest `<a>` in `<a>`).
+
+Example script tag:
+
+```html
+<script type="module" src="assets/js/md-viewer.js"></script>
+```
+
+## 4. Automated HTML Asset Link Verification
+
+Test in `tests/` that every local `src="..."` and `href="..."` in `docs/index.html` resolves on disk (skip `?doc=` query-only hrefs; assert `assets/js/md-viewer.js` exists):
 
 ```python
 import re

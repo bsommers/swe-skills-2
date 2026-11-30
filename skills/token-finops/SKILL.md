@@ -83,7 +83,7 @@ Include a compact status line on every turn:
 `[BUDGET STATS: Used: 0.021 MTok ($0.0315) / Alloc: 0.068 MTok ($0.1020) | Context: 18,400 tok | Status: ON-TRACK]`
 
 - **Warning Threshold**: When spend crosses **70% of allocated budget ($Y_1$)**, flag status as `WARNING`.
-- **Warning Action**: Pause execution, dump session checkpoint to scratchpad, and recommend compaction (`/compact`) or session reset.
+- **Warning Action**: Pause execution, write `docs/CHECKPOINT.md`, and recommend the **harness shrink action**: Claude `/compact` or `/clear`, `agy` fresh session (`/exit` / New Chat), Cursor **New Chat** after checkpoint (not `/compact` alone).
 
 ---
 

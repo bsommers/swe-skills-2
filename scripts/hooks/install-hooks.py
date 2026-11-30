@@ -9,6 +9,8 @@ and gitignores it, so installing the plugin never activates hooks for anyone who
 Usage:
   scripts/hooks/install-hooks.py --claude [--project DIR] [--dry-run] [--uninstall]
   scripts/hooks/install-hooks.py --agy    [--dry-run] [--uninstall]
+  scripts/hooks/install-hooks.py --cursor [--project DIR] [--dry-run] [--uninstall]
+  scripts/hooks/install-hooks.py --cursor-user [--dry-run] [--uninstall]
 Stdlib only; idempotent; existing settings are backed up next to the file.
 """
 import argparse
@@ -45,6 +47,10 @@ def router_entry(cmd, runner="uv run --no-project"):
     return {"type": "command", "command": f"{runner} {ROUTER} {cmd}"}
 
 
+def cursor_entry(cmd, runner="uv run --no-project"):
+    return {"command": f"{runner} {GUARD} {cmd}"}
+
+
 def claude_hooks(runner="uv run --no-project"):
     return {
         "UserPromptSubmit": [{"hooks": [entry("nudge", runner)]}],
@@ -72,6 +78,18 @@ def agy_hooks(runner="uv run --no-project"):
             ],
         }
     }
+
+
+def cursor_hooks(runner="uv run --no-project"):
+    return {
+        "sessionStart": [cursor_entry("sessionstart", runner)],
+        "beforeSubmitPrompt": [cursor_entry("nudge", runner)],
+        "preCompact": [cursor_entry("precompact", runner)],
+    }
+
+
+def strip_cursor_ours(entries):
+    return [e for e in (entries or []) if MARK not in str(e.get("command", ""))]
 
 
 def strip_ours(groups):
@@ -140,6 +158,38 @@ def install_agy(uninstall, dry, runner="uv run --no-project"):
     return 0
 
 
+def install_cursor(path, uninstall, dry, runner="uv run --no-project"):
+    settings = {"version": 1}
+    if path.exists():
+        try:
+            settings = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            print(f"error: {path} is not valid JSON; fix it first", file=sys.stderr)
+            return 1
+    settings.setdefault("version", 1)
+    hooks = settings.get("hooks") or {}
+    for event, entries in cursor_hooks(runner).items():
+        existing = strip_cursor_ours(hooks.get(event) or [])
+        hooks[event] = existing if uninstall else existing + entries
+        if not hooks[event]:
+            hooks.pop(event)
+    if hooks:
+        settings["hooks"] = hooks
+    else:
+        settings.pop("hooks", None)
+    body = json.dumps(settings, indent=2) + "\n"
+    verb = "uninstall from" if uninstall else "install into"
+    if dry:
+        print(f"DRY: would {verb} {path}:\n{body}")
+        return 0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        shutil.copy2(path, path.with_suffix(path.suffix + ".bak"))
+    path.write_text(body, encoding="utf-8")
+    print(f"{'removed context-guard hooks from' if uninstall else 'wrote context-guard hooks to'} {path}")
+    return 0
+
+
 def install_git(uninstall, dry, runner="uv run --no-project"):
     hook_script = f"#!/usr/bin/env bash\nexec {runner} {GIT_GUARD}\n"
     if uninstall:
@@ -166,6 +216,8 @@ def main():
     ap.add_argument("--claude", action="store_true", help="install into Claude Code settings.json")
     ap.add_argument("--agy", action="store_true", help="install into the Antigravity plugin root")
     ap.add_argument("--git", action="store_true", help="install git pre-commit hook into .git/hooks/pre-commit")
+    ap.add_argument("--cursor", action="store_true", help="install into project .cursor/hooks.json")
+    ap.add_argument("--cursor-user", action="store_true", help="install into ~/.cursor/hooks.json")
     ap.add_argument("--uv", dest="use_uv", action="store_const", const=True, default=None,
                     help="use 'uv run' to execute hooks (default if uv is on PATH)")
     ap.add_argument("--no-uv", dest="use_uv", action="store_const", const=False, default=None,
@@ -174,8 +226,8 @@ def main():
     ap.add_argument("--uninstall", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    if not (a.claude or a.agy or a.git):
-        ap.error("choose --claude, --agy, and/or --git")
+    if not (a.claude or a.agy or a.git or a.cursor or a.cursor_user):
+        ap.error("choose --claude, --agy, --git, --cursor, and/or --cursor-user")
     runner = resolve_runner(a.use_uv)
     rc = 0
     if a.claude:
@@ -186,6 +238,13 @@ def main():
         rc |= install_agy(a.uninstall, a.dry_run, runner)
     if a.git:
         rc |= install_git(a.uninstall, a.dry_run, runner)
+    if a.cursor:
+        base = Path(a.project).expanduser() if a.project else Path.cwd()
+        path = base / ".cursor" / "hooks.json"
+        rc |= install_cursor(path, a.uninstall, a.dry_run, runner)
+    if a.cursor_user:
+        path = Path.home() / ".cursor" / "hooks.json"
+        rc |= install_cursor(path, a.uninstall, a.dry_run, runner)
     return rc
 
 

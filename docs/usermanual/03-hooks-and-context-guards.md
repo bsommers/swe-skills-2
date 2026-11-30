@@ -94,7 +94,7 @@ The pre-commit guard [`scripts/hooks/git_pre_commit.py`](../../scripts/hooks/git
 1. **Absolute Home Paths:** Rejects any staged file containing hardcoded machine home paths (`$HOME` or user directory paths), enforcing portability (`keeping-repos-portable`).
 2. **Secret & Key Leakage:** Rejects unmasked private keys (`BEGIN PRIVATE KEY`), AWS/GitHub API tokens, and secret patterns.
 3. **Manifest Version Parity:** Verifies that version strings match exactly across `plugin.json`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and `.claude-plugin/marketplace.json`.
-4. **Skill Linter Compliance:** Executes `lint-skills.py` to ensure all 78 skills pass frontmatter and word count validation.
+4. **Skill Linter Compliance:** Executes `lint-skills.py` to ensure all 79 skills pass frontmatter and word count validation.
 5. **Single Changelog:** Rejects a staged `docs/CHANGELOG.md`; the root `CHANGELOG.md` is the only changelog, so a second copy would drift out of date.
 
 ---
@@ -105,7 +105,7 @@ All settings can be customized via environment variables:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SWE_SKILLS_CONTEXT_LIMIT` | `200000` | Context window size in tokens for percentage calculations. |
+| `SWE_SKILLS_CONTEXT_LIMIT` | `auto` | Context window in tokens for percentages, or `auto` to detect (payload field, `[1m]` model marker, else 200000, bumped to 1M if use exceeds 200k). |
 | `SWE_SKILLS_CONTEXT_PCT` | `70` | Transcript percentage at which the initial nudge fires. |
 | `SWE_SKILLS_CONTEXT_PCT_STEP` | `10` | Frequency of follow-up nudges (+N% used). |
 | `SWE_SKILLS_AGY_STEP_LIMIT` | `50` | Step count threshold for Antigravity PreInvocation nudge. |

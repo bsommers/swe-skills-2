@@ -41,8 +41,10 @@ class GuardCase(unittest.TestCase):
     def run_guard(self, cmd, payload, **env):
         e = dict(os.environ)
         e.pop("SWE_SKILLS_CHECKPOINT_GLOBS", None)
+        for k in ("CURSOR_AGENT", "CURSOR_TRACE_ID", "SWE_HARNESS"):
+            e.pop(k, None)
         e["SWE_SKILLS_CONTEXT_GUARD_STATE_DIR"] = str(self.state)
-        e["SWE_SKILLS_CONTEXT_LIMIT"] = e.get("SWE_SKILLS_CONTEXT_LIMIT", "200000")
+        e["SWE_SKILLS_CONTEXT_LIMIT"] = "200000"
         e.update({k: str(v) for k, v in env.items()})
         return subprocess.run(
             [sys.executable, str(GUARD), cmd], input=json.dumps(payload),
@@ -326,6 +328,160 @@ class GuardCase(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("DRY: agy", r.stdout)
         self.assertIn(str(cp), r.stdout)
+
+
+class LimitDetectionCase(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        sys.path.insert(0, str(GUARD.parent))
+        import context_guard
+        self.g = context_guard
+        self._env = dict(os.environ)
+        os.environ.pop("SWE_SKILLS_CONTEXT_LIMIT", None)
+        os.environ.pop("ANTHROPIC_MODEL", None)
+        self.addCleanup(lambda: (os.environ.clear(), os.environ.update(self._env)))
+
+    def test_explicit_env_wins(self):
+        os.environ["SWE_SKILLS_CONTEXT_LIMIT"] = "500000"
+        self.assertEqual(self.g.resolve_limit({"model": "claude-x[1m]"}, 100000), (500000, "env"))
+
+    def test_auto_value_is_detection(self):
+        os.environ["SWE_SKILLS_CONTEXT_LIMIT"] = "auto"
+        self.assertEqual(self.g.resolve_limit({}, 1000)[0], 200000)
+
+    def test_one_m_model_marker(self):
+        self.assertEqual(self.g.resolve_limit({"model": {"id": "claude-opus-4-7[1m]"}}, 160000)[0], 1000000)
+
+    def test_one_m_marker_from_transcript(self):
+        t = self.dir / "t.jsonl"
+        t.write_text(json.dumps({"type": "assistant", "message": {"model": "claude-x[1m]"}}) + "\n")
+        self.assertEqual(self.g.resolve_limit({}, 1000, str(t))[0], 1000000)
+
+    def test_payload_window_field(self):
+        self.assertEqual(self.g.resolve_limit({"context_window": {"context_window_size": 1000000}}, 5)[0], 1000000)
+
+    def test_over_limit_bumps_to_next_tier(self):
+        limit, how = self.g.resolve_limit({}, 320000)
+        self.assertEqual(limit, 500000)
+        self.assertIn("bumped", how)
+        limit, _ = self.g.resolve_limit({}, 1500000)
+        self.assertGreaterEqual(limit, 1500000)
+
+    def test_over_limit_bump_applies_to_env_too(self):
+        os.environ["SWE_SKILLS_CONTEXT_LIMIT"] = "200000"
+        self.assertEqual(self.g.resolve_limit({}, 300000)[0], 300000)
+
+    def test_composer_model_default_200k(self):
+        self.assertEqual(self.g.resolve_limit({"model": "composer-2.5"}, 1000)[0], 200000)
+        self.assertEqual(self.g.resolve_limit({"model": {"id": "composer-2"}}, 1000)[0], 200000)
+
+    def test_grok_model_default_256k(self):
+        for mid in ("grok-4.7", "grok-4.6", "grok-4.5-fast"):
+            with self.subTest(mid=mid):
+                self.assertEqual(self.g.resolve_limit({"model": mid}, 1000)[0], 256000)
+
+    def test_grok_long_context_500k(self):
+        self.assertEqual(
+            self.g.resolve_limit({"model": "grok-4.7-max"}, 1000)[0], 500000)
+        self.assertEqual(
+            self.g.resolve_limit({"model": "grok-4.6", "model_params": {"mode": "long-context"}}, 1000)[0],
+            500000,
+        )
+
+    def test_gpt5_family_272k(self):
+        self.assertEqual(self.g.resolve_limit({"model": "gpt-5.2"}, 1000)[0], 272000)
+        self.assertEqual(self.g.resolve_limit({"model": {"id": "gpt-5-codex"}}, 1000)[0], 272000)
+
+    def test_context_tokens_used_without_transcript(self):
+        _, pct = self.g.pct_used({"context_tokens": 160000, "context_window_size": 256000})
+        self.assertAlmostEqual(pct, 160000 * 100.0 / 256000)
+        self.assertLessEqual(pct, 100.0)
+
+    def test_payload_window_overrides_transcript_model(self):
+        t = self.dir / "t.jsonl"
+        t.write_text(json.dumps({"type": "assistant", "message": {"model": "grok-4.7"}}) + "\n")
+        limit, how = self.g.resolve_limit(
+            {"context_window_size": 400000, "transcript_path": str(t)}, 1000, str(t))
+        self.assertEqual(limit, 400000)
+        self.assertEqual(how, "payload")
+
+    def test_default_fallback(self):
+        self.assertEqual(self.g.resolve_limit({}, 1000), (200000, "default"))
+
+    def test_garbage_payload_fails_open(self):
+        for bad in ({"model": 5, "context_window": "x"}, {"model": [1], "context_window_size": -3}, {}):
+            limit, _ = self.g.safe_limit(bad, 10, "/nonexistent")
+            self.assertEqual(limit, 200000)
+        os.environ["SWE_SKILLS_CONTEXT_LIMIT"] = "garbage"
+        self.assertEqual(self.g.safe_limit({}, 10)[0], 200000)
+
+    def test_report_pct_never_over_100(self):
+        t = transcript(self.dir / "t.jsonl", 320000)
+        _, pct = self.g.pct_used({"transcript_path": str(t)})
+        self.assertLess(pct, 100.0)
+
+
+class CursorHarnessCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.state = self.dir / "state"
+        self.addCleanup(self.tmp.cleanup)
+
+    def run_guard(self, cmd, payload, **env):
+        e = dict(os.environ)
+        e.pop("SWE_SKILLS_CHECKPOINT_GLOBS", None)
+        for k in ("CURSOR_AGENT", "CURSOR_TRACE_ID", "SWE_HARNESS"):
+            e.pop(k, None)
+        e["SWE_SKILLS_CONTEXT_GUARD_STATE_DIR"] = str(self.state)
+        e["SWE_SKILLS_CONTEXT_LIMIT"] = "auto"
+        e.update({k: str(v) for k, v in env.items()})
+        return subprocess.run(
+            [sys.executable, str(GUARD), cmd], input=json.dumps(payload),
+            capture_output=True, text=True, env=e,
+        )
+
+    def test_cursor_sessionstart_emit_shape(self):
+        r = self.run_guard(
+            "sessionstart",
+            {"source": "clear", "cwd": str(self.dir), "hook_event_name": "sessionStart"},
+            SWE_HARNESS="cursor",
+        )
+        self.assertEqual(r.returncode, 0)
+        out = json.loads(r.stdout)
+        self.assertIn("additional_context", out)
+        self.assertNotIn("hookSpecificOutput", out)
+
+    def test_cursor_nudge_emit_shape(self):
+        payload = {
+            "session_id": "s",
+            "cwd": str(self.dir),
+            "hook_event_name": "beforeSubmitPrompt",
+            "context_tokens": 180000,
+            "context_window_size": 200000,
+        }
+        r = self.run_guard("nudge", payload, SWE_HARNESS="cursor")
+        self.assertEqual(r.returncode, 0)
+        if r.stdout.strip():
+            out = json.loads(r.stdout)
+            self.assertEqual(out.get("continue"), True)
+            self.assertIn("user_message", out)
+            self.assertNotIn("hookSpecificOutput", out)
+
+    def test_cursor_precompact_never_blocks(self):
+        r = self.run_guard(
+            "precompact",
+            {"trigger": "manual", "cwd": str(self.dir), "hook_event_name": "preCompact"},
+            CURSOR_AGENT="1",
+        )
+        self.assertEqual(r.returncode, 0)
+        self.assertNotIn("Compaction blocked", r.stderr)
+
+    def test_report_includes_cursor_hooks_status(self):
+        r = self.run_guard("report", {"cwd": str(self.dir)}, SWE_HARNESS="cursor")
+        self.assertIn("cursor=", r.stdout)
 
 
 class InstallerCase(unittest.TestCase):

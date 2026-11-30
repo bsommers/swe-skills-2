@@ -15,7 +15,12 @@ stdin and writes the hook's JSON output on stdout:
   report        Not a hook: print context use as text (status lines, debugging).
 
 Configuration (all optional, env vars):
-  SWE_SKILLS_CONTEXT_LIMIT            context window in tokens (default 200000)
+  SWE_SKILLS_CONTEXT_LIMIT            context window in tokens, or `auto` (default auto). Auto detects:
+                                      payload window size field > model id marker ([1m], -1m) in the
+                                      payload / transcript / ANTHROPIC_MODEL > observed use above 200k
+                                      (bumps to 1M) > 200000. A numeric value always wins, but is still
+                                      bumped to the next tier if observed use exceeds it, so the percentage
+                                      never passes 100 because the limit was underestimated.
   SWE_SKILLS_CONTEXT_PCT              first nudge at this %% used (default 70)
   SWE_SKILLS_CONTEXT_PCT_STEP         re-nudge every N more %% (default 10)
   SWE_SKILLS_IDLE_MINUTES             idle gap before cold-cache resume nudge (default 30)
@@ -150,12 +155,187 @@ def context_used(transcript_path):
     return used
 
 
+# ------------------------------------------------------------ context limit
+
+DEFAULT_LIMIT = 200000
+LIMIT_TIERS = (200000, 256000, 272000, 300000, 500000, 1000000)
+_ONE_M_MARKERS = ("[1m]", "-1m", "_1m", "1m-context", "1m context")
+_GROK_PREFIXES = ("grok-4.7", "grok-4.6", "grok-4.5")
+_GROK_LONG_HINTS = ("max", "long-context", "long_context", "500k", "512k")
+_CURSOR_HOOK_EVENTS = frozenset({
+    "sessionstart", "beforesubmitprompt", "precompact",
+    "sessionStart", "beforeSubmitPrompt", "preCompact",
+})
+
+
+def _num(v):
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        return None
+    return n if n > 0 else None
+
+
+def payload_window(payload):
+    """Window size (tokens) stated explicitly in the hook payload, or None."""
+    if not isinstance(payload, dict):
+        return None
+    for key in ("context_window_size", "context_window_tokens", "max_context_tokens"):
+        n = _num(payload.get(key))
+        if n:
+            return n
+    cw = payload.get("context_window")
+    if isinstance(cw, dict):
+        return _num(cw.get("context_window_size") or cw.get("size") or cw.get("limit"))
+    return _num(cw)
+
+
+def model_params_window(payload):
+    """Context limit hints from payload.model_params when present."""
+    if not isinstance(payload, dict):
+        return None
+    mp = payload.get("model_params")
+    if not isinstance(mp, dict):
+        return None
+    for key in ("max_context_tokens", "context_window_size", "context_window", "max_tokens"):
+        n = _num(mp.get(key))
+        if n:
+            return n
+    return None
+
+
+def grok_long_context(ids, payload):
+    combined = " ".join(ids)
+    if any(h in combined for h in _GROK_LONG_HINTS):
+        return True
+    mp = payload.get("model_params") if isinstance(payload, dict) else None
+    if not isinstance(mp, dict):
+        return False
+    blob = " ".join(str(v).lower() for v in mp.values())
+    return any(h in blob for h in ("max", "long", "500"))
+
+
+def limit_from_model_ids(ids, payload=None):
+    """Known default window sizes from model id strings (data-driven map)."""
+    payload = payload or {}
+    for i in ids:
+        if any(p in i for p in _GROK_PREFIXES):
+            return (500000 if grok_long_context(ids, payload) else 256000), "model-grok"
+        if "composer-2.5" in i or "composer-2" in i:
+            return 200000, "model-composer"
+        if "gpt-5" in i:
+            return 272000, "model-gpt5"
+    return None, None
+
+
+def model_ids(payload, transcript_path):
+    """Candidate model id strings: payload, last transcript assistant turn, env."""
+    ids = []
+    m = payload.get("model") if isinstance(payload, dict) else None
+    if isinstance(m, dict):
+        ids += [m.get("id"), m.get("name"), m.get("display_name")]
+    else:
+        ids.append(m)
+    if transcript_path:
+        try:
+            lines = Path(transcript_path).read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            lines = []
+        for line in reversed(lines):
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(rec, dict) or rec.get("type") != "assistant" or rec.get("isSidechain"):
+                continue
+            mid = (rec.get("message") or {}).get("model")
+            if mid and mid != "<synthetic>":
+                ids.append(mid)
+                break
+    ids.append(os.environ.get("ANTHROPIC_MODEL"))
+    return [i.lower() for i in ids if isinstance(i, str) and i]
+
+
+def next_tier(used):
+    for t in LIMIT_TIERS:
+        if used <= t:
+            return t
+    return max(LIMIT_TIERS[-1], used)
+
+
+def resolve_limit(payload, used, transcript_path=None):
+    """Return (limit, how). Never returns a limit below `used`."""
+    how = None
+    limit = None
+    raw = os.environ.get("SWE_SKILLS_CONTEXT_LIMIT", "").strip().lower()
+    if raw and raw != "auto":
+        limit = _num(raw)
+        how = "env" if limit else None
+    if limit is None:
+        limit = payload_window(payload)
+        how = "payload" if limit else None
+    if limit is None:
+        limit = model_params_window(payload)
+        how = "model-params" if limit else None
+    if limit is None:
+        ids = model_ids(payload, transcript_path)
+        mapped, mhow = limit_from_model_ids(ids, payload)
+        if mapped is not None:
+            limit, how = mapped, mhow
+    if limit is None:
+        ids = model_ids(payload, transcript_path)
+        if any(mk in i for i in ids for mk in _ONE_M_MARKERS):
+            limit, how = 1000000, "model-1m-marker"
+    if limit is None:
+        limit, how = DEFAULT_LIMIT, "default"
+    if used is not None and used > limit:
+        new = next_tier(used)
+        if new <= limit:  # past every tier: grow to used so pct stays <= 100
+            new = used
+        if env_flag("SWE_SKILLS_CONTEXT_GUARD_DEBUG", False):
+            sys.stderr.write(
+                f"[context guard] used {used} > limit {limit} ({how}); bumping limit to {new}\n")
+        limit, how = new, how + "+bumped"
+    return max(limit, 1), how
+
+
+def safe_limit(payload, used, transcript_path=None):
+    try:
+        return resolve_limit(payload, used, transcript_path)
+    except Exception:  # fail open: fall back to the classic default
+        return max(DEFAULT_LIMIT, used or 0, 1), "fallback"
+
+
+def resolve_used(payload, transcript_path=None):
+    """Tokens in use: payload context_tokens first, else last transcript turn."""
+    if isinstance(payload, dict):
+        u = _num(payload.get("context_tokens"))
+        if u is not None:
+            return u
+    tpath = transcript_path if transcript_path is not None else (
+        payload.get("transcript_path") if isinstance(payload, dict) else None)
+    return context_used(tpath)
+
+
+def is_cursor(payload=None):
+    if os.environ.get("SWE_HARNESS", "").strip().lower() == "cursor":
+        return True
+    if os.environ.get("CURSOR_AGENT") or os.environ.get("CURSOR_TRACE_ID"):
+        return True
+    if isinstance(payload, dict):
+        ev = payload.get("hook_event_name") or payload.get("hookEventName")
+        if ev is not None and str(ev) in _CURSOR_HOOK_EVENTS:
+            return True
+    return False
+
+
 def pct_used(payload):
-    used = context_used(payload.get("transcript_path"))
+    tpath = payload.get("transcript_path")
+    used = resolve_used(payload, tpath)
     if used is None:
         return None, None
-    limit = max(env_int("SWE_SKILLS_CONTEXT_LIMIT", 200000), 1)
-    return used, used * 100.0 / limit
+    limit, _ = safe_limit(payload, used, tpath)
+    return used, min(used * 100.0 / limit, 100.0)
 
 
 def idle_minutes(transcript_path):
@@ -233,11 +413,36 @@ def write_state(session_id, data):
 
 # ------------------------------------------------------------------ output
 
-def emit(event, context):
-    json.dump({
-        "hookSpecificOutput": {"hookEventName": event, "additionalContext": context},
-        "injectSteps": [{"ephemeralMessage": context}],
-    }, sys.stdout)
+def _cursor_emit_kind(event, payload, cmd):
+    ev = None
+    if isinstance(payload, dict):
+        ev = payload.get("hook_event_name") or payload.get("hookEventName")
+    if not ev and cmd:
+        ev = {"sessionstart": "sessionStart", "nudge": "beforeSubmitPrompt",
+              "precompact": "preCompact"}.get(cmd, event)
+    key = str(ev or event).lower().replace("-", "").replace("_", "")
+    if "sessionstart" in key:
+        return "session"
+    if "precompact" in key:
+        return "precompact"
+    return "nudge"
+
+
+def emit(event, context, payload=None, cmd=None):
+    if is_cursor(payload):
+        kind = _cursor_emit_kind(event, payload, cmd)
+        if kind == "session":
+            out = {"additional_context": context}
+        elif kind == "precompact":
+            out = {"user_message": context}
+        else:
+            out = {"continue": True, "user_message": context}
+        json.dump(out, sys.stdout)
+    else:
+        json.dump({
+            "hookSpecificOutput": {"hookEventName": event, "additionalContext": context},
+            "injectSteps": [{"ephemeralMessage": context}],
+        }, sys.stdout)
     sys.stdout.write("\n")
 
 
@@ -245,11 +450,14 @@ def emit(event, context):
 
 def cmd_nudge(payload):
     tpath = payload.get("transcript_path")
-    used, ts = last_turn_stats(tpath)
+    used = resolve_used(payload, tpath)
     if used is None:
         return 0
-    limit = max(env_int("SWE_SKILLS_CONTEXT_LIMIT", 200000), 1)
-    pct = used * 100.0 / limit
+    _, ts = last_turn_stats(tpath) if tpath else (None, None)
+    limit, how = safe_limit(payload, used, tpath)
+    pct = min(used * 100.0 / limit, 100.0)
+    if env_flag("SWE_SKILLS_CONTEXT_GUARD_DEBUG", False):
+        sys.stderr.write(f"[context guard] used={used} limit={limit} ({how}) pct={pct:.1f}\n")
     turns = assistant_turns(tpath)
 
     first = env_int("SWE_SKILLS_CONTEXT_PCT", 70)
@@ -300,7 +508,7 @@ def cmd_nudge(payload):
             f"with no fresh checkpoint in the last {fresh_min} min. At the next natural boundary (phase/task completion, "
             f"green verification gate, or commit), write or refresh `docs/CHECKPOINT.md` (`{SKILL}`) and suggest `/compact` "
             f"if switching phases."
-        ))
+        ), payload=payload, cmd="nudge")
         return 0
 
     if idle_triggered and not pct_triggered:
@@ -309,7 +517,7 @@ def cmd_nudge(payload):
             f"The 5-minute prompt cache has expired, so continuing in this long session rebuilds the full cache at 12.5x cached token cost. "
             f"Answer the user's immediate request concisely, then load `{SKILL}`: write or refresh a checkpoint ({have}) "
             f"and recommend `/compact` or `/clear` (or `/exit` before stepping away next time)."
-        ))
+        ), payload=payload, cmd="nudge")
         return 0
 
     idle_note = (
@@ -324,11 +532,25 @@ def cmd_nudge(payload):
         f"Once checkpointed, provide the user with the tailored /compact command with keep: instructions "
         f"(or instructions to start a fresh session if in Antigravity). "
         f"Answer the user's request first if it is short; do not silently ignore this."
-    ))
+    ), payload=payload, cmd="nudge")
     return 0
 
 
+def cursor_hooks_installed(cwd):
+    """True if context_guard is referenced in project or user Cursor hooks.json."""
+    paths = [Path(cwd or ".") / ".cursor" / "hooks.json", Path.home() / ".cursor" / "hooks.json"]
+    for p in paths:
+        try:
+            if p.is_file() and "context_guard.py" in p.read_text(encoding="utf-8", errors="ignore"):
+                return True
+        except OSError:
+            continue
+    return False
+
+
 def cmd_precompact(payload):
+    if is_cursor(payload):
+        return 0
     trigger = (payload.get("trigger") or "").strip().lower()
     cwd = payload.get("cwd")
     fresh = env_int("SWE_SKILLS_CHECKPOINT_FRESH_MINUTES", 20) * 60
@@ -360,7 +582,7 @@ def cmd_sessionstart(payload):
                 f"[context guard] Context was reset ({source}) and no checkpoint file was found. "
                 f"Do not assume earlier decisions survived: restate the goal and next step, and ask the "
                 f"user about anything unclear rather than reconstructing it. See the `{SKILL}` skill."
-            ))
+            ), payload=payload, cmd="sessionstart")
         return 0
     try:
         body = cp.read_text(encoding="utf-8", errors="replace")
@@ -375,7 +597,7 @@ def cmd_sessionstart(payload):
         f"Per the `{SKILL}` skill: verify these state claims (branch, git status, files, background jobs) "
         f"and rerun the baseline check before continuing. Treat approvals recorded above as expired for "
         f"anything outward-facing."
-    ))
+    ), payload=payload, cmd="sessionstart")
     return 0
 
 
@@ -481,7 +703,13 @@ def cmd_preinvocation(payload):
 
 def cmd_report(payload):
     tpath = payload.get("transcript_path")
-    used, pct = pct_used(payload)
+    used = resolve_used(payload, tpath)
+    if used is not None:
+        _, pct = pct_used(payload)
+        limit, how = safe_limit(payload, used, tpath)
+    else:
+        pct = None
+        limit, how = None, None
     idle_min = idle_minutes(tpath)
     turns = assistant_turns(tpath)
     cwd = payload.get("cwd") or os.getcwd()
@@ -490,7 +718,7 @@ def cmd_report(payload):
         print("context: unknown (no usage found in transcript)")
     else:
         idle_str = f", idle {idle_min:.0f}m" if idle_min is not None else ""
-        print(f"context: {used} tokens, {pct:.0f}% of {env_int('SWE_SKILLS_CONTEXT_LIMIT', 200000)}, {turns} turns{idle_str}")
+        print(f"context: {used} tokens, {pct:.0f}% of {limit} [{how}], {turns} turns{idle_str}")
     cp = newest_checkpoint(cwd)
     cp_fresh = newest_checkpoint(cwd, fresh_min * 60)
     if cp:
@@ -514,7 +742,12 @@ def cmd_report(payload):
     claude_ok = claude_cfg.exists() and "context_guard.py" in claude_cfg.read_text(encoding="utf-8", errors="ignore")
     agy_cfg = Path(__file__).resolve().parent.parent.parent / "hooks.json"
     agy_ok = agy_cfg.exists() and "context_guard.py" in agy_cfg.read_text(encoding="utf-8", errors="ignore")
-    print(f"hooks: claude={'installed' if claude_ok else 'missing'} agy={'installed' if agy_ok else 'missing'}")
+    cursor_ok = cursor_hooks_installed(cwd)
+    print(
+        f"hooks: claude={'installed' if claude_ok else 'missing'} "
+        f"agy={'installed' if agy_ok else 'missing'} "
+        f"cursor={'installed' if cursor_ok else 'missing'}"
+    )
     return 0
 
 
