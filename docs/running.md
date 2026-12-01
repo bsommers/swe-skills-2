@@ -24,7 +24,7 @@ Use `scripts/install.sh` to install skills globally or on a per-project basis.
 
 ```bash
 # User-level installation (default is symlinks so repository edits reflect instantly)
-scripts/install.sh --claude     # Installs to ~/.claude/skills/
+scripts/install.sh --claude     # Installs to ${CLAUDE_CONFIG_DIR:-~/.claude}/skills/
 scripts/install.sh --agy        # Installs plugin via `agy plugin install .`
 scripts/install.sh --cursor     # Installs to ~/.cursor/skills/
 scripts/install.sh --agents     # Installs cross-runtime alias ~/.agents/skills/
