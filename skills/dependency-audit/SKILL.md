@@ -5,7 +5,7 @@ description: Use when auditing third-party package dependencies across JS/TS, Py
 
 # Dependency & Supply Chain Audit Skill (`dependency-audit`)
 
-A multi-ecosystem package security and dependency auditor that scans for known CVE vulnerabilities, unmaintained packages, outdated dependencies, and licensing conflicts across your repositories.
+A multi-ecosystem package security and dependency auditor that scans for known CVE vulnerabilities, unmaintained packages, outdated dependencies, and licensing conflicts across your repositories. For a standards SBOM inventory (SPDX/CycloneDX) without CVE triage, use `producing-sboms` first.
 
 ---
 

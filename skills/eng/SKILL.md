@@ -45,6 +45,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `refactor` | `refactor-execute` |
 | `schema` | `api-contract-audit` |
 | `deps` | `dependency-audit` |
+| `sbom`, `bom` | `producing-sboms` |
 | `cov` | `test-coverage` |
 | `tickets` | `github-issues-script` |
 | `finops` | `token-finops` |

@@ -71,6 +71,7 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `making-verifiable-claims` | `eval` Toulmin claims and statistics guides; verifiable claims standard (evidence before assertion) |
 | `test-coverage` | `floppy-music` and `greener-noise` bats test harness; `synth` multi-ecosystem coverage matrix; bats-core/kcov trap debugging and static reachability analysis |
 | `dependency-audit` | `synth` and `security-skills` package CVE vulnerability scanning, CVSS scoring triage, and outdated dependency audits |
+| `producing-sboms` | release and compliance need for SPDX/CycloneDX inventories; multi-ecosystem generators (Syft, cdxgen, cargo-cyclonedx); split from CVE triage so inventory stays a first-class artifact at spec, examine, and build time |
 | `orchestrating-subagents` | `synth` model-selection guidance; multi-tier subagent verification protocols; `eval` four-agent partitioning; a two-agent incident in this repo where a second agent staged files in a shared checkout and they were swept into the other agent's amend |
 | `running-multi-lens-audits` | `eval` benchmark-audit skill; `synth` 51-issue audit |
 | `reviewing-repo-health` | user request (2026-11): fan a whole-repo review out to model-matched parallel subagents, run a high-effort code review, check docs and plans for consistency, and plan toward an A+ grade; generalizes `running-multi-lens-audits` to goals, plans and multiple harnesses |

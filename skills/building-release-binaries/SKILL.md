@@ -5,7 +5,7 @@ description: Use when building, packaging, or uploading per-platform release bin
 
 # Building Release Binaries Per Platform
 
-Turn an existing tag into downloadable, checksummed archives for each platform, built from exactly what the tag points to. This picks up where the `release` skill stops: `release` decides the version and pushes the tag, and this skill ships the binaries for that tag.
+Turn an existing tag into downloadable, checksummed archives for each platform, built from exactly what the tag points to. This picks up where the `release` skill stops: `release` decides the version and pushes the tag, and this skill ships the binaries for that tag. Attach a build-scoped SBOM with `producing-sboms` when compliance or customers require one.
 
 ## Core rules
 

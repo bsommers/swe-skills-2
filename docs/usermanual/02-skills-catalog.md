@@ -2,7 +2,7 @@
 
 [← Back to User Manual](README.md) · [← Previous: Getting Started](01-getting-started.md) · [Next: Hooks & Context Guards →](03-hooks-and-context-guards.md)
 
-This chapter provides a structured breakdown of the **79 skills** in `swe-skills`, organized into seven functional domains.
+This chapter provides a structured breakdown of the **80 skills** in `swe-skills`, organized into seven functional domains.
 
 ---
 
@@ -109,6 +109,7 @@ Every skill adheres to strict authoring principles:
 | [`making-verifiable-claims`](../../skills/making-verifiable-claims/SKILL.md) | Reporting status, results, performance, security posture or comparisons ("done", "faster", "secure", "passes"), writing release notes or docs with numbers, or reviewing someone else's claims. | Concrete evidence commands backing every engineering claim. |
 | [`test-coverage`](../../skills/test-coverage/SKILL.md) | Auditing a repository's test suite to measure real coverage across languages, identify untested critical paths, evaluate shell test quality, or produce a prioritized gap-closing plan. | Comprehensive coverage audit and high-risk path test strategy. |
 | [`dependency-audit`](../../skills/dependency-audit/SKILL.md) | Auditing third-party package dependencies across JS/TS, Python, Rust, Go, Java, and Ruby for known security vulnerabilities (CVEs), outdated packages, license compliance risks, and supply chain threats. | Security and license compliance scorecard with automated audit scripts. |
+| [`producing-sboms`](../../skills/producing-sboms/SKILL.md) | Producing or refreshing a Software Bill of Materials, building a software inventory during planning or CI, or examining a repository for packages and native libraries across ecosystems (`/eng sbom`). | SPDX or CycloneDX SBOM (or planned inventory); CVE triage deferred to `dependency-audit`. |
 
 ---
 
