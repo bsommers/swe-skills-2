@@ -65,7 +65,7 @@ so installing the plugin never turns hooks on for someone who did not ask.
 
 ### Window auto-detect (all harnesses)
 
-Resolution order: explicit env (`SWE_SKILLS_CONTEXT_LIMIT` number) → payload `context_window_size` (and nested window aliases) → model-id defaults → `[1m]`-style markers → default **200000**. Tier bumps when use exceeds limit use expanded steps (e.g. 200k → 256k → 272k → 300k → 500k → 1M) so reported percent never exceeds 100. Known examples: Composer ~200k; Grok family ~256k unless max/long-context is indicated; GPT-5 family markers ~272k; Anthropic 1m markers → 1M.
+Resolution order: explicit env (`SWE_SKILLS_CONTEXT_LIMIT` number) → payload `context_window_size` (and nested window aliases) → `model_params` (dict **or** Cursor `[{id,value}]` list) → model-id / `model_id` defaults → `[1m]`-style markers → default **200000**. When Cursor (or another harness) sends `context_usage_percent`, that value is preferred for % nudges over recomputing from tokens÷limit. Tier bumps when use exceeds limit use expanded steps (e.g. 200k → 256k → 272k → 300k → 500k → 1M) so reported percent never exceeds 100. Known examples: Composer ~200k; Grok ~256k (500k with max/long-context); GPT-5 ~272k (1M with Max); Claude Opus 4.7+/5.x ~300k (1M with Max); Anthropic `[1m]` markers → 1M.
 
 ## Configure
 
@@ -73,7 +73,7 @@ Environment variables, all optional:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SWE_SKILLS_CONTEXT_LIMIT` | `auto` | Context window in tokens, or `auto` (payload `context_window_size`, model-id table, `[1m]` marker, default 200000; bump through tier ladder if use exceeds limit) |
+| `SWE_SKILLS_CONTEXT_LIMIT` | `auto` | Context window in tokens, or `auto` (payload window, `model_params`, model-id table incl. Opus 300k / Max→1M, `[1m]` marker, default 200000; bump through tier ladder if use exceeds limit) |
 | `SWE_SKILLS_CONTEXT_PCT` | `70` | First nudge at this percent used |
 | `SWE_SKILLS_CONTEXT_PCT_STEP` | `10` | Re-nudge every N more percent |
 | `SWE_SKILLS_IDLE_MINUTES` | `30` | Idle minutes before cold-cache resume nudge (`0` disables) |
@@ -109,7 +109,7 @@ scripts/chain-session.sh --agy --max-sessions 5
 - Token use comes from the last main-thread assistant turn in the transcript; subagent
   (`isSidechain`) turns are ignored, since they don't consume the main window. The transcript is
   written asynchronously, so the reading can lag by a turn.
-- The window size isn't always in the transcript. The guard auto-detects via payload fields (including Cursor `context_window_size` / `context_tokens`), model-id defaults, `[1m]` markers, else 200000; if observed use exceeds the limit it bumps along the tier ladder (percentages never exceed 100). Set `SWE_SKILLS_CONTEXT_LIMIT` to a number to force a size; `auto` is the default.
+- The window size isn't always in the transcript. The guard auto-detects via payload fields (including Cursor `context_window_size` / `context_tokens` / `model_params` lists / `context_usage_percent`), model-id defaults, `[1m]` markers, else 200000; if observed use exceeds the limit it bumps along the tier ladder (percentages never exceed 100). Set `SWE_SKILLS_CONTEXT_LIMIT` to a number to force a size; `auto` is the default.
 - The installed commands embed absolute paths to this repo and to the Python that ran the installer.
   Re-run the installer after moving the repo.
 - Tests: `python3 -m unittest discover tests`.
