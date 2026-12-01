@@ -52,6 +52,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `model` | `adaptive-model-routing` |
 | `nix` | `nix-environments` |
 | `onboard` | `building-installers-and-onboarding` |
+| `github`, `coc`, `conduct`, `protect` | `establishing-github-hygiene` |
 | `security` | `security-best-practices` |
 | `secrev`, `egress`, `privilege` | `reviewing-code-security`, `auditing-egress-and-telemetry`, `auditing-privilege-and-writes` |
 | `hygiene` | `reviewing-pr-hygiene` |

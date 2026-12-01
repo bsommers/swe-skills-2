@@ -40,6 +40,7 @@ Unsure? `right-sizing-process`.
 | feed LLM output into a decision | `grounding-ai-outputs` |
 | integrate TypeSafe System One / Jev decision models | `typesafe-ai` |
 | start a new repo | `scaffolding-new-projects` |
+| GitHub CoC/CONTRIBUTING, branch protection, repo hygiene | `establishing-github-hygiene` |
 | write a CLI or script | `building-small-cli-tools` |
 | build an installer, `init`, or next-step CLI guide | `building-installers-and-onboarding` |
 | emit code/config from a model | `building-code-generators` |
