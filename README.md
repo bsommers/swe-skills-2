@@ -149,7 +149,7 @@ scripts/install.sh --all              # symlinks into all user-level locations
 
 | Tool | What gets installed | Manual equivalent |
 |---|---|---|
-| **Claude Code** | `~/.claude/skills/<skill>` symlinks | or `/plugin marketplace add ~/src/swe-skills-2` then `/plugin install swe-skills@swe-skills-marketplace` |
+| **Claude Code** | `~/.claude/skills/<skill>` symlinks (or `$CLAUDE_CONFIG_DIR/skills` when set) | or `/plugin marketplace add ~/src/swe-skills-2` then `/plugin install swe-skills@swe-skills-marketplace` |
 | **Antigravity (`agy`)** | `agy plugin install <repo>` (with `assets/logo.svg` plugin icon) | `agy plugin validate .` then `agy plugin install .` |
 | **Cursor** | `~/.cursor/skills/<skill>` (Cursor Agent Skills) | project-level: `scripts/install.sh --project <dir>` also adds `.cursor/rules/swe-skills.mdc` |
 | **Others** (Codex, Copilot CLI, Gemini CLI) | `~/.agents/skills/<skill>` | `scripts/install.sh --agents` |
