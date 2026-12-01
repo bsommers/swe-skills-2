@@ -35,6 +35,7 @@ A scaffold is the first contract a repo makes: where inputs come from, where cod
 8. **Agent context:** add a short `CLAUDE.md`/`AGENTS.md` only if agents will work here (`writing-agent-context-files`).
 9. **Planning home:** if a plan exists, save it in the repo (`docs/` or `.planning/`), not only in chat.
 10. **Git:** `git init` on `main` if needed. Commit or create a remote only when asked (`committing-and-releasing-cleanly`).
+11. **GitHub hygiene:** when a GitHub remote exists or is about to, suggest `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, branch protection on `main`, and the rest of `establishing-github-hygiene` (print `gh` next steps; do not change repo settings without asking).
 
 ## Common mistakes
 

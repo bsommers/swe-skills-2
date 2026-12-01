@@ -35,4 +35,4 @@ Portability fixes that CI depends on (`keeping-repos-portable`) -> format-only P
 - License allowlist pasted from another project, so it permits things you never audited.
 - Enabling a gate that fails on day one, then disabling it.
 
-See `references/workflow-skeleton.md` for a minimal hardened workflow and a policy-file outline. Review of incoming workflow changes: `pr-review`. Dependency risk itself: `dependency-audit`.
+See `references/workflow-skeleton.md` for a minimal hardened workflow and a policy-file outline. Review of incoming workflow changes: `pr-review`. Dependency risk itself: `dependency-audit`. Required checks and community/repo settings: `establishing-github-hygiene`.

@@ -25,7 +25,7 @@ Without the scripts, create `docs/reviews/<date>/` by hand: `baseline.md`, `prom
 | 0 | Baseline | Run the repo's gate; record pass, fail, skips (`layered-verification-gates`) | fast |
 | 1 | Lenses | One subagent per `prompts/NN-lens.md`, in parallel, each writing `results/NN-lens.md` (`running-multi-lens-audits`, `orchestrating-subagents`) | standard; frontier for architecture and security |
 | 2 | Code review | Run the harness's high-effort review on the repo or diff; else `pr-review`. Reproduce every finding | frontier |
-| 3 | Docs alignment | `auditing-doc-alignment` over README, agent files, docs, plans, manifests | standard |
+| 3 | Docs alignment | `auditing-doc-alignment` over README, agent files, docs, plans, manifests; note missing GitHub hygiene (`establishing-github-hygiene`) | standard |
 | 4 | Uplift plan | `planning-grade-a-uplift`: grade, gaps, work items, milestones | frontier, one pass |
 | 5 | Synthesis | Merge results into `REVIEW.md`: verdict, ranked findings, plan, open questions | you |
 
