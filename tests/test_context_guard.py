@@ -389,15 +389,59 @@ class LimitDetectionCase(unittest.TestCase):
             self.g.resolve_limit({"model": "grok-4.6", "model_params": {"mode": "long-context"}}, 1000)[0],
             500000,
         )
+        self.assertEqual(
+            self.g.resolve_limit({
+                "model": "grok-4.7",
+                "model_params": [{"id": "max_mode", "value": "true"}],
+            }, 1000)[0],
+            500000,
+        )
 
     def test_gpt5_family_272k(self):
         self.assertEqual(self.g.resolve_limit({"model": "gpt-5.2"}, 1000)[0], 272000)
         self.assertEqual(self.g.resolve_limit({"model": {"id": "gpt-5-codex"}}, 1000)[0], 272000)
 
+    def test_gpt5_max_mode_1m(self):
+        self.assertEqual(
+            self.g.resolve_limit({
+                "model_id": "gpt-5.4",
+                "model_params": [{"id": "max_mode", "value": "true"}],
+            }, 1000)[0],
+            1000000,
+        )
+
+    def test_claude_opus_default_300k(self):
+        self.assertEqual(self.g.resolve_limit({"model": "claude-opus-5-5"}, 1000)[0], 300000)
+        self.assertEqual(self.g.resolve_limit({"model_id": "claude-opus-4-7"}, 1000)[0], 300000)
+        # 150k / 300k = 50%, not 75% of a mistaken 200k default
+        used, pct = self.g.pct_used({"model": "claude-opus-5-5", "context_tokens": 150000})
+        self.assertEqual(used, 150000)
+        self.assertAlmostEqual(pct, 50.0)
+
+    def test_cursor_model_params_list_window(self):
+        limit, how = self.g.resolve_limit({
+            "model": "claude-sonnet-5-5",
+            "model_params": [{"id": "context_window_size", "value": "1000000"}],
+        }, 1000)
+        self.assertEqual(limit, 1000000)
+        self.assertEqual(how, "model-params")
+
+    def test_model_id_field_used(self):
+        self.assertEqual(self.g.resolve_limit({"model_id": "grok-4.7"}, 1000)[0], 256000)
+
     def test_context_tokens_used_without_transcript(self):
         _, pct = self.g.pct_used({"context_tokens": 160000, "context_window_size": 256000})
         self.assertAlmostEqual(pct, 160000 * 100.0 / 256000)
         self.assertLessEqual(pct, 100.0)
+
+    def test_harness_reported_percent_preferred(self):
+        used, pct = self.g.pct_used({
+            "context_tokens": 100000,
+            "context_window_size": 200000,  # would be 50% if computed
+            "context_usage_percent": 85.5,
+        })
+        self.assertEqual(used, 100000)
+        self.assertAlmostEqual(pct, 85.5)
 
     def test_payload_window_overrides_transcript_model(self):
         t = self.dir / "t.jsonl"

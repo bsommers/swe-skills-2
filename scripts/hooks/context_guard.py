@@ -16,11 +16,12 @@ stdin and writes the hook's JSON output on stdout:
 
 Configuration (all optional, env vars):
   SWE_SKILLS_CONTEXT_LIMIT            context window in tokens, or `auto` (default auto). Auto detects:
-                                      payload window size field > model id marker ([1m], -1m) in the
-                                      payload / transcript / ANTHROPIC_MODEL > observed use above 200k
-                                      (bumps to 1M) > 200000. A numeric value always wins, but is still
-                                      bumped to the next tier if observed use exceeds it, so the percentage
-                                      never passes 100 because the limit was underestimated.
+                                      payload window size > model_params (dict or Cursor [{id,value}]) >
+                                      model-id defaults (Composer/Grok/GPT/Claude Opus) > [1m] markers >
+                                      200000. Cursor context_usage_percent is preferred for % when present.
+                                      A numeric env always wins, but is still bumped to the next tier if
+                                      observed use exceeds it, so the percentage never passes 100 because
+                                      the limit was underestimated.
   SWE_SKILLS_CONTEXT_PCT              first nudge at this %% used (default 70)
   SWE_SKILLS_CONTEXT_PCT_STEP         re-nudge every N more %% (default 10)
   SWE_SKILLS_IDLE_MINUTES             idle gap before cold-cache resume nudge (default 30)
@@ -161,7 +162,14 @@ DEFAULT_LIMIT = 200000
 LIMIT_TIERS = (200000, 256000, 272000, 300000, 500000, 1000000)
 _ONE_M_MARKERS = ("[1m]", "-1m", "_1m", "1m-context", "1m context")
 _GROK_PREFIXES = ("grok-4.7", "grok-4.6", "grok-4.5")
-_GROK_LONG_HINTS = ("max", "long-context", "long_context", "500k", "512k")
+_LONG_CONTEXT_HINTS = (
+    "max", "max-mode", "max_mode", "long-context", "long_context", "long context",
+    "1m", "1000k", "500k", "512k",
+)
+_CONTEXT_PARAM_KEYS = (
+    "max_context_tokens", "context_window_size", "context_window", "context_window_tokens",
+    "max_tokens_context", "context", "context_length", "max_context",
+)
 _CURSOR_HOOK_EVENTS = frozenset({
     "sessionstart", "beforesubmitprompt", "precompact",
     "sessionStart", "beforeSubmitPrompt", "preCompact",
@@ -170,10 +178,10 @@ _CURSOR_HOOK_EVENTS = frozenset({
 
 def _num(v):
     try:
-        n = int(v)
+        n = int(float(v)) if not isinstance(v, bool) else None
     except (TypeError, ValueError):
         return None
-    return n if n > 0 else None
+    return n if n is not None and n > 0 else None
 
 
 def payload_window(payload):
@@ -190,52 +198,100 @@ def payload_window(payload):
     return _num(cw)
 
 
+def iter_model_params(payload):
+    """Yield (key, value) from model_params as a dict or Cursor-style [{id,value}] list."""
+    if not isinstance(payload, dict):
+        return
+    mp = payload.get("model_params")
+    if isinstance(mp, dict):
+        for k, v in mp.items():
+            yield str(k).lower(), v
+        return
+    if isinstance(mp, list):
+        for item in mp:
+            if not isinstance(item, dict):
+                continue
+            key = item.get("id")
+            if key is None:
+                key = item.get("name") or item.get("key")
+            if key is None:
+                continue
+            yield str(key).lower(), item.get("value")
+
+
 def model_params_window(payload):
     """Context limit hints from payload.model_params when present."""
-    if not isinstance(payload, dict):
-        return None
-    mp = payload.get("model_params")
-    if not isinstance(mp, dict):
-        return None
-    for key in ("max_context_tokens", "context_window_size", "context_window", "max_tokens"):
-        n = _num(mp.get(key))
-        if n:
-            return n
+    for key, val in iter_model_params(payload):
+        if key in _CONTEXT_PARAM_KEYS or "context" in key and "window" in key:
+            n = _num(val)
+            if n and n >= 1000:  # ignore tiny "context" knobs that are not windows
+                return n
+        if key in ("max_mode", "max-mode", "long_context", "long-context") and _truthy(val):
+            # Max/long enabled but no explicit size: signal via None and let id map + long hint.
+            continue
     return None
 
 
-def grok_long_context(ids, payload):
+def _truthy(v):
+    if isinstance(v, bool):
+        return v
+    if isinstance(v, (int, float)):
+        return v != 0
+    if isinstance(v, str):
+        return v.strip().lower() in ("1", "true", "yes", "on", "max", "enabled")
+    return False
+
+
+def long_context_requested(ids, payload):
+    """True when model id or params indicate Max / long-context / 500k–1M mode."""
     combined = " ".join(ids)
-    if any(h in combined for h in _GROK_LONG_HINTS):
+    if any(h in combined for h in _LONG_CONTEXT_HINTS):
         return True
-    mp = payload.get("model_params") if isinstance(payload, dict) else None
-    if not isinstance(mp, dict):
-        return False
-    blob = " ".join(str(v).lower() for v in mp.values())
-    return any(h in blob for h in ("max", "long", "500"))
+    for key, val in iter_model_params(payload if isinstance(payload, dict) else {}):
+        blob = f"{key} {val}".lower()
+        if any(h in blob for h in _LONG_CONTEXT_HINTS) or (
+            key in ("max_mode", "max-mode", "mode") and _truthy(val)
+        ):
+            return True
+        if key in ("max_mode", "max-mode") and str(val).strip().lower() in ("max", "1m", "true", "on"):
+            return True
+    return False
 
 
 def limit_from_model_ids(ids, payload=None):
     """Known default window sizes from model id strings (data-driven map)."""
     payload = payload or {}
+    long = long_context_requested(ids, payload)
     for i in ids:
         if any(p in i for p in _GROK_PREFIXES):
-            return (500000 if grok_long_context(ids, payload) else 256000), "model-grok"
-        if "composer-2.5" in i or "composer-2" in i:
+            return (500000 if long or "500k" in i else 256000), "model-grok"
+        if "composer-2.5" in i or i.startswith("composer-2") or "composer-2" in i:
             return 200000, "model-composer"
         if "gpt-5" in i:
-            return 272000, "model-gpt5"
+            return (1000000 if long else 272000), "model-gpt5"
+        # Claude Opus 4.7+ / Opus 5.x / Fable default working windows are 300k (1M with Max).
+        if any(tok in i for tok in (
+            "claude-opus-5", "claude-opus-4-8", "claude-opus-4.8", "claude-opus-4-7",
+            "claude-opus-4.7", "opus-5", "opus-4.7", "opus-4-7", "claude-fable", "fable-5",
+        )):
+            return (1000000 if long else 300000), "model-claude-opus"
+        if "claude" in i and long:
+            return 1000000, "model-claude-max"
+        if "gemini" in i and long:
+            return 1000000, "model-gemini-max"
     return None, None
 
 
 def model_ids(payload, transcript_path):
     """Candidate model id strings: payload, last transcript assistant turn, env."""
     ids = []
-    m = payload.get("model") if isinstance(payload, dict) else None
-    if isinstance(m, dict):
-        ids += [m.get("id"), m.get("name"), m.get("display_name")]
-    else:
-        ids.append(m)
+    if isinstance(payload, dict):
+        m = payload.get("model")
+        if isinstance(m, dict):
+            ids += [m.get("id"), m.get("name"), m.get("display_name")]
+        else:
+            ids.append(m)
+        ids.append(payload.get("model_id"))
     if transcript_path:
         try:
             lines = Path(transcript_path).read_text(encoding="utf-8", errors="replace").splitlines()
@@ -329,13 +385,33 @@ def is_cursor(payload=None):
     return False
 
 
+def payload_usage_percent(payload):
+    """Harness-reported usage percent (e.g. Cursor preCompact), or None."""
+    if not isinstance(payload, dict):
+        return None
+    raw = payload.get("context_usage_percent")
+    if raw is None:
+        raw = payload.get("context_usage_pct")
+    try:
+        pct = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if 0.0 <= pct <= 100.0:
+        return pct
+    return None
+
+
 def pct_used(payload):
-    tpath = payload.get("transcript_path")
+    """Return (used_tokens_or_None, percent). Prefer harness-reported percent when valid."""
+    tpath = payload.get("transcript_path") if isinstance(payload, dict) else None
     used = resolve_used(payload, tpath)
+    reported = payload_usage_percent(payload)
+    if reported is not None:
+        return used, reported
     if used is None:
         return None, None
     limit, _ = safe_limit(payload, used, tpath)
-    return used, min(used * 100.0 / limit, 100.0)
+    return used, min(used * 100.0 / max(limit, 1), 100.0)
 
 
 def idle_minutes(transcript_path):
@@ -450,12 +526,16 @@ def emit(event, context, payload=None, cmd=None):
 
 def cmd_nudge(payload):
     tpath = payload.get("transcript_path")
-    used = resolve_used(payload, tpath)
-    if used is None:
+    used, pct = pct_used(payload)
+    if used is None and pct is None:
         return 0
+    if used is None:
+        # Harness reported percent only (rare); derive a synthetic used for idle gates.
+        used = 0
     _, ts = last_turn_stats(tpath) if tpath else (None, None)
-    limit, how = safe_limit(payload, used, tpath)
-    pct = min(used * 100.0 / limit, 100.0)
+    limit, how = safe_limit(payload, used or None, tpath)
+    if pct is None:
+        pct = min(used * 100.0 / max(limit, 1), 100.0)
     if env_flag("SWE_SKILLS_CONTEXT_GUARD_DEBUG", False):
         sys.stderr.write(f"[context guard] used={used} limit={limit} ({how}) pct={pct:.1f}\n")
     turns = assistant_turns(tpath)
@@ -703,22 +783,22 @@ def cmd_preinvocation(payload):
 
 def cmd_report(payload):
     tpath = payload.get("transcript_path")
-    used = resolve_used(payload, tpath)
-    if used is not None:
-        _, pct = pct_used(payload)
+    used, pct = pct_used(payload)
+    if used is not None or pct is not None:
         limit, how = safe_limit(payload, used, tpath)
     else:
-        pct = None
         limit, how = None, None
     idle_min = idle_minutes(tpath)
     turns = assistant_turns(tpath)
     cwd = payload.get("cwd") or os.getcwd()
     fresh_min = env_int("SWE_SKILLS_CHECKPOINT_FRESH_MINUTES", 20)
-    if pct is None:
+    if pct is None and used is None:
         print("context: unknown (no usage found in transcript)")
     else:
         idle_str = f", idle {idle_min:.0f}m" if idle_min is not None else ""
-        print(f"context: {used} tokens, {pct:.0f}% of {limit} [{how}], {turns} turns{idle_str}")
+        used_s = str(used) if used is not None else "?"
+        pct_s = f"{pct:.0f}" if pct is not None else "?"
+        print(f"context: {used_s} tokens, {pct_s}% of {limit} [{how}], {turns} turns{idle_str}")
     cp = newest_checkpoint(cwd)
     cp_fresh = newest_checkpoint(cwd, fresh_min * 60)
     if cp:
