@@ -71,6 +71,7 @@ CATEGORY_MAP: dict[str, str] = {
     "making-verifiable-claims": "verify",
     "test-coverage": "verify",
     "dependency-audit": "verify",
+    "producing-sboms": "verify",
 }
 
 CATEGORY_META = {

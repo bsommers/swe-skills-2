@@ -110,7 +110,7 @@ is_in_profile() {
     ship)
       case "$name" in
         using-swe-skills|planning-with-contracts|using-local-tool-registry|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing|\
-        release|building-release-binaries|writing-pull-requests|keeping-docs-in-sync|writing-user-guides|rendering-graphic-examples|showcasing-graphics-in-docs|designing-logos-and-icons|building-github-pages-sites|github-issues-script) return 0 ;;
+        release|building-release-binaries|producing-sboms|writing-pull-requests|keeping-docs-in-sync|writing-user-guides|rendering-graphic-examples|showcasing-graphics-in-docs|designing-logos-and-icons|building-github-pages-sites|github-issues-script) return 0 ;;
         *) return 1 ;;
       esac ;;
     *) echo "unknown profile: $PROFILE (expected core, build, review, ship, all)" >&2; exit 2 ;;
