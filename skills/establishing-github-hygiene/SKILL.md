@@ -7,7 +7,7 @@ description: Use when scaffolding or hardening a GitHub repository's community f
 
 ## Overview
 
-Repo layout is not enough. GitHub-facing conventions — community docs, protected defaults, and safe collaboration settings — prevent drive-by breakage and set contributor expectations. Suggest and apply these on new scaffolds and when auditing existing remotes. Workflow file trust boundaries stay in `hardening-ci-workflows`; release inventory in `producing-sboms`.
+Repo layout is not enough. GitHub-facing conventions — community docs, protected defaults, and safe collaboration settings — prevent drive-by breakage and set contributor expectations. Portable across Claude Code, `agy`, and Grok Build (all use `gh` + files on disk). Workflow trust boundaries stay in `hardening-ci-workflows`; release inventory in `producing-sboms`.
 
 **Ask before changing org/repo settings** (`gh`, admin UI). Writing files in the tree is fine when the user asked to scaffold or harden.
 

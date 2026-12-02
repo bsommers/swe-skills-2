@@ -13,8 +13,8 @@ Context evaporates; files persist. Leave a record a **zero-context reader** can 
 
 - **Periodic cadence during active work:** Do not wait until context is exhausted. Refresh `docs/CHECKPOINT.md` at every completed phase/commit/release boundary and whenever `context_guard.py` flags `CHECKPOINT_DUE` (every `12` turns in Claude or `25` steps in `agy` without a `<20 min` checkpoint; see `compacting-context-safely`).
 - **Short break (<5 min) on Claude Code:** Leave the session open so the Anthropic 5-minute prompt cache stays warm.
-- **Extended pause (>15–30 min) or switching tasks:** Write the checkpoint file below, terminate background watchers/daemons, then use the harness exit/shrink path: Claude `/compact`, `/clear`, or `/exit`; `agy` fresh session; **Cursor** checkpoint then **New Chat** (no `/compact` required).
-- **Resuming after an uncompacted pause:** If `context_guard.py` flags idle resume, answer concisely, update the checkpoint, then shrink context (Claude compact/clear; Cursor New Chat) before deep multi-turn work.
+- **Extended pause (>15–30 min) or switching tasks:** Write the checkpoint file below, terminate background watchers/daemons, then use the harness exit/shrink path: Claude `/compact`, `/clear`, or `/exit`; `agy` fresh session; **Grok Build** checkpoint then **New Chat** (no `/compact`).
+- **Resuming after an uncompacted pause:** If `context_guard.py` flags idle resume, answer concisely, update the checkpoint, then shrink (Claude compact/clear; Grok Build New Chat) before deep multi-turn work.
 
 ## Checkpoint file (write before stopping)
 
@@ -59,9 +59,9 @@ depends: [other-repo, another]         # optional; names of repos this one waits
 1. Read the checkpoint (`docs/CHECKPOINT.md` or `docs/HANDOFF.md`), then **verify its state claims** (files, services, branch, versions). Trust nothing about state.
 2. Rerun the baseline test command before continuing.
 3. Update the checkpoint as you go.
-4. **Chaining across sessions (`Checkpoint -> Compact -> Handoff -> /clear -> Next Session`):**
-   - Write `docs/CHECKPOINT.md` with `**Status:** IN PROGRESS — needs resume`, compact with focus notes (`/compact keep: ...` in Claude Code), write or refresh `docs/HANDOFF.md` with synthesized findings and the exact next command, then `/clear` (or exit).
-   - The `SessionStart` hook (`context_guard.py`) automatically injects the newest checkpoint or handoff file into the next session, or run `scripts/chain-session.sh` to automatically loop fresh CLI sessions until `**Status:** COMPLETE`.
+4. **Chaining across sessions (`Checkpoint → shrink → Handoff → fresh session`):**
+   - Write `docs/CHECKPOINT.md` with `**Status:** IN PROGRESS — needs resume`, apply the harness shrink (Claude `/compact keep: ...` then `/clear`; `agy` exit/New Chat; Grok Build New Chat), write or refresh `docs/HANDOFF.md` with findings and the exact next command.
+   - `SessionStart` (`context_guard.py`) injects the newest checkpoint/handoff, or run `scripts/chain-session.sh` until `**Status:** COMPLETE`.
 
 ## Journals
 
