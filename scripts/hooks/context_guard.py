@@ -374,9 +374,13 @@ def resolve_used(payload, transcript_path=None):
 
 
 def is_cursor(payload=None):
-    if os.environ.get("SWE_HARNESS", "").strip().lower() == "cursor":
+    """True for Cursor Agents Window and Grok Build (same hook/skill surface family)."""
+    harness = os.environ.get("SWE_HARNESS", "").strip().lower()
+    if harness in ("cursor", "grok", "build", "grok-build"):
         return True
     if os.environ.get("CURSOR_AGENT") or os.environ.get("CURSOR_TRACE_ID"):
+        return True
+    if os.environ.get("GROK_BUILD") or os.environ.get("GROK_AGENT"):
         return True
     if isinstance(payload, dict):
         ev = payload.get("hook_event_name") or payload.get("hookEventName")
@@ -617,12 +621,28 @@ def cmd_nudge(payload):
 
 
 def cursor_hooks_installed(cwd):
-    """True if context_guard is referenced in project or user Cursor hooks.json."""
-    paths = [Path(cwd or ".") / ".cursor" / "hooks.json", Path.home() / ".cursor" / "hooks.json"]
+    """True if context_guard is referenced in Cursor/Grok Build hook configs."""
+    base = Path(cwd or ".")
+    home = Path.home()
+    paths = [
+        base / ".cursor" / "hooks.json",
+        home / ".cursor" / "hooks.json",
+        base / ".grok" / "hooks.json",
+        home / ".grok" / "hooks.json",
+    ]
     for p in paths:
         try:
             if p.is_file() and "context_guard.py" in p.read_text(encoding="utf-8", errors="ignore"):
                 return True
+        except OSError:
+            continue
+    for d in (base / ".grok" / "hooks", home / ".grok" / "hooks"):
+        try:
+            if not d.is_dir():
+                continue
+            for p in d.glob("*.json"):
+                if "context_guard.py" in p.read_text(encoding="utf-8", errors="ignore"):
+                    return True
         except OSError:
             continue
     return False

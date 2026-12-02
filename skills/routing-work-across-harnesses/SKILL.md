@@ -1,6 +1,6 @@
 ---
 name: routing-work-across-harnesses
-description: Use when a workflow must run on more than one agent harness (Claude Code, agy, opencode, pi, Cursor), when choosing model tiers or subagents without knowing which harness is in use, or when a plan names a model the current harness may not offer.
+description: Use when a workflow must run on more than one agent harness (Claude Code, agy, opencode, pi, Cursor / Grok Build), when choosing model tiers or subagents without knowing which harness is in use, or when a plan names a model the current harness may not offer.
 ---
 
 # Routing Work Across Harnesses
