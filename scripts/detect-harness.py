@@ -2,7 +2,8 @@
 """Detect which agent harness is running this process and print tier -> model suggestions.
 
 Order: SWE_HARNESS override, known env vars, ancestor process names, else "unknown".
-Heuristic only; override with SWE_HARNESS=claude|agy|opencode|pi|cursor. Stdlib only.
+Heuristic only; override with SWE_HARNESS=claude|agy|opencode|pi|cursor|grok|build.
+`grok` and `build` are aliases for the Cursor / Grok Build harness. Stdlib only.
 """
 import argparse
 import json
@@ -11,6 +12,7 @@ import subprocess
 import sys
 
 # harness -> (env vars that imply it, process-name tokens, subagents, {tier: suggestion})
+# "cursor" is the canonical id for Cursor Agents Window and Grok Build (desktop + TUI).
 HARNESSES = {
     "claude": (("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"), ("claude",), "yes",
                {"fast": "haiku", "standard": "sonnet", "frontier": "opus"}),
@@ -20,9 +22,15 @@ HARNESSES = {
                  {"fast": "<cheapest configured>", "standard": "<mid configured>", "frontier": "<strongest configured>"}),
     "pi": (("PI_CODING_AGENT",), ("pi",), "no",
            {"fast": "<cheapest via --model>", "standard": "<mid via --model>", "frontier": "<strongest via --model>"}),
-    "cursor": (("CURSOR_AGENT", "CURSOR_TRACE_ID"), ("cursor-agent", "cursor"), "yes",
-               {"fast": "fast", "standard": "inherit", "frontier": "<strongest selectable>"}),
+    "cursor": (
+        ("CURSOR_AGENT", "CURSOR_TRACE_ID", "GROK_BUILD", "GROK_AGENT"),
+        ("cursor-agent", "cursor", "grok", "grok-build"),
+        "yes",
+        {"fast": "fast", "standard": "inherit", "frontier": "<strongest selectable>"},
+    ),
 }
+# Aliases accepted via SWE_HARNESS=… (map onto a HARNESSES key).
+HARNESS_ALIASES = {"grok": "cursor", "build": "cursor", "grok-build": "cursor"}
 UNKNOWN_TIERS = {"fast": "?", "standard": "?", "frontier": "?"}
 
 
@@ -53,9 +61,12 @@ def detect(env=None, ancestors=None):
     env = os.environ if env is None else env
     forced = env.get("SWE_HARNESS", "").strip().lower()
     if forced:
-        if forced in HARNESSES:
-            return forced, "SWE_HARNESS"
-        return "unknown", f"SWE_HARNESS={forced!r} is not one of {sorted(HARNESSES)}"
+        key = HARNESS_ALIASES.get(forced, forced)
+        if key in HARNESSES:
+            how = "SWE_HARNESS" if key == forced else f"SWE_HARNESS={forced!r}->{key}"
+            return key, how
+        allowed = sorted(set(HARNESSES) | set(HARNESS_ALIASES))
+        return "unknown", f"SWE_HARNESS={forced!r} is not one of {allowed}"
     for name, (vars_, _, _, _) in HARNESSES.items():
         for v in vars_:
             if env.get(v):
@@ -89,7 +100,7 @@ def main(argv=None):
         for t in ("fast", "standard", "frontier"):
             print(f"tier.{t}={r['tiers'][t]}")
         if r["harness"] == "unknown":
-            print("hint: set SWE_HARNESS=claude|agy|opencode|pi|cursor; see skills/routing-work-across-harnesses")
+            print("hint: set SWE_HARNESS=claude|agy|opencode|pi|cursor|grok|build; see skills/routing-work-across-harnesses")
     return 0
 
 

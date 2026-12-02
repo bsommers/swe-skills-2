@@ -7,7 +7,7 @@ description: Use when producing or refreshing a Software Bill of Materials (SBOM
 
 ## Overview
 
-An SBOM is a **machine-readable inventory** of what ships or builds: direct and transitive components, versions, and (when available) licenses and purls. It is not a vulnerability report — hand CVE and license risk triage to `dependency-audit` after the inventory exists.
+An SBOM is a **machine-readable inventory** of what ships or builds: direct and transitive components, versions, and (when available) licenses and purls. Harness-agnostic (Claude Code, `agy`, Grok Build): run generators in the shell and write artifacts to the repo. It is not a vulnerability report — hand CVE/license triage to `dependency-audit` after the inventory exists.
 
 Default formats: **CycloneDX JSON** (tooling/CI) or **SPDX JSON** (procurement/compliance). Prefer one format per consumer; emit both only when required.
 

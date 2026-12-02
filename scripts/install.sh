@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Install swe-skills for Claude Code, Antigravity (agy), opencode, pi, Cursor, and the cross-runtime ~/.agents alias.
-# Default is symlinks (edits here propagate); use --copy for standalone copies.
+# Install swe-skills for Claude Code, Antigravity (agy), opencode, pi, Cursor/Grok Build,
+# and the cross-runtime ~/.agents alias. Default is symlinks (edits here propagate); use --copy
+# for standalone copies.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,13 +15,14 @@ Usage: scripts/install.sh [targets] [options]
 Targets (user-level, any combination; default is --all):
   --claude          ${CLAUDE_CONFIG_DIR:-~/.claude}/skills/  (Claude Code; honors CLAUDE_CONFIG_DIR)
   --agy             `agy plugin install` if agy is on PATH, else ~/.gemini/antigravity-cli/skills/
-  --cursor          ~/.cursor/skills/            (Cursor user skills)
+  --cursor          ~/.cursor/skills/            (Cursor / Grok Build Agents Window)
+  --grok            ~/.grok/skills/              (Grok Build Terminal UI)
   --opencode        ~/.config/opencode/skills/   (opencode)
   --pi              ~/.pi/agent/skills/          (pi)
-  --agents          ~/.agents/skills/            (cross-runtime alias: Codex, Copilot CLI, Gemini, agy)
+  --agents          ~/.agents/skills/            (cross-runtime: Codex, Copilot CLI, Gemini, agy, Grok Build)
   --all             all of the above
   --project DIR     project-level: DIR/.claude/skills, DIR/.agents/skills, DIR/.cursor/skills,
-                    DIR/.opencode/skills, DIR/.pi/skills, DIR/.cursor/rules/swe-skills.mdc
+                    DIR/.grok/skills, DIR/.opencode/skills, DIR/.pi/skills, DIR/.cursor/rules/swe-skills.mdc
 
 Options:
   --profile NAME    install subset: core (8 essential), build, review, ship, all (default: all)
@@ -38,8 +40,8 @@ EOF
 TARGETS=(); PROJECT=""; MODE=link; FORCE=0; UNINSTALL=0; DRY=0; PROFILE="all"; COMPANION=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --claude|--agy|--cursor|--agents|--opencode|--pi) TARGETS+=("${1#--}") ;;
-    --all) TARGETS=(claude agy cursor agents opencode pi) ;;
+    --claude|--agy|--cursor|--grok|--agents|--opencode|--pi) TARGETS+=("${1#--}") ;;
+    --all) TARGETS=(claude agy cursor grok agents opencode pi) ;;
     --project) PROJECT="${2:?--project needs DIR}"; shift ;;
     --profile) PROFILE="${2:?--profile needs name (core, build, review, ship, all)}"; shift ;;
     --copy) MODE=copy ;;
@@ -81,7 +83,7 @@ PY
   esac
   exit 0
 fi
-[ ${#TARGETS[@]} -eq 0 ] && [ -z "$PROJECT" ] && TARGETS=(claude agy cursor agents opencode pi)
+[ ${#TARGETS[@]} -eq 0 ] && [ -z "$PROJECT" ] && TARGETS=(claude agy cursor grok agents opencode pi)
 
 run() { if [ "$DRY" = 1 ]; then echo "DRY: $*"; else "$@"; fi; }
 MARK=".swe-skills-2"   # marker file inside copied skill dirs
@@ -148,6 +150,7 @@ for t in "${TARGETS[@]:-}"; do
   case "$t" in
     claude) install_into "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills" ;;
     cursor) install_into "$HOME/.cursor/skills" ;;
+    grok) install_into "$HOME/.grok/skills" ;;
     agents) install_into "$HOME/.agents/skills" ;;
     opencode) install_into "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills" ;;
     pi) install_into "$HOME/.pi/agent/skills" ;;
@@ -166,7 +169,7 @@ done
 if [ -n "$PROJECT" ]; then
   [ -d "$PROJECT" ] || { echo "no such directory: $PROJECT" >&2; exit 1; }
   PROJECT="$(cd "$PROJECT" && pwd)"
-  for d in .claude/skills .agents/skills .cursor/skills .opencode/skills .pi/skills; do install_into "$PROJECT/$d"; done
+  for d in .claude/skills .agents/skills .cursor/skills .grok/skills .opencode/skills .pi/skills; do install_into "$PROJECT/$d"; done
   rule="$PROJECT/.cursor/rules/swe-skills.mdc"
   if [ "$UNINSTALL" = 1 ]; then run rm -f "$rule"
   else run mkdir -p "$PROJECT/.cursor/rules"; run cp "$REPO_ROOT/templates/cursor/swe-skills.mdc" "$rule"; fi
