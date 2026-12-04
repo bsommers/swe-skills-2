@@ -92,12 +92,12 @@ is_in_profile() {
     all) return 0 ;;
     core)
       case "$name" in
-        using-swe-skills|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing) return 0 ;;
+        using-swe-skills|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|capturing-reusable-tooling|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing) return 0 ;;
         *) return 1 ;;
       esac ;;
     build)
       case "$name" in
-        using-swe-skills|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing|\
+        using-swe-skills|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|capturing-reusable-tooling|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing|\
         building-small-cli-tools|building-code-generators|building-installers-and-onboarding|designing-plugin-contracts|designing-testable-seams|designing-uniform-surfaces|engineering-for-determinism|scaffolding-new-projects|establishing-github-hygiene|debugging-across-layers|architecture-best-practices|driving-browsers-for-qa) return 0 ;;
         *) return 1 ;;
       esac ;;

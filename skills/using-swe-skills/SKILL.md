@@ -28,6 +28,7 @@ Unsure? `right-sizing-process`.
 | set a timeout, token cap, batch or pool size | `sizing-limits-from-measurement` |
 | pick a language, library, runtime | `choosing-tools-and-substrates` |
 | discover local tools, VM sandboxes, analyzers in `~/src` | `using-local-tool-registry` |
+| save plan/build helpers; repo index; sibling repos | `capturing-reusable-tooling` |
 | structure a multi-stage system | `designing-layered-pipelines` |
 | support swappable backends/drivers | `designing-plugin-contracts` |
 | expose a capability across UI, keys, CLI, API, MCP | `designing-uniform-surfaces` |
@@ -55,6 +56,8 @@ Unsure? `right-sizing-process`.
 | understand an unfamiliar repo and check if it is safe to run | `vetting-unfamiliar-repos` |
 | see flaky or churning output | `engineering-for-determinism` |
 | decouple business logic, set module boundaries | `architecture-best-practices` |
+| record structure agents and tools can both read | `machine-readable-architecture` |
+| watch a UI build and send live comments | `live-ui-feedback` |
 | configure reproducible dev envs or Nix flakes | `nix-environments` |
 | decide what "done" means | `layered-verification-gates` |
 | automate browser QA plan with recorded evidence | `driving-browsers-for-qa` |
@@ -97,14 +100,14 @@ Unsure? `right-sizing-process`.
 
 ## Companion packs
 
-`companions.json` lists optional packs outside this library (today: security-skills). When the task matches a pack's `triggers` and none of its `detect` paths exist, say once per session: "The security-skills pack (not installed) adds scan and remediate skills. Install it? `<install command>`". Show the pinned command; run only after an explicit yes, never on your own. If a `detect` path exists, route to the pack's skills instead. A no is final for the session.
+`companions.json` lists optional packs (today: security-skills). If triggers match and no `detect` path exists, offer once: install? Show the pinned command; run only on explicit yes. If detected, route to the pack. A no is final for the session.
 
 ## Rules
 
 - Announce loaded skills and why in one line.
-- **Bounded active set:** At most 1–3 skills in context (each replays tokens every turn).
-- **Phase-transition eviction:** Between plan → build → ship, follow `compacting-context-safely` and keep only active-phase skills.
+- **Bounded active set:** ≤3 skills in context (each replays tokens every turn).
+- **Phase-transition eviction:** plan → build → ship: keep only active-phase skills (`compacting-context-safely`).
 - Missing from `~/.claude/skills/`? Read `skills/<skill-name>/SKILL.md` directly.
 - Skip steps that cost more than the risk they remove.
-- Default to **git and GitHub** (`gh` CLI) unless the project uses another host.
+- Default to **git and GitHub** (`gh`) unless the project uses another host.
 - User instructions and project context files override this library.
