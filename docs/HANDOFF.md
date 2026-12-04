@@ -1,6 +1,6 @@
 ---
 status: IN PROGRESS — needs resume
-next: `gh pr view 24 --json state,statusCheckRollup && gh pr list --head feat/capturing-tooling-private-security`
+next: `gh pr checks 24 && gh pr checks 25`
 depends: []
 ---
 
@@ -15,8 +15,8 @@ depends: []
 | Item | Where | Action needed |
 |---|---|---|
 | Grok Build detect/install/hooks + skill wording | PR #24 `fix/grok-build-harness-validity` @ `fc95004` | Review/merge when CI green |
-| `capturing-reusable-tooling` + `repo-index.py` | Branch `feat/capturing-tooling-private-security` | Push + PR if not already; then merge after or with #24 |
-| Private vuln reporting in `establishing-github-hygiene` | Same feature branch | Included above |
+| `capturing-reusable-tooling` + `repo-index.py` | PR #25 `feat/capturing-tooling-private-security` @ `761df1b` | Review/merge after or with #24 |
+| Private vuln reporting in `establishing-github-hygiene` | Same PR #25 | Included above |
 | Draft skills (unwired) | `.wip/skills/live-ui-feedback`, `.wip/skills/machine-readable-architecture` | Finish wiring **or** delete; do not commit half-wired |
 
 ## Resume commands

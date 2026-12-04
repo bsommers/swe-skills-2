@@ -1,6 +1,6 @@
 ---
 status: IN PROGRESS — needs resume
-next: `gh pr checks 24 && gh pr checks 25`
+next: `gh pr checks 24 && gh pr checks 25 && gh pr view 25 --json url,state`
 depends: []
 ---
 
@@ -9,8 +9,8 @@ depends: []
 **Status:** IN PROGRESS — needs resume  
 **Branches:**  
 - `fix/grok-build-harness-validity` @ `fc95004` → PR #24 (open, CI green at last check)  
-- `feat/capturing-tooling-private-security` (this tree) → PR to open/push  
-**Working Tree:** feature work staged for commit; incomplete skills parked under `.wip/skills/` (gitignored)
+- `feat/capturing-tooling-private-security` @ `761df1b` → PR #25 https://github.com/bsommers/swe-skills-2/pull/25  
+**Working Tree:** clean on feature branch after push; incomplete skills parked under `.wip/skills/` (gitignored)
 
 ## 1. Goal & Context
 Make recent skills valid for Claude / agy / Grok Build; add reusable-tooling capture with a configurable GitHub repo index; add private vulnerability reporting to GitHub hygiene; hand off cleanly to other agents.
