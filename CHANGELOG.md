@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `establishing-github-hygiene`: explicit opt-in for GitHub **private vulnerability reporting** + `SECURITY.md` recipe (`references/private-security-reporting.md`); `/eng` shortcuts `secpolicy`, `vulnreport`; scaffolding points at the same option.
+
 ### Added
+- Skill `capturing-reusable-tooling` (persist helpers during plan/build, configurable remote+local repo index via `scripts/repo-index.py` / `docs/repo-index.defaults.json`, promote siblings under `$SWE_SRC_ROOT`); `/eng` shortcuts `capture`, `reuse-tooling`, `sibling`; in `core` and `build` install profiles.
 - Skill `establishing-github-hygiene` (`CODE_OF_CONDUCT.md` / `CONTRIBUTING.md`, branch protection on `main`, Dependabot/secret-scanning and related GitHub hygiene); `/eng` shortcuts `github`, `coc`, `conduct`, `protect`; linked from `scaffolding-new-projects` and `hardening-ci-workflows`; in `build` and `review` install profiles.
 - Skill `producing-sboms` (SPDX/CycloneDX inventory at spec, examine, or build time; multi-ecosystem generators in `references/ecosystem-generators.md`); `/eng` shortcuts `sbom`, `bom`; included in the `ship` install profile. CVE triage stays in `dependency-audit`.
 - Skills `reviewing-code-security` (router), `auditing-egress-and-telemetry`, `auditing-privilege-and-writes` (per-language `rg` recipes, severity rubric, findings schema) and `reviewing-pr-hygiene` (bundling heuristics, split proposals, external-contributor norms); `/eng` shortcuts `secrev`, `egress`, `privilege`, `hygiene`.

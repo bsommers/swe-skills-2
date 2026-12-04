@@ -50,6 +50,10 @@ gh repo edit OWNER/REPO \
 
 # Vulnerability alerts (Dependabot alerts) when available on the plan
 gh api -X PUT "repos/OWNER/REPO/vulnerability-alerts" -H "Accept: application/vnd.github+json"
+
+# Private vulnerability reporting (ask first; see private-security-reporting.md)
+gh api -X PUT "repos/OWNER/REPO/private-vulnerability-reporting" \
+  -H "Accept: application/vnd.github+json"
 ```
 
 Dependabot config example (commit as `.github/dependabot.yml`):

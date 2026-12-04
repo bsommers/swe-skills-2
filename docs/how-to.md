@@ -148,6 +148,11 @@ python3 scripts/tool-registry.py update
 python3 scripts/tool-registry.py search "vm windows ci"
 python3 scripts/tool-registry.py recommend --phase verify
 
+# 1b. Before inventing helpers: consult the configurable remote+local repo index
+python3 scripts/repo-index.py config
+python3 scripts/repo-index.py search "sbom"
+# Override owner/root: SWE_REPO_INDEX_OWNER=… SWE_SRC_ROOT=~/src
+
 # 2. Run the full verification suite locally (zero hosted GitHub Actions minutes)
 ~/src/gha-vm-runners/local-ci.sh /path/to/repo
 
@@ -166,4 +171,4 @@ cvm run -- name=verify-linux "pytest -q"
 | `[context guard]` periodic cadence reminder fires | 12 assistant turns (Claude) or 25 steps (`agy`) elapsed without a fresh `<20m` checkpoint. | Refresh `docs/CHECKPOINT.md` at the current milestone boundary. |
 | Tool runs produce thousands of tokens of compile progress | Missing quiet flags in build/test commands. | Always append quiet flags: `cargo test -q`, `cargo build -q`, `pytest -q`, `npm test -s`. |
 | Git commit fails with `absolute path` error | A skill or test file contains hardcoded machine paths (e.g. `~username/...` or `C:\Users\...`). | Replace absolute machine paths with repo-relative paths (`./` or `$REPO_ROOT`). |
-| System prompt token overhead is high (>3,000 tokens) | All 81 skills are mounted in user skill directory. | Run `scripts/install.sh --claude --profile core` to mount only the 11 essential core skills. |
+| System prompt token overhead is high (>3,000 tokens) | All 82 skills are mounted in user skill directory. | Run `scripts/install.sh --claude --profile core` to mount only the 12 essential core skills. |
