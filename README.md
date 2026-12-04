@@ -110,6 +110,7 @@ Or type **`/eng`**, a shortcut into the same router:
 /eng hunting-silent-failures src/parser            # a skill name -> loads that skill
 /eng tdd                                           # designing-exhaustive-test-cases (6-dim pre-build matrix)
 /eng tools                                         # using-local-tool-registry (cvm, win-devvm, gha-vm-runners)
+/eng capture                                       # capturing-reusable-tooling (save helpers, repo index, siblings)
 /eng local-ci                                      # running-local-ci (conserve GitHub Actions minutes)
 /eng qa-drive                                      # driving-browsers-for-qa (Playwright/WebDriver QA)
 /eng graphics                                      # rendering-graphic-examples (SVG + PNG visuals)
@@ -123,12 +124,12 @@ The shortcut words live in one table, in [`skills/eng/SKILL.md`](skills/eng/SKIL
 
 ---
 
-## Skills (81)
+## Skills (82)
 
 | Group | Skills |
 |---|---|
 | <img src="docs/assets/icons/icon-entry.svg" width="20" height="20" align="absmiddle" alt="" /> **Entry** | `using-swe-skills` · `eng` |
-| <img src="docs/assets/icons/icon-plan.svg" width="20" height="20" align="absmiddle" alt="" /> **Frame & plan** | `right-sizing-process` · `writing-intent-briefs` · `planning-with-contracts` · `designing-exhaustive-test-cases` · `sizing-limits-from-measurement` · `token-finops` · `choosing-tools-and-substrates` · `using-local-tool-registry` · `adaptive-model-routing` |
+| <img src="docs/assets/icons/icon-plan.svg" width="20" height="20" align="absmiddle" alt="" /> **Frame & plan** | `right-sizing-process` · `writing-intent-briefs` · `planning-with-contracts` · `designing-exhaustive-test-cases` · `sizing-limits-from-measurement` · `token-finops` · `choosing-tools-and-substrates` · `using-local-tool-registry` · `capturing-reusable-tooling` · `adaptive-model-routing` |
 | <img src="docs/assets/icons/icon-arch.svg" width="20" height="20" align="absmiddle" alt="" /> **Architecture** | `architecture-best-practices` · `designing-layered-pipelines` · `designing-plugin-contracts` · `designing-uniform-surfaces` · `designing-testable-seams` · `evolving-schemas-and-contracts` · `defending-architecture-decisions` · `managing-complexity-budgets` · `designing-data-pipelines` · `code-architecture-review` · `api-contract-audit` · `refactor-execute` |
 | <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **AI systems** | `building-unattended-agent-loops` · `grounding-ai-outputs` · `typesafe-ai` |
 | <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **Build & security** | `scaffolding-new-projects` · `establishing-github-hygiene` · `building-small-cli-tools` · `building-installers-and-onboarding` · `building-code-generators` · `parsing-untrusted-text-robustly` · `hardening-trust-boundaries` · `hardening-ci-workflows` · `running-local-ci` · `bounding-untrusted-resource-use` · `controlling-processes-safely` · `keeping-event-loops-responsive` · `security-best-practices` · `reviewing-code-security` · `auditing-egress-and-telemetry` · `auditing-privilege-and-writes` · `vetting-unfamiliar-repos` · `engineering-for-determinism` · `nix-environments` |
@@ -177,7 +178,7 @@ See [docs/HOOKS.md](docs/HOOKS.md), [How-To Recipe 5](docs/how-to.md#recipe-5-em
 ## Repository layout
 
 ```
-skills/<name>/SKILL.md        the 81 skills (single source of truth)
+skills/<name>/SKILL.md        the 82 skills (single source of truth)
 assets/logo.{svg,png}         square 512x512 plugin/brand icon (referenced by plugin.json)
 plugin.json                   Antigravity plugin manifest
 .claude-plugin/               Claude Code plugin + marketplace manifests
@@ -185,6 +186,7 @@ plugin.json                   Antigravity plugin manifest
 templates/                    Cursor rule, agy subagent profiles, AGENTS.md snippet
 scripts/lint-skills.py        validates frontmatter, naming, cross-references, portability
 scripts/tool-registry.py      searchable ~/src tool & VM registry (update, search, list, show, recommend)
+scripts/repo-index.py         configurable remote+local repo index (list, search, missing, local)
 scripts/render-graphics.py    generates deterministic SVG + PNG logos, icons, and example visuals
 scripts/build-pages.py        generates the interactive GitHub Pages showcase (docs/index.html)
 scripts/install.sh            installer for all targets and token-saving profiles
@@ -218,7 +220,7 @@ Authoring rules: description starts with "Use when…" and states triggers only 
 
 ## Status
 
-v0.20.0 (81 skills). Skills are evidence-derived and verified against multi-agent test scenarios; [docs/TESTING.md](docs/TESTING.md) lists the scenarios to run.
+v0.20.0 (82 skills). Skills are evidence-derived and verified against multi-agent test scenarios; [docs/TESTING.md](docs/TESTING.md) lists the scenarios to run.
 
 ---
 

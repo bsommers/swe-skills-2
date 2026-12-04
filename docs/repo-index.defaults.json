@@ -1,0 +1,6 @@
+{
+  "host": "github.com",
+  "owner": "bsommers",
+  "src_root": "~/src",
+  "notes": "Library operator default for remote index. Override with SWE_REPO_INDEX_OWNER, SWE_SRC_ROOT, --owner/--src-root, or ~/.config/swe-skills/repo-index.json."
+}
