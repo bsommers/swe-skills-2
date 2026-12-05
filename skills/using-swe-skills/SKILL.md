@@ -40,6 +40,7 @@ Unsure? `right-sizing-process`.
 | feed LLM output into a decision | `grounding-ai-outputs` |
 | integrate TypeSafe System One / Jev decision models | `typesafe-ai` |
 | start a new repo | `scaffolding-new-projects` |
+| GitHub CoC/CONTRIBUTING, branch protection, repo hygiene | `establishing-github-hygiene` |
 | write a CLI or script | `building-small-cli-tools` |
 | build an installer, `init`, or next-step CLI guide | `building-installers-and-onboarding` |
 | emit code/config from a model | `building-code-generators` |
@@ -83,6 +84,7 @@ Unsure? `right-sizing-process`.
 | execute refactoring plan safely with green tests | `refactor-execute` |
 | audit OpenAPI/GraphQL/DTO schema drift | `api-contract-audit` |
 | audit packages for CVEs and licenses | `dependency-audit` |
+| produce or refresh an SBOM | `producing-sboms` |
 | measure test coverage and close testing gaps | `test-coverage` |
 | generate reviewable batch issue script | `github-issues-script` |
 | forecast, track, budget tokens / USD spend | `token-finops` |
@@ -95,14 +97,14 @@ Unsure? `right-sizing-process`.
 
 ## Companion packs
 
-`companions.json` lists optional packs outside this library (today: security-skills). When the task matches a pack's `triggers` and none of its `detect` paths exist, say once per session: "The security-skills pack (not installed) adds scan and remediate skills. Install it? `<install command>`". Show the exact pinned command; run it only after an explicit yes, and never install on your own. If a `detect` path exists, route to the pack's skills instead. A no is final for the session.
+`companions.json` lists optional packs outside this library (today: security-skills). When the task matches a pack's `triggers` and none of its `detect` paths exist, say once per session: "The security-skills pack (not installed) adds scan and remediate skills. Install it? `<install command>`". Show the pinned command; run only after an explicit yes, never on your own. If a `detect` path exists, route to the pack's skills instead. A no is final for the session.
 
 ## Rules
 
 - Announce loaded skills and why in one line.
-- **Bounded active set:** Keep at most 1–3 skills in context; every loaded skill replays tokens each turn.
-- **Phase-transition eviction:** Between major phases (plan → build → ship), follow `compacting-context-safely` to checkpoint and resume with only active-phase skills.
-- If a skill is not in `~/.claude/skills/`, read `skills/<skill-name>/SKILL.md` directly.
-- Skip steps that cost more than the risk they remove at this scale.
+- **Bounded active set:** At most 1–3 skills in context (each replays tokens every turn).
+- **Phase-transition eviction:** Between plan → build → ship, follow `compacting-context-safely` and keep only active-phase skills.
+- Missing from `~/.claude/skills/`? Read `skills/<skill-name>/SKILL.md` directly.
+- Skip steps that cost more than the risk they remove.
 - Default to **git and GitHub** (`gh` CLI) unless the project uses another host.
 - User instructions and project context files override this library.

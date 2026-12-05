@@ -44,6 +44,7 @@ CATEGORY_MAP: dict[str, str] = {
     "building-unattended-agent-loops": "build",
     "grounding-ai-outputs": "build",
     "scaffolding-new-projects": "build",
+    "establishing-github-hygiene": "build",
     "building-small-cli-tools": "build",
     "building-installers-and-onboarding": "build",
     "building-code-generators": "build",
@@ -71,6 +72,7 @@ CATEGORY_MAP: dict[str, str] = {
     "making-verifiable-claims": "verify",
     "test-coverage": "verify",
     "dependency-audit": "verify",
+    "producing-sboms": "verify",
 }
 
 CATEGORY_META = {

@@ -12,7 +12,7 @@ usage() {
 Usage: scripts/install.sh [targets] [options]
 
 Targets (user-level, any combination; default is --all):
-  --claude          ~/.claude/skills/            (Claude Code)
+  --claude          ${CLAUDE_CONFIG_DIR:-~/.claude}/skills/  (Claude Code; honors CLAUDE_CONFIG_DIR)
   --agy             `agy plugin install` if agy is on PATH, else ~/.gemini/antigravity-cli/skills/
   --cursor          ~/.cursor/skills/            (Cursor user skills)
   --opencode        ~/.config/opencode/skills/   (opencode)
@@ -98,19 +98,19 @@ is_in_profile() {
     build)
       case "$name" in
         using-swe-skills|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing|\
-        building-small-cli-tools|building-code-generators|building-installers-and-onboarding|designing-plugin-contracts|designing-testable-seams|designing-uniform-surfaces|engineering-for-determinism|scaffolding-new-projects|debugging-across-layers|architecture-best-practices|driving-browsers-for-qa) return 0 ;;
+        building-small-cli-tools|building-code-generators|building-installers-and-onboarding|designing-plugin-contracts|designing-testable-seams|designing-uniform-surfaces|engineering-for-determinism|scaffolding-new-projects|establishing-github-hygiene|debugging-across-layers|architecture-best-practices|driving-browsers-for-qa) return 0 ;;
         *) return 1 ;;
       esac ;;
     review)
       case "$name" in
         using-swe-skills|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing|\
-        pr-review|reviewing-pr-hygiene|reviewing-code-security|auditing-egress-and-telemetry|auditing-privilege-and-writes|vetting-unfamiliar-repos|driving-browsers-for-qa|code-architecture-review|dependency-audit|api-contract-audit|test-coverage|running-multi-lens-audits|hunting-silent-failures|security-best-practices|reviewing-repo-health|auditing-doc-alignment|planning-grade-a-uplift|routing-work-across-harnesses) return 0 ;;
+        pr-review|reviewing-pr-hygiene|reviewing-code-security|auditing-egress-and-telemetry|auditing-privilege-and-writes|vetting-unfamiliar-repos|driving-browsers-for-qa|code-architecture-review|dependency-audit|api-contract-audit|test-coverage|running-multi-lens-audits|hunting-silent-failures|security-best-practices|reviewing-repo-health|auditing-doc-alignment|planning-grade-a-uplift|routing-work-across-harnesses|establishing-github-hygiene) return 0 ;;
         *) return 1 ;;
       esac ;;
     ship)
       case "$name" in
         using-swe-skills|planning-with-contracts|using-local-tool-registry|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing|\
-        release|building-release-binaries|writing-pull-requests|keeping-docs-in-sync|writing-user-guides|rendering-graphic-examples|showcasing-graphics-in-docs|designing-logos-and-icons|building-github-pages-sites|github-issues-script) return 0 ;;
+        release|building-release-binaries|producing-sboms|writing-pull-requests|keeping-docs-in-sync|writing-user-guides|rendering-graphic-examples|showcasing-graphics-in-docs|designing-logos-and-icons|building-github-pages-sites|github-issues-script) return 0 ;;
         *) return 1 ;;
       esac ;;
     *) echo "unknown profile: $PROFILE (expected core, build, review, ship, all)" >&2; exit 2 ;;
@@ -146,7 +146,7 @@ install_into() {  # $1 = destination skills dir
 
 for t in "${TARGETS[@]:-}"; do
   case "$t" in
-    claude) install_into "$HOME/.claude/skills" ;;
+    claude) install_into "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills" ;;
     cursor) install_into "$HOME/.cursor/skills" ;;
     agents) install_into "$HOME/.agents/skills" ;;
     opencode) install_into "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills" ;;

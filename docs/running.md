@@ -24,7 +24,7 @@ Use `scripts/install.sh` to install skills globally or on a per-project basis.
 
 ```bash
 # User-level installation (default is symlinks so repository edits reflect instantly)
-scripts/install.sh --claude     # Installs to ~/.claude/skills/
+scripts/install.sh --claude     # Installs to ${CLAUDE_CONFIG_DIR:-~/.claude}/skills/
 scripts/install.sh --agy        # Installs plugin via `agy plugin install .`
 scripts/install.sh --cursor     # Installs to ~/.cursor/skills/
 scripts/install.sh --agents     # Installs cross-runtime alias ~/.agents/skills/
@@ -49,10 +49,10 @@ scripts/install.sh --claude --profile review
 | Profile | Skill Count | Estimated Catalog Overhead | Intended Use Case | Included Skills |
 |---|:---:|:---:|---|---|
 | **`core`** | 11 | ~480 tokens | General development, daily coding | `using-swe-skills`, `planning-with-contracts`, `designing-exhaustive-test-cases`, `compacting-context-safely`, `layered-verification-gates`, `running-local-ci`, `using-local-tool-registry`, `committing-and-releasing-cleanly`, `orchestrating-subagents`, `token-finops`, `adaptive-model-routing` |
-| **`build`** | 22 | ~990 tokens | Greenfields, scaffolding, CLI tools, drivers | `core` + `architecture-best-practices`, `building-small-cli-tools`, `building-code-generators`, `building-installers-and-onboarding`, `designing-plugin-contracts`, `designing-testable-seams`, `designing-uniform-surfaces`, `engineering-for-determinism`, `scaffolding-new-projects`, `debugging-across-layers`, `driving-browsers-for-qa` |
-| **`review`** | 20 | ~920 tokens | PR audits, security review, QA | `core` + `security-best-practices`, `pr-review`, `driving-browsers-for-qa`, `code-architecture-review`, `dependency-audit`, `api-contract-audit`, `test-coverage`, `running-multi-lens-audits`, `hunting-silent-failures` |
-| **`ship`** | 20 | ~920 tokens | Releases, binaries, docs, graphics & GitHub Pages | `core` + `release`, `building-release-binaries`, `writing-pull-requests`, `keeping-docs-in-sync`, `writing-user-guides`, `rendering-graphic-examples`, `showcasing-graphics-in-docs`, `designing-logos-and-icons`, `building-github-pages-sites`, `github-issues-script` |
-| **`all`** | 79 | ~3,200 tokens | Full comprehensive library | All 79 skills in `skills/` |
+| **`build`** | 23 | ~1,030 tokens | Greenfields, scaffolding, CLI tools, drivers | `core` + `architecture-best-practices`, `building-small-cli-tools`, `building-code-generators`, `building-installers-and-onboarding`, `designing-plugin-contracts`, `designing-testable-seams`, `designing-uniform-surfaces`, `engineering-for-determinism`, `scaffolding-new-projects`, `establishing-github-hygiene`, `debugging-across-layers`, `driving-browsers-for-qa` |
+| **`review`** | 21 | ~960 tokens | PR audits, security review, QA | `core` + `security-best-practices`, `pr-review`, `driving-browsers-for-qa`, `code-architecture-review`, `dependency-audit`, `api-contract-audit`, `test-coverage`, `running-multi-lens-audits`, `hunting-silent-failures`, `establishing-github-hygiene` |
+| **`ship`** | 21 | ~960 tokens | Releases, binaries, SBOMs, docs, graphics & GitHub Pages | `core` + `release`, `building-release-binaries`, `producing-sboms`, `writing-pull-requests`, `keeping-docs-in-sync`, `writing-user-guides`, `rendering-graphic-examples`, `showcasing-graphics-in-docs`, `designing-logos-and-icons`, `building-github-pages-sites`, `github-issues-script` |
+| **`all`** | 81 | ~3,300 tokens | Full comprehensive library | All 81 skills in `skills/` |
 
 ---
 
@@ -78,7 +78,7 @@ python3 scripts/hooks/install-hooks.py --git
 
 | Command | Purpose |
 |---|---|
-| `python3 scripts/lint-skills.py --words` | Validates frontmatter, word count limits, cross-references, and naming across all 79 skills. |
+| `python3 scripts/lint-skills.py --words` | Validates frontmatter, word count limits, cross-references, and naming across all 81 skills. |
 | `python3 scripts/tool-registry.py search "<query>"` | Searches or updates (`update`, `recommend`, `show`, `list`) the centralized local tool & VM registry across `~/src`. |
 | `python3 scripts/render-graphics.py` | Deterministically generates all 15 `.svg` + 15 `.png` neon-grid logos, icons, and example visuals. |
 | `python3 scripts/build-pages.py` | Generates the accompanying GitHub Pages showcase (`docs/index.html` + `docs/.nojekyll`). |
