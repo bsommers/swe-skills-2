@@ -33,11 +33,11 @@ flowchart TD
         ActiveSet["Bounded Active Set (1-3 skills)"]
     end
 
-    subgraph SkillTaxonomy["4. Domain Skill Library (79 Skills)"]
+    subgraph SkillTaxonomy["4. Domain Skill Library (81 Skills)"]
         FramePlan["Entry, Frame, Plan, Tools & Test Matrix (11)"]
         ArchDomain["Architecture & Tri-OS Drivers (12)"]
-        BuildDomain["Build, AI Loops, Security & Local CI (21)"]
-        VerifyDomain["Verify, Coverage & Browser QA (10)"]
+        BuildDomain["Build, AI Loops, Security & Local CI (22)"]
+        VerifyDomain["Verify, Coverage & Browser QA (11)"]
         CollabDomain["Collaborate, Docs, Graphics & Release (25)"]
     end
 

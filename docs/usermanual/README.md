@@ -47,12 +47,12 @@ flowchart TD
         UsingSwe["using-swe-skills Router"]
     end
 
-    subgraph SkillSuite["swe-skills Library (79 Skills)"]
+    subgraph SkillSuite["swe-skills Library (81 Skills)"]
         Plan["Frame & Plan (9)"]
         Arch["Architecture & Modeling (12)"]
         AI["AI Systems & Loops (3)"]
-        Build["Build & Generation (18)"]
-        Verify["Verify & Measure (10)"]
+        Build["Build & Generation (19)"]
+        Verify["Verify & Measure (11)"]
         Ops["Collaborate, Docs & Ops (25)"]
     end
 
