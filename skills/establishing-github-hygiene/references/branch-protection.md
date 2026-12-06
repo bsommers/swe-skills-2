@@ -1,8 +1,44 @@
-# Branch protection and rulesets
+# Branch protection, rulesets, and `setup_repo_protections.sh`
 
-Prefer **Repository rulesets** (Settings → Rules → Rulesets) on orgs and newer personal repos. Classic **Branches → Branch protection rules** remains valid.
+Prefer **Repository rulesets** (Settings -> Rules -> Rulesets) on orgs and newer personal repos. Classic **Branches -> Branch protection rules** remains valid.
 
-Replace `OWNER/REPO` and the check name with the real values. Confirm with `gh api repos/OWNER/REPO/actions/workflows` / recent check-run names before requiring a context.
+Confirm real check-run names (`gh api repos/OWNER/REPO/actions/workflows`) before requiring a status check context, and always run clean-env local CI first:
+
+```bash
+tmp_home="$(mktemp -d)" && HOME="$tmp_home" ./scripts/verify.sh && rm -rf "$tmp_home"
+```
+
+## Reusable script (`scripts/setup_repo_protections.sh`)
+
+Run `--dry-run` first to inspect the ruleset JSON and repo edits without modifying GitHub:
+
+```bash
+# Preview for a solo repo with CI check 'lint-and-test', squash-only merges, and auto-restored gh user
+scripts/setup_repo_protections.sh \
+  --gh-user OWNER \
+  --repo OWNER/REPO \
+  --approvals 0 \
+  --signed-commits false \
+  --check lint-and-test \
+  --squash-only \
+  --dry-run
+
+# Apply (push initial hygiene + CI commits to main BEFORE enabling enforce_admins/PR-only rules)
+scripts/setup_repo_protections.sh \
+  --gh-user OWNER \
+  --repo OWNER/REPO \
+  --approvals 0 \
+  --signed-commits false \
+  --check lint-and-test \
+  --squash-only
+```
+
+What the script configures in safe order:
+1. If `--gh-user` is given, records the current `gh` account, switches via `gh auth switch --user`, and restores the original account in an `EXIT` trap (even on failure).
+2. Applies `gh repo edit` (`--delete-branch-on-merge` and optional `--squash-only` / `--merge-style`).
+3. Enables Dependabot vulnerability alerts (`PUT /vulnerability-alerts`) and attempts secret scanning + push protection (`PATCH` repo `security_and_analysis`).
+4. Creates or updates the default-branch ruleset (blocks deletion & force-pushes, requires PR + code owner review + thread resolution + linear history + optional signed commits & `--check` contexts).
+5. On private GitHub Free repos where `/rulesets` returns HTTP 403 (`Upgrade to GitHub Pro or make this repository public`), prints the applied repo settings + exact retry command and exits `0` without swallowing non-403 errors.
 
 ## Classic branch protection (`main`) via API
 
@@ -23,36 +59,21 @@ gh api -X PUT "repos/OWNER/REPO/branches/main/protection" \
 
 Solo maintainers may set `required_approving_review_count` to `0` while still requiring PRs + checks so automation and history stay reviewable.
 
-## Ruleset sketch (UI or `gh api`)
-
-Target: default branch / `main`.
-
-| Rule | Value |
-|---|---|
-| Restrict updates | on |
-| Require pull request | on |
-| Required approvals | 1 (0 if solo) |
-| Dismiss stale reviews | on |
-| Require status checks | on + named checks |
-| Require branch up to date | on when checks exist |
-| Block force pushes | on |
-| Block deletions | on |
-
-## Repo settings worth flipping
+## Repo settings & Dependabot config
 
 ```bash
-# Delete head branches on merge; suggest squash if the team wants linear history
+# Delete head branches on merge; enforce squash-only linear history
 gh repo edit OWNER/REPO \
   --delete-branch-on-merge \
   --enable-squash-merge \
   --enable-merge-commit=false \
   --enable-rebase-merge=false
 
-# Vulnerability alerts (Dependabot alerts) when available on the plan
+# Vulnerability alerts (Dependabot alerts)
 gh api -X PUT "repos/OWNER/REPO/vulnerability-alerts" -H "Accept: application/vnd.github+json"
 ```
 
-Dependabot config example (commit as `.github/dependabot.yml`):
+Grouped Dependabot config (commit as `.github/dependabot.yml`):
 
 ```yaml
 version: 2
@@ -61,10 +82,29 @@ updates:
     directory: /
     schedule:
       interval: weekly
-  - package-ecosystem: npm   # or pip, cargo, gomod, maven, …
+    groups:
+      actions:
+        patterns:
+          - "*"
+  - package-ecosystem: npm   # or pip, cargo, gomod, maven, ...
     directory: /
     schedule:
       interval: weekly
+    groups:
+      dependencies:
+        patterns:
+          - "*"
+```
+
+## Multi-account `gh` wrapper pattern
+
+```bash
+bash -c '
+  PREV="$(gh api user --jq .login 2>/dev/null || true)"
+  trap '\''[[ -n "${PREV:-}" ]] && gh auth switch --user "$PREV" >/dev/null 2>&1 || true'\'' EXIT
+  gh auth switch --user TARGET_OWNER
+  # ... gh repo edit / gh api / git push ...
+'
 ```
 
 ## Verify
