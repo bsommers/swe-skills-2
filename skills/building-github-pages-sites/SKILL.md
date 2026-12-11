@@ -23,12 +23,9 @@ An accompanying GitHub Pages site turns a repository's documentation, architectu
    - **Interactive Capability / Skill Explorer:** Live search input and category filter pills so visitors can filter all skills, CLI commands, or `/eng` shortcuts instantly.
    - **Runnable Examples & Quickstart:** Copy-pasteable terminal recipes with one-click copy buttons.
    - **Documentation Hub Cards:** Direct links to `purpose.md`, `architecture.md`, `running.md`, `how-to.md`, `EVIDENCE.md`, `TESTING.md`, and `usermanual/`.
-   - **In-page Markdown render (required):** The Documentation Hub must render full-spec Markdown **on the Pages site** (not only link to raw `.md`). Use a small JS (or TS→JS) module—typically `docs/assets/js/md-viewer.js`—that:
-     1. Fetches the selected relative `.md` file,
-     2. Parses **GFM** (e.g. `marked`) and **sanitizes** HTML (e.g. `DOMPurify`) before injecting into the DOM,
-     3. Supports deep links (`?doc=purpose.md` / `#doc=…`),
-     4. Rewires relative `.md` links inside the rendered body to stay in the viewer.
-   - **Download raw Markdown (required):** Every hub entry and the viewer toolbar must expose a **Download raw `.md`** control (`<a href="<path>.md" download>` and/or a GitHub `raw.githubusercontent.com` link). Do not force users to View Source to get the file.
+   - **Full-fidelity Markdown render (required):** The hub renders every `.md` **on the Pages site** the way github.com does, not only as links. Ship the TypeScript viewer `references/md-viewer.ts`, bundled with esbuild into `docs/assets/js/md-viewer.js` with pinned dependencies and no runtime CDN. It must render all of the following: GFM tables, task lists and strikethrough; GitHub heading anchors and a TOC; footnotes; `> [!NOTE]` alerts; highlighted code with copy buttons; Mermaid; KaTeX math; front matter; and sanitized raw HTML (`<details>`, `<kbd>`, `<img width>`). Sanitize with DOMPurify before inserting into the DOM, and run Mermaid after sanitizing. Rewrite relative `.md` links to `?doc=` deep links, resolve images against the `.md` file's own directory, and send `../` paths outside the site to GitHub blob URLs.
+   - **Raw Markdown link (required):** Every hub entry and the viewer toolbar expose **View raw** (`raw.githubusercontent.com`), **Download .md** (`download` attribute), View on GitHub, and Copy Markdown. Nobody should need View Source.
+   - **Prove fidelity:** Run the headless smoke test against `references/md-fidelity-fixture.md`, covering every element plus an XSS and path-traversal check. Do not claim "renders Markdown" from a plain-paragraph doc.
 4. **Bidirectional linking & metadata.**
    - Link to the GitHub Pages site (`docs/index.html` / live Pages URL) from the root `README.md` and `docs/README.md`.
    - Include `<link rel="icon" type="image/svg+xml" href="assets/icon.svg">` and OpenGraph meta tags (`og:title`, `og:description`, `og:image` pointing to `assets/logo.png`).
@@ -38,10 +35,12 @@ An accompanying GitHub Pages site turns a repository's documentation, architectu
 ## Reference
 
 - Complete HTML5/CSS/JS neon-grid GitHub Pages template and link-checker snippet: `references/github-pages-template.md`
+- Markdown viewer coverage contract, build, host markup, CSS and smoke test: `references/markdown-viewer.md`. The source is `references/md-viewer.ts`, and the test document is `references/md-fidelity-fixture.md`.
 
 ## Common Mistakes
 
 - **Missing `docs/.nojekyll`:** GitHub Pages runs Jekyll by default, which silently ignores directories or files starting with `_` and can break relative paths.
 - **Broken relative asset paths:** Using `/docs/assets/logo.svg` instead of `assets/logo.svg` inside `docs/index.html` breaks when served from `https://<user>.github.io/<repo>/`.
 - **Static wall of text:** Copying `README.md` verbatim without interactive search, category filters, or visual showcase cards.
-- **Raw-only docs hub:** Linking `.md` files without an in-page GFM renderer and without a Download raw control—GitHub Pages is not a Markdown viewer by itself.
+- **Raw-only docs hub:** The hub links `.md` files with no in-page renderer and no View raw or Download control. GitHub Pages is not a Markdown viewer by itself.
+- **"Plain marked" viewer:** Plain `marked` plus DOMPurify leaves Mermaid blocks as code, alerts as blockquotes and `$$` as literal text. It also breaks images in subfolder docs. Use the full pipeline in `md-viewer.ts`.

@@ -39,17 +39,9 @@ body {
 }
 ```
 
-## 3. Documentation Hub — in-page Markdown render + raw download
+## 3. Documentation Hub: full-fidelity Markdown render plus raw links
 
-Required UI on the Pages landing page (`docs/index.html`):
-
-1. **Viewer panel** (`#md-viewer`) loaded by `docs/assets/js/md-viewer.js` (ES module).
-2. Fetch relative `.md` → parse GFM (`marked`) → sanitize (`DOMPurify`) → inject into `#md-body`.
-3. Deep link: `?doc=purpose.md`.
-4. Toolbar: **Download raw .md** (`download` attribute and/or `raw.githubusercontent.com/...`), plus optional GitHub blob link.
-5. Hub cards use `data-md="<path>.md"`; keep download links as sibling anchors (never nest `<a>` in `<a>`).
-
-Example script tag:
+Use the viewer in `md-viewer.ts`. Its coverage contract, esbuild command, host markup (`#md-viewer`, `#md-body.markdown-body`, toolbar `#md-raw`/`#md-download`/`#md-github`/`#md-copy`), CSS and smoke test are in `markdown-viewer.md`. Hub cards use `data-md="<path>.md"` and keep the raw/download links as sibling anchors (never nest `<a>` in `<a>`). Deep link format: `?doc=usermanual/README.md#install`.
 
 ```html
 <script type="module" src="assets/js/md-viewer.js"></script>
