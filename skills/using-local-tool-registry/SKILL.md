@@ -17,10 +17,10 @@ Before writing throwaway harness scripts, skipping cross-OS tests, or burning re
    python3 scripts/tool-registry.py recommend --task "<task description>" --phase test
 
    # Search by keyword, category, or lifecycle phase
-   python3 ~/src/swe/swe-skills-2/scripts/tool-registry.py search vm --phase test
-   python3 ~/src/swe/swe-skills-2/scripts/tool-registry.py show cvm
-   python3 ~/src/swe/swe-skills-2/scripts/tool-registry.py show blender-swarm-kit
-   python3 ~/src/swe/swe-skills-2/scripts/tool-registry.py recommend --task "blender stl watertight gantt tracker"
+   python3 scripts/tool-registry.py search vm --phase test
+   python3 scripts/tool-registry.py show cvm
+   python3 scripts/tool-registry.py show blender-swarm-kit
+   python3 scripts/tool-registry.py recommend --task "blender stl watertight gantt tracker"
 
    # Locate reusable tool checkouts & build hosts via build-tooling
    ~/src/tools/build-tooling/bin/build-tooling where blender-swarm-kit
@@ -30,7 +30,7 @@ Before writing throwaway harness scripts, skipping cross-OS tests, or burning re
    ```
 2. **Match local VMs and tools to the engineering lifecycle:**
    - **Planning & Code Intelligence (`plan`):** Use `gitnexus`, `ontologic`, and `eval` to map dependency graphs and benchmark baselines before touching code.
-   - **Isolated Execution, Sandboxing & Branching (`build`, `execute`):** Use **`cvm`** (`~/src/ai/projects/cvm`) to run untrusted code, risky migrations, or parallel multi-agent swarms inside isolated KVM/QEMU, Firecracker, Apple VZ, Seatbelt, Podman, or Docker sandboxes. Use `cvm snapshot`, `cvm branch`, and `cvm restore` for instant copy-on-write rollback.
+   - **Isolated Execution, Sandboxing & Branching (`build`, `execute`):** Use **`cvm`** (`~/src/ai/projects/cvm`; remote `github.com/bsommers/cvm`; how to run agents: `running-agents-in-cvm`) to run untrusted code, risky migrations, or parallel multi-agent swarms inside isolated KVM/QEMU, Firecracker, Apple VZ, Seatbelt, Podman, or Docker sandboxes. Use `cvm snapshot`, `cvm branch`, and `cvm restore` for instant copy-on-write rollback.
    - **Cross-Platform Tri-OS & BSD Verification (`test`, `release`):**
      - **Windows 11 (`win-devvm`, `~/src/infra/win-devvm`):** Boot the unattended rootless KVM/libvirt (Linux) or Parallels ARM64 (macOS) Windows 11 guest (`./vm.sh start && ./vm.sh ssh`) pre-provisioned with MSVC Build Tools, rustup, Python, Node, and CMake to test Windows drivers (`designing-plugin-contracts`) and build Windows release binaries (`building-release-binaries`).
      - **Fedora & FreeBSD (`fedora-vms`, `freebsd-kvm`):** Boot `~/src/infra/fedora-vms/cr-fedora-latest.sh` or `~/src/vms/scripts/run-fbsd.sh` for RPM/SELinux/systemd and BSD `kqueue`/portability testing.

@@ -29,6 +29,7 @@ Unsure? `right-sizing-process`.
 | pick language, library, runtime | `choosing-tools-and-substrates` |
 | discover tools, VMs, analyzers in `~/src` | `using-local-tool-registry` |
 | save plan/build helpers; repo index; siblings | `capturing-reusable-tooling` |
+| subagent or unattended run, permission prompts slow you down, sandboxed agent | `running-agents-in-cvm` |
 | structure multi-stage system | `designing-layered-pipelines` |
 | swappable backends/drivers | `designing-plugin-contracts` |
 | expose capability across UI, keys, CLI, API, MCP | `designing-uniform-surfaces` |
