@@ -144,7 +144,8 @@ To query local VMs, sandboxes, and dev tools in `~/src` (`using-local-tool-regis
 
 ```bash
 # 1. Refresh the searchable ~/src tool registry & recommend tools for your lifecycle phase
-python3 scripts/tool-registry.py update
+python3 scripts/tool-registry.py update            # ~/src, plus ~/darkos if present
+python3 scripts/tool-registry.py update --root ~/src --root ~/other   # --root is repeatable
 python3 scripts/tool-registry.py search "vm windows ci"
 python3 scripts/tool-registry.py recommend --phase verify
 

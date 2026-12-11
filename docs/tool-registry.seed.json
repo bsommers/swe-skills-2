@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "description": "Portable seed catalog of local engineering, VM, sandbox, and CI tools in ~/src.",
-  "tool_count": 21,
+  "tool_count": 23,
   "tools": [
     {
       "name": "cvm",
@@ -48,7 +48,12 @@
         "agent",
         "isolation",
         "cvm",
-        "mcp"
+        "mcp",
+        "agents",
+        "claude",
+        "agy",
+        "codex",
+        "cursor"
       ],
       "source": "curated"
     },
@@ -686,6 +691,71 @@
         "hosts",
         "cross-platform",
         "vm"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "darkos",
+      "path": "~/darkos",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "plan",
+        "build",
+        "test",
+        "release"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "summary": "Dark Software Factory: turns a prose spec into a reviewed INTENT.md and ships it through a gated spec-to-ship pipeline, with the coding agent running in a cvm sandbox on subscription logins; includes steering, bootstrap and compliance audit.",
+      "entrypoints": [
+        "darkos make \"<spec>\"",
+        "darkos build [path]",
+        "darkos bootstrap [--check|--apply]",
+        "darkos steer",
+        "darkos watch"
+      ],
+      "tags": [
+        "darkos",
+        "factory",
+        "spec-to-ship",
+        "agents",
+        "orchestrator",
+        "compliance",
+        "ontology"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "agent-clis",
+      "path": "~/.local/bin",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "plan",
+        "build",
+        "execute",
+        "test"
+      ],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "summary": "Coding-agent CLIs used by darkos and cvm, each on a subscription login: claude (Claude Code), agy (Antigravity), cursor-agent (Cursor), codex (OpenAI Codex).",
+      "entrypoints": [
+        "claude -p \"<task>\"",
+        "agy --help",
+        "cursor-agent -p \"<task>\"",
+        "codex exec \"<task>\""
+      ],
+      "tags": [
+        "agents",
+        "claude",
+        "agy",
+        "antigravity",
+        "cursor",
+        "cursor-agent",
+        "codex",
+        "subscription"
       ],
       "source": "curated"
     }

@@ -79,6 +79,11 @@ CURATED_TOOLS: list[dict[str, Any]] = [
             "isolation",
             "cvm",
             "mcp",
+            "agents",
+            "claude",
+            "agy",
+            "codex",
+            "cursor",
         ],
     },
     {
@@ -411,6 +416,37 @@ CURATED_TOOLS: list[dict[str, Any]] = [
         ],
         "tags": ["build-tooling", "cvm", "locator", "hosts", "cross-platform", "vm"],
     },
+    {
+        "name": "darkos",
+        "path": "~/darkos",
+        "category": "cli-automation",
+        "lifecycle_phases": ["plan", "build", "test", "release"],
+        "platforms": ["linux"],
+        "summary": "Dark Software Factory: turns a prose spec into a reviewed INTENT.md and ships it through a gated spec-to-ship pipeline, with the coding agent running in a cvm sandbox on subscription logins; includes steering, bootstrap and compliance audit.",
+        "entrypoints": [
+            "darkos make \"<spec>\"",
+            "darkos build [path]",
+            "darkos bootstrap [--check|--apply]",
+            "darkos steer",
+            "darkos watch",
+        ],
+        "tags": ["darkos", "factory", "spec-to-ship", "agents", "orchestrator", "compliance", "ontology"],
+    },
+    {
+        "name": "agent-clis",
+        "path": "~/.local/bin",
+        "category": "cli-automation",
+        "lifecycle_phases": ["plan", "build", "execute", "test"],
+        "platforms": ["linux", "macos"],
+        "summary": "Coding-agent CLIs used by darkos and cvm, each on a subscription login: claude (Claude Code), agy (Antigravity), cursor-agent (Cursor), codex (OpenAI Codex).",
+        "entrypoints": [
+            "claude -p \"<task>\"",
+            "agy --help",
+            "cursor-agent -p \"<task>\"",
+            "codex exec \"<task>\"",
+        ],
+        "tags": ["agents", "claude", "agy", "antigravity", "cursor", "cursor-agent", "codex", "subscription"],
+    },
 ]
 
 
@@ -553,7 +589,11 @@ def scan_roots(roots: list[Path], max_depth: int = 3) -> dict[str, dict[str, Any
                 dirnames[:] = []
                 continue
             if len(rel_parts) == 0:
-                continue
+                if not (cur / ".git").exists():
+                    continue
+                # A root that is itself a repository (e.g. --root ~/darkos) is one tool, not a container.
+                dirnames[:] = []
+                rel_parts = ()
 
             has_marker = any((cur / m).exists() for m in markers)
             if not has_marker:
@@ -590,6 +630,15 @@ def scan_roots(roots: list[Path], max_depth: int = 3) -> dict[str, dict[str, Any
     return by_name
 
 
+def default_roots() -> list[Path]:
+    """~/src, plus ~/darkos when it is a git checkout (darkos lives outside ~/src)."""
+    roots = [Path.home() / "src"]
+    darkos = Path.home() / "darkos"
+    if (darkos / ".git").exists():
+        roots.append(darkos)
+    return roots
+
+
 def load_registry(registry_override: str | None = None) -> dict[str, Any]:
     user_path = Path(registry_override).expanduser() if registry_override else default_user_registry_path()
     if user_path.is_file():
@@ -606,7 +655,7 @@ def load_registry(registry_override: str | None = None) -> dict[str, Any]:
         for t in data.get("tools", []):
             t["available"] = expand_tilde_path(t["path"]).exists()
         return data
-    tools = list(scan_roots([Path.home() / "src"]).values())
+    tools = list(scan_roots(default_roots()).values())
     return {"version": 1, "tools": sorted(tools, key=lambda x: x["name"])}
 
 
@@ -671,7 +720,7 @@ def score_tool(tool: dict[str, Any], query_terms: list[str], phase: str | None, 
 
 
 def cmd_update(args: argparse.Namespace) -> int:
-    roots = [Path(r).expanduser() for r in (args.root or ["~/src"])]
+    roots = [Path(r).expanduser() for r in args.root] if args.root else default_roots()
     discovered = scan_roots(roots, max_depth=args.max_depth)
     tools_sorted = sorted(
         discovered.values(),
@@ -857,7 +906,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     p_up = sub.add_parser("update", help="Scan ~/src and update the centralized tool registry")
-    p_up.add_argument("--root", action="append", help="Root directory to scan (default: ~/src)")
+    p_up.add_argument("--root", action="append", help="Root directory to scan; repeatable (default: ~/src, plus ~/darkos if it is a git checkout)")
     p_up.add_argument("--max-depth", type=int, default=3, help="Max directory recursion depth (default: 3)")
     p_up.add_argument("--write-seed", action="store_true", help="Also refresh docs/tool-registry.seed.json")
     p_up.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="Emit JSON output")

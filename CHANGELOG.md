@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `establishing-github-hygiene`: explicit opt-in for GitHub **private vulnerability reporting** + `SECURITY.md` recipe (`references/private-security-reporting.md`); `/eng` shortcuts `secpolicy`, `vulnreport`; scaffolding points at the same option.
 
 ### Added
+- Tool registry: fixed the `cvm` entrypoints (real entrypoint is `cvm`, with `--agent {claude,agy,codex,cursor}`), refreshed the `darkos` entry (`make`, `build`, `bootstrap`, `steer`, `watch`), added a grouped `agent-clis` entry, made `update --root` documented as repeatable, and `update` now also scans `~/darkos` by default when it is a git checkout (a root that is itself a repo is indexed as one tool).
 - Skills `live-ui-feedback` (loopback Vite preview comment box with `feedback-plugin.js`, `/eng uifeedback`, `vitefeedback`) and `machine-readable-architecture` (canonical C4 `model.json` + JSON Schema + Structurizr `workspace.dsl`, `/eng c4`, `arch-model`); included in the `build` install profile.
 - Curated `build-tooling` entry in `scripts/tool-registry.py` and `docs/tool-registry.seed.json` (21 curated tools), `/eng cvm` shortcut, and sandboxed autonomous subagent cross-reference in `orchestrating-subagents` pointing to `running-agents-in-cvm`.
 - Skill `running-agents-in-cvm` (run subagents and unattended agents in `cvm` sandboxes: find/refresh the checkout and remote, copy-in/out, budget and network caps).
