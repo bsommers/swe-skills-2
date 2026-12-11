@@ -1,50 +1,42 @@
-# Checkpoint — 68 Skills Suite, Local Tool Registry, Local-First CI, Neon-Grid Graphics & GitHub Pages (`v0.17.0`) — 2026-11-08
-
-**Status:** COMPLETE & VERIFIED  
-**Branch:** `main`  
-**Working Tree:** Clean  
-**Active Release Tag:** `v0.17.0`  
-
 ---
+status: IN PROGRESS — needs resume
+next: `gh pr checks 24 && gh pr checks 25 && gh pr view 25 --json url,state`
+depends: []
+---
+
+# Checkpoint — capturing tooling, private security reporting, Grok Build — 2026-12-03
+
+**Status:** IN PROGRESS — needs resume  
+**Branches:**  
+- `fix/grok-build-harness-validity` @ `fc95004` → PR #24 (open, CI green at last check)  
+- `feat/capturing-tooling-private-security` @ `761df1b` → PR #25 https://github.com/bsommers/swe-skills-2/pull/25  
+**Working Tree:** clean on feature branch after push; incomplete skills parked under `.wip/skills/` (gitignored)
 
 ## 1. Goal & Context
-Maintain, expand, and verify the 68-skill `swe-skills` engineering library across Claude Code, Antigravity (`agy`), and Cursor. Ensure pre-build exhaustive test case design (`designing-exhaustive-test-cases`), cross-platform tri-OS (`Windows`, `macOS`, `Linux`) driver architecture and test coverage (`designing-plugin-contracts`, `test-coverage`, `layered-verification-gates`), periodic checkpoint/compaction hooks (`compacting-context-safely`, `context_guard.py`), automated browser QA (`driving-browsers-for-qa`), searchable local tool & VM registry (`using-local-tool-registry`, `scripts/tool-registry.py`), local-first CI minute conservation (`running-local-ci`), deterministic SVG/PNG visual examples (`rendering-graphic-examples`, `showcasing-graphics-in-docs`), brand logo/icons (`designing-logos-and-icons`), and an accompanying GitHub Pages showcase (`building-github-pages-sites`).
-
----
+Make recent skills valid for Claude / agy / Grok Build; add reusable-tooling capture with a configurable GitHub repo index; add private vulnerability reporting to GitHub hygiene; hand off cleanly to other agents.
 
 ## 2. Done (With Evidence)
-- **Added 6 Skills + Updated Documentation & CI Skills (68 Skills Total)**:
-  - Added `skills/using-local-tool-registry/SKILL.md` (+ `references/local-tools-and-vm-catalog.md`), `scripts/tool-registry.py`, and `docs/tool-registry.seed.json` indexing 110+ tools in `~/src` (`cvm`, `win-devvm`, `gha-vm-runners`, `fedora-vms`, `freebsd-kvm`, `flowscope`, `synth`, `eval`, `gitnexus`, `ontologic`, `cli-anything`).
-  - Added `skills/running-local-ci/SKILL.md` (+ `references/local-ci-and-vm-runners.md`) enforcing local CI execution and zero-hosted-minute conservation as a standing rule unless overridden by the user.
-  - Added `skills/rendering-graphic-examples/SKILL.md` (+ `references/svg-png-pipeline.md`).
-  - Added `skills/showcasing-graphics-in-docs/SKILL.md` (+ `references/futuristic-neon-grid-theme.md`).
-  - Added `skills/designing-logos-and-icons/SKILL.md` (+ `references/logo-and-icon-templates.md`).
-  - Added `skills/building-github-pages-sites/SKILL.md` (+ `references/github-pages-template.md`).
-  - Updated `skills/writing-user-guides/SKILL.md`, `skills/keeping-docs-in-sync/SKILL.md`, `skills/hardening-ci-workflows/SKILL.md`, `skills/layered-verification-gates/SKILL.md`, `skills/committing-and-releasing-cleanly/SKILL.md`, and `templates/AGENTS.snippet.md`.
-- **Rendered 15 SVG + 15 Hi-DPI PNG Assets (`scripts/render-graphics.py`) & Built GitHub Pages (`scripts/build-pages.py`)**:
-  - Generated futuristic obsidian-black + light-blue neon cyber-grid hero banner (`docs/assets/logo.{svg,png}`), square plugin icon (`assets/logo.{svg,png}` wired into `plugin.json` `"logo"`, and `docs/assets/icon.{svg,png}`), 6 category icons (`docs/assets/icons/icon-*.{svg,png}`), and 6 workflow/architecture graphic examples (`docs/assets/examples/*.{svg,png}`).
-  - Generated `docs/index.html` and `docs/.nojekyll` and refreshed `README.md`, `docs/README.md`, `docs/purpose.md`, `docs/architecture.md`, `docs/running.md`, `docs/how-to.md`, and `docs/usermanual/`.
-  - Installed all 68 skills across Claude Code, Antigravity (`agy`), Cursor, and `~/.agents/skills`.
-
----
+- **Grok Build harness validity** committed on `fix/grok-build-harness-validity` (`fc95004`): detect/install/hooks + skill wording. PR https://github.com/bsommers/swe-skills-2/pull/24 — `gh pr checks 24` was `lint-and-test pass`.
+- **`capturing-reusable-tooling`**: skill + `scripts/repo-index.py` + `docs/repo-index.defaults.json` (default owner `bsommers`, override via env/user config). Router, `/eng capture`, core/build profiles, catalog/docs.
+- **Private vulnerability reporting** in `establishing-github-hygiene` §4 + `references/private-security-reporting.md`; scaffolding points at it; `/eng secpolicy` / `/eng vulnreport`.
+- **Tool registry**: `prov-vms` curated entry; win-devvm FreeBSD/SPICE notes.
+- **Verify (this branch, before push):** `scripts/verify.sh` → `verify: all checks passed`.
 
 ## 3. Failed / Blocked
-- None. All validations pass 100% green:
-  - `python3 scripts/lint-skills.py --words` → `68 skills, 34277 words total, OK` (0 warnings, 0 errors)
-  - `python3 -m unittest discover tests -q` → `OK`
-  - `agy plugin validate .` → `PASS (68 skills · 1 hook · logo verified)`
-
----
+- Incomplete draft skills `live-ui-feedback` and `machine-readable-architecture` were **not** wired (no router/README/EVIDENCE/TESTING). Parked at `.wip/skills/` so lint stays green. Other agents own finishing or discarding them.
+- PR #24 and this feature branch are **not merged** yet — merge order: prefer #24 (Grok) then this feature PR (or rebase this onto main after #24 merges).
 
 ## 4. State That May Have Changed
-- Local symlinks in `~/.cursor/skills`, `~/.agents/skills`, and `~/.claude/skills` point to `~/src/swe-skills-2/skills/` (68 skills linked).
-- Antigravity plugin `swe-skills` active with 68 skills, `assets/logo.svg` icon, and 1 hook (`context-guard`).
-- Local tool registry cache populated at `~/.local/share/swe-skills/tool-registry.json` (111 indexed tools).
+- Local `.wip/skills/{live-ui-feedback,machine-readable-architecture}/` (gitignored via `.wip/`).
+- `docs/index.html` regenerated for 82 skills (includes `capturing-reusable-tooling`).
+- Active `gh` account for push/PR: `bsommers`.
 
----
+## 5. Explicit Authorizations
+- User asked: commit + push, PR if needed, cleanup, checkpoint + handoff; other agents take over.
+- Do **not** merge PRs or cut a release unless a later agent/user asks.
 
-## 5. Next Steps Upon Resuming
-1. Verify repository state:
-   ```bash
-   git status -sb && python3 -m unittest discover tests -q && python3 scripts/lint-skills.py --words
-   ```
+## 6. Next Steps (Exact Commands In Order)
+1. Confirm this branch is pushed and PR exists; then: `gh pr checks <new-pr> && gh pr checks 24`
+2. Merge #24 when green (as `bsommers`), then rebase/merge the capturing/security PR.
+3. Decide fate of `.wip/skills/*`: wire fully into the library **or** delete.
+4. Optional: `python3 scripts/repo-index.py search "<capability>"` smoke after merge; `scripts/install.sh --dry-run --grok` once #24 is on main.

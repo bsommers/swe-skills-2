@@ -7,7 +7,7 @@ description: Use when starting or optimizing planning, build, execution, cross-p
 
 ## Overview
 
-Before writing throwaway harness scripts, skipping cross-OS tests, or burning remote CI minutes, query the centralized **Local Tool Registry** (`scripts/tool-registry.py`). It indexes local engineering tools, virtual machine runners, sandboxes, local CI harnesses, and static analyzers across `~/src` so agent sessions can accelerate every lifecycle phase (`plan`, `build`, `execute`, `test`, `ci`, `release`).
+Before writing throwaway harness scripts, skipping cross-OS tests, or burning remote CI minutes, query the centralized **Local Tool Registry** (`scripts/tool-registry.py`). It indexes local engineering tools, virtual machine runners, sandboxes, local CI harnesses, and static analyzers across `~/src` so agent sessions can accelerate every lifecycle phase (`plan`, `build`, `execute`, `test`, `ci`, `release`). When you invent new helpers, persist and promote them with `capturing-reusable-tooling` (remote index: `scripts/repo-index.py`).
 
 ## Core Rules
 

@@ -52,7 +52,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `model` | `adaptive-model-routing` |
 | `nix` | `nix-environments` |
 | `onboard` | `building-installers-and-onboarding` |
-| `github`, `coc`, `conduct`, `protect` | `establishing-github-hygiene` |
+| `github`, `coc`, `conduct`, `protect`, `secpolicy`, `vulnreport` | `establishing-github-hygiene` |
 | `security` | `security-best-practices` |
 | `secrev`, `egress`, `privilege` | `reviewing-code-security`, `auditing-egress-and-telemetry`, `auditing-privilege-and-writes` |
 | `hygiene` | `reviewing-pr-hygiene` |
@@ -68,6 +68,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `logo`, `icons` | `designing-logos-and-icons` |
 | `pages`, `gh-pages` | `building-github-pages-sites` |
 | `tools`, `vms`, `registry` | `using-local-tool-registry` |
+| `capture`, `reuse-tooling`, `sibling` | `capturing-reusable-tooling` |
 | `local-ci`, `ci` | `running-local-ci` |
 | `cross`, `macos` | `running-local-ci` |
 
