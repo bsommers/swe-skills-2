@@ -11,8 +11,8 @@ Compaction and clearing are lossy: unwritten conversation state is lost. **Write
 
 - **Context replay multiplier:** Every tool turn (run, retry, background check) retransmits cumulative session history as input tokens. High turn counts on deep context multiply spend.
 - **Claude Code:** Supports `/compact` (in-place) and `/clear`.
-- **Antigravity (`agy`):** Has **no `/compact`**. Shrinking context requires starting a fresh session from a checkpoint.
-- **Cursor:** No `/compact`. Shrinking context = checkpoint on disk, then **New Chat** (or in-UI compact if present); `SessionStart` can inject the checkpoint.
+- **Antigravity (`agy`):** Has **no `/compact`**. Shrink = fresh session from a checkpoint.
+- **Grok Build** (Cursor Agents Window / TUI): No `/compact`. Shrink = checkpoint, then **New Chat**; `sessionStart` injects it (`.cursor/` paths still apply).
 
 ## Decide: keep, trim, compact, or clear
 
@@ -20,20 +20,20 @@ Compaction and clearing are lossy: unwritten conversation state is lost. **Write
 |---|---|
 | Room left; work flowing (<12 turns / <25 steps since checkpoint) | Keep going |
 | Periodic cadence (`>=12` turns or `>=25` steps with no fresh `<20m` checkpoint) | **Refresh `docs/CHECKPOINT.md`** at next stable boundary (`references/cadence-and-hooks.md`) |
-| Phase/milestone/commit/release just completed | **Refresh `docs/CHECKPOINT.md`** and suggest the **harness shrink action** (Claude `/compact`, `agy` fresh session, Cursor New Chat) |
+| Phase/milestone/commit/release just completed | **Refresh `docs/CHECKPOINT.md`** and suggest the **harness shrink action** (Claude `/compact`, `agy` fresh session, Grok Build New Chat) |
 | Bloat from big outputs, searches | **Trim upstream** first (primary defense in `agy`) |
-| Same goal, history spent (`>=70%` window) | **Checkpoint, then harness shrink** with focus notes (Claude `/compact`; Cursor New Chat after checkpoint) |
+| Same goal, history spent (`>=70%` window) | **Checkpoint, then harness shrink** (Claude `/compact`; Grok Build New Chat) |
 | Same goal, history spent (`>=50` steps in `agy`) | **Checkpoint and start fresh session** |
-| Pausing work >15–30 min (Claude: cold Anthropic prompt cache) | **Checkpoint, then harness shrink or exit** (prevents 12.5x cold-cache rebuild penalty on resume) |
-| Unrelated next task, or polluted context | **Clear** (Claude) or fresh session / New Chat (`agy`, Cursor) after checkpointing |
+| Pausing work >15–30 min (Claude: cold Anthropic prompt cache) | **Checkpoint, then harness shrink or exit** (avoids 12.5x cold-cache rebuild on resume) |
+| Unrelated next task, or polluted context | **Clear** (Claude) or fresh session / New Chat (`agy`, Grok Build) after checkpointing |
 | Mid-edit, tests red, change unverified | **Not yet:** reach a stable point, or record unstable state |
 
 ## Regular Cadence & Hooks (`context_guard.py`)
 
 Do not wait until the context window is 90% full. Enforce a **dual trigger** (automated hooks + natural boundary self-checks; details in `references/cadence-and-hooks.md`):
 
-1. **Ensure hooks are installed:** Run `python3 scripts/hooks/context_guard.py report` to check token/turn usage, checkpoint freshness, `recommendation:` (`OK`, `CHECKPOINT_DUE`, `COMPACT_OR_RESET_NOW`), and `hooks:` status. If hooks are `missing`, suggest `install-hooks.py` for the active harness (`--claude`, `--agy`, `--cursor`, `--cursor-user`, `--git`; see `references/cadence-and-hooks.md`).
-2. **Hook-fired periodic cadence:** `context_guard.py` nudges every `12` assistant turns (Claude), `25` steps (`agy`), or Cursor `beforeSubmitPrompt` when no checkpoint was updated in `<20 min`, plus full compaction/reset nudges at `70%` window / `50` steps (`agy`) / `30 min` idle.
+1. **Ensure hooks are installed:** Run `python3 scripts/hooks/context_guard.py report` for usage, checkpoint freshness, `recommendation:`, and `hooks:`. If `missing`, suggest `install-hooks.py` for the harness (`--claude`, `--agy`, `--cursor`/`--cursor-user` for Grok Build, `--git`; see `references/cadence-and-hooks.md`).
+2. **Hook-fired periodic cadence:** nudges every `12` turns (Claude), `25` steps (`agy`), or Grok Build `beforeSubmitPrompt` without a fresh `<20m` checkpoint, plus full reset nudges at `70%` window / `50` steps (`agy`) / `30 min` idle.
 3. **Natural boundary self-check:** Always refresh `docs/CHECKPOINT.md` and suggest the harness shrink action after completing a plan phase, commit, or `/release`, when switching domains (Planning → Build → Review), or after recording 2+ dead ends.
 
 ## Pausing work & Anthropic prompt cache TTL (Claude Code only)
@@ -78,11 +78,11 @@ Anthropic's prompt cache (Claude Code) has a **5-minute TTL**. Turns `<5 min` ap
     - **Interactive:** Exit (`/exit` or `Ctrl+D`) or open New Chat (`SessionStart` auto-injects the checkpoint),
     - **In-session subagent:** Spawn `self` (`invoke_subagent` with `TypeName: "self"`, `"Resume from docs/CHECKPOINT.md. Verify state claims before continuing."`), or
     - **CLI loop:** Run `scripts/chain-session.sh --agy`.
-- **Cursor:**
-  - **Never suggest `/compact`** (not a Cursor command).
-  - Write `docs/CHECKPOINT.md` (and `docs/HANDOFF.md` when ending work), then **New Chat** so `sessionStart` injects continuity (or use in-UI compact if available). On extended pause, same pattern: checkpoint first, then New Chat.
-  - `preCompact` hooks only observe; they do not block compaction.
-- If unable to reset directly, give the **exact harness shrink action** (never Claude-only wording on Cursor).
+- **Grok Build:**
+  - **Never suggest `/compact`**.
+  - Write `docs/CHECKPOINT.md` (and `docs/HANDOFF.md` when ending), then **New Chat** so `sessionStart` injects continuity. Pause: checkpoint first, then New Chat.
+  - `preCompact` observes only; never blocks.
+- If unable to reset directly, give the **exact harness shrink action** (never Claude-only wording on Grok Build).
 
 ## After: verify continuity
 
@@ -92,7 +92,7 @@ Anthropic's prompt cache (Claude Code) has a **5-minute TTL**. Turns `<5 min` ap
 
 ## Common mistakes
 
-- Recommending `/compact` in `agy` or Cursor where the command does not exist.
+- Recommending `/compact` in `agy` or Grok Build where it does not exist.
 - Treating Claude `/compact` as the only shrink path on multi-harness projects.
 - Compacting mid-debug and retrying a failed approach.
 - Trusting auto-summaries over verified checkpoint files.

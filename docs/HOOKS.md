@@ -51,7 +51,7 @@ so installing the plugin never turns hooks on for someone who did not ask.
 
 ## Cursor
 
-`--cursor` merges `sessionStart`, `beforeSubmitPrompt`, and `preCompact` entries into `.cursor/hooks.json` (project). `--cursor-user` does the same under the user config. Flags are independent and combinable with `--claude` / `--agy`.
+`--cursor` merges `sessionStart`, `beforeSubmitPrompt`, and `preCompact` entries into `.cursor/hooks.json` (project). `--cursor-user` does the same under the user config. Grok Build's Agents Window still reads those Cursor paths; the TUI may also use `.grok/hooks/`. Flags are independent and combinable with `--claude` / `--agy`.
 
 | CLI arg | Cursor event | Emit shape |
 |---|---|---|
