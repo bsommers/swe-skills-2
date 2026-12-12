@@ -61,6 +61,16 @@ Long-lived work: `cvm spinup --name <n>`, then `cvm run <n> "<task>"`, with `cvm
 6. **Not for host-bound work.** Local displays, GPU, `om1` or the user's installed tools do not exist inside the sandbox; run those steps on the host.
 7. **Do not edit cvm to suit a run.** Fix cvm in its own repo and its own commit.
 
+## Shortcut: `cvmx` and separate tokens
+
+`scripts/cvmx <dir> <new-out-dir> "<task>"` (in the cvm repo; copy to `~/.local/bin` on each host) applies the agreed defaults (`claude-sonnet-5-5`, `--budget 2.00`, `--network allow-agent-only`), loads the token from `~/.cvm-env` or `~/.config/cvm/claude.token.cvm.env`, and refuses an existing out dir.
+
+- **Separate token per remote host or guest.** Run `claude setup-token` once on the host (mode `0600`) and stage it as `~/.cvm-env` for the user that runs cvm. Do not copy `.credentials.json` to another machine: two machines sharing one refresh token can log each other out. Tokens draw on plan usage, not API billing, unless `ANTHROPIC_API_KEY` is set.
+- **Backend by host type.** Bare metal: a VM backend (`kvm`, `apple_vz`) when available. Inside a VM guest (lin-devvm, win-devvm, fedora-vms): `--backend podman` (rootless; avoid adding the agent user to the docker group) to avoid a VM inside a VM.
+- **Judge success by `--out`, not the exit code.** Rootless podman can leave subuid-owned files that cvm cannot delete, printing `rm: Permission denied` and exiting 1 after a good run.
+- **macOS:** do not symlink `cvm` into `PATH` (it cannot find `lib/`); use an `exec` wrapper script.
+- **Large trees:** `--dir` copies everything; stage a small subset into a scratch directory first.
+
 ## Common mistakes
 
 - Running with no `--budget` on claude, or with `--network unrestricted` by default.
