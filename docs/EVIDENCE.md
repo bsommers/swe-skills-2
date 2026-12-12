@@ -36,6 +36,8 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `defending-architecture-decisions` | dual-axis architectural decision defense standard; `agent-manager-fe` ADR format |
 | `code-architecture-review` | `feed-brain-gh` AST and graph mapping; `uitoolbox` modular architecture review; Graphify structural knowledge graph workflow |
 | `architecture-best-practices` | Hexagonal and clean architecture principles distilled across `feed-brain-gh`, `OntoLogic`, and `agent-manager-fe`; decoupling core domain logic from I/O frameworks, acyclic dependency graphs, and contract-first DTO boundaries |
+| `machine-readable-architecture` | multi-repo architecture drift where prose docs and hand-drawn diagrams contradicted live code; canonical C4 `architecture/model.json` validated by `model.schema.json` with a projected `workspace.dsl` and explicit `running` vs `specified` element status |
+| `live-ui-feedback` | interactive Vite UI builds where operators wanted to watch reloads locally and leave asynchronous feedback without inventing a hosted comment service; loopback-bound `feedback-plugin.js` appending JSONL to gitignored `web/feedback/inbox.jsonl` |
 | `api-contract-audit` | `oscal-xdr` schema drift audit; `agent-manager-fe` DTO / API protocol synchronization; OpenAPI and Protobuf contract checks |
 | `refactor-execute` | `flowscope` spec-driven refactor execution; Fowler refactoring catalogs with green-test gating and rollback protection |
 | `managing-complexity-budgets` | engineering complexity budget standards (250 LOC per-file budget, dual-gate static analysis) |

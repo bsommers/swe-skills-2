@@ -34,6 +34,7 @@ Subagents buy parallelism and fresh context; they cost tokens and can conflict. 
 11. **Verify claimed results.** A subagent's "done" is a claim; check the diff and run the tests.
 12. **Scripted gate over subagent loops.** If the repo has a silent-on-success gate script (`layered-verification-gates`), put it in every task's verify step and have the agent report only its one-line result; read `fail.txt` only on FAIL. A script costs zero tokens; a subagent running tests does not.
 13. **Subagent log isolation.** Keep the main orchestrator on the primary reasoning model for architecture and code synthesis. Offload iterative compile/test/lint loops to an isolated fast-tier subagent (`flash` or `haiku`) so multi-step build logs never pollute main session history. The subagent returns only status and the verified diff.
+14. **Sandboxed autonomous subagents (`cvm`).** When host tool-permission prompts slow unattended multi-step work, run the subagent inside `cvm` (`running-agents-in-cvm`): locate it via `scripts/tool-registry.py show cvm` and `~/src/tools/build-tooling/bin/build-tooling where cvm` (remote `github.com/bsommers/cvm`), copy results back from `--out <outdir>`, and verify on the host before committing.
 
 ## Dispatch template
 

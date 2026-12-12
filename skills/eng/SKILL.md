@@ -68,6 +68,9 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `logo`, `icons` | `designing-logos-and-icons` |
 | `pages`, `gh-pages` | `building-github-pages-sites` |
 | `tools`, `vms`, `registry` | `using-local-tool-registry` |
+| `cvm` | `running-agents-in-cvm` |
+| `uifeedback`, `vitefeedback` | `live-ui-feedback` |
+| `c4`, `arch-model` | `machine-readable-architecture` |
 | `capture`, `reuse-tooling`, `sibling` | `capturing-reusable-tooling` |
 | `local-ci`, `ci` | `running-local-ci` |
 | `cross`, `macos` | `running-local-ci` |

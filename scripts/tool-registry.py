@@ -396,6 +396,21 @@ CURATED_TOOLS: list[dict[str, Any]] = [
         ],
         "tags": ["game", "godot", "blender", "swarm", "gantt", "tracker", "stl", "3d", "factory", "game-factory"],
     },
+    {
+        "name": "build-tooling",
+        "path": "~/src/tools/build-tooling",
+        "remote": "github.com/bsommers/build-tooling",
+        "category": "cli-automation",
+        "lifecycle_phases": ["plan", "build", "execute", "test", "ci", "release"],
+        "platforms": ["linux", "macos"],
+        "summary": "Catalog and locator for cross-platform build machines, VMs, and reusable tool checkouts across ~/src.",
+        "entrypoints": [
+            "~/src/tools/build-tooling/bin/build-tooling where cvm",
+            "~/src/tools/build-tooling/bin/build-tooling probe",
+            "~/src/tools/build-tooling/bin/build-tooling targets",
+        ],
+        "tags": ["build-tooling", "cvm", "locator", "hosts", "cross-platform", "vm"],
+    },
 ]
 
 

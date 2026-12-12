@@ -19,6 +19,7 @@ Before writing throwaway harness scripts, skipping cross-OS tests, or burning re
    # Search by keyword, category, or lifecycle phase
    python3 scripts/tool-registry.py search vm --phase test
    python3 scripts/tool-registry.py show cvm
+   python3 scripts/repo-index.py search cvm
    python3 scripts/tool-registry.py show blender-swarm-kit
    python3 scripts/tool-registry.py recommend --task "blender stl watertight gantt tracker"
 
