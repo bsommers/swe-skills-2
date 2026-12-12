@@ -4,23 +4,21 @@ next: `scripts/verify.sh && agy plugin validate .`
 depends: []
 ---
 
-# Checkpoint — 85 Skills, PRs #24/#25/#26 Landed, cvm & build-tooling Wired — 2026-12-11
+# Checkpoint — 85 Skills, PRs #24–#30 & cvmx Rollout Lessons — 2026-12-12
 
 **Status:** COMPLETE
-**Branch:** `feat/wire-wip-skills` (ready to merge into `main`)
+**Branch:** `docs/cvm-skill-cvmx-main` (ready to merge into `main`)
 **Skill Count:** 85 skills
+**Curated Registry Tools:** 23 tools (incl. `cvm`, `build-tooling`, `darkos`, `agent-clis`)
 
 ## 1. Goal & Context
-Land open PRs #26 (`feat/pages-full-markdown-viewer`), #24 (`fix/grok-build-harness-validity`), and #25 (`feat/capturing-tooling-private-security`) onto `main`, wire the two `.wip/skills/` drafts (`live-ui-feedback`, `machine-readable-architecture`) alongside `running-agents-in-cvm` and `build-tooling` registry metadata, and reconcile stale worktrees.
+Land all open/pending PRs (#24, #25, #26, #28, #30, and salvaged #29), wire `live-ui-feedback` and `machine-readable-architecture` alongside `running-agents-in-cvm` and `build-tooling` registry metadata, and reconcile the stale companion worktree.
 
 ## 2. Done (With Evidence)
-- **PR #26 (`12cc3b4`)** merged to `main`: full-fidelity Markdown viewer (`md-viewer.ts`, Mermaid/KaTeX/alerts/GFM/sanitized HTML) and raw links in `building-github-pages-sites`.
-- **PR #24 (`4c55aa1`)** rebased onto `main`, verified (`scripts/verify.sh` + CI `lint-and-test`), and merged: Grok Build harness validity across `detect-harness.py`, `context_guard.py`, `install.sh`, and skills.
-- **PR #25 (`7db1bfc`)** rebased onto `main`, verified (`scripts/verify.sh` + CI `lint-and-test`), and merged: `capturing-reusable-tooling` (`scripts/repo-index.py`), private vulnerability reporting in `establishing-github-hygiene`, and `prov-vms` in tool registry.
-- **Wired 85 skills on `feat/wire-wip-skills`:**
-  - Moved and sanitized `skills/live-ui-feedback/` (`tailon-live-feedback` → `live-feedback`) and `skills/machine-readable-architecture/`.
-  - Integrated `running-agents-in-cvm` (`37ba394`, `5719e18`), added `/eng` shortcuts (`cvm`, `live-ui`, `uifeedback`, `c4`, `arch-model`), curated `build-tooling` in `scripts/tool-registry.py` and `docs/tool-registry.seed.json` (`21` curated tools), and cross-referenced `cvm` subagent execution in `orchestrating-subagents`.
-  - Updated `README.md`, `docs/EVIDENCE.md`, `docs/TESTING.md`, `scripts/install.sh`, `docs/architecture.md`, `docs/how-to.md`, `docs/purpose.md`, `docs/running.md`, `docs/usermanual/`, `CHANGELOG.md`, and regenerated `docs/index.html` (`scripts/build-pages.py`).
+- **PRs #26 (`12cc3b4`), #24 (`4c55aa1`), #25 (`7db1bfc`), #30 (`261aedd`), and #28 (`3cb8030`)** rebased, locally verified, CI-verified, and merged to `main`.
+- **85 skills wired:** `live-ui-feedback`, `machine-readable-architecture`, `running-agents-in-cvm` (with `cvmx` wrapper, per-host `setup-token`, rootless podman in VM guests, `--out` verification, macOS `exec`-wrapper, and large-tree staging lessons from PR #29).
+- **Tool registry & locators:** `scripts/tool-registry.py` and `docs/tool-registry.seed.json` include 23 curated tools (`cvm` with `github.com/bsommers/cvm`, `build-tooling` with `github.com/bsommers/build-tooling`, `darkos`, `agent-clis`), repeatable `--root`, and `~/darkos` scanning.
+- **Worktree cleanup:** Removed merged `/datanapps/worktrees/swe-skills-2-companions` (`feat/security-skills-companion`).
 
 ## 3. Next Steps
 ```bash
