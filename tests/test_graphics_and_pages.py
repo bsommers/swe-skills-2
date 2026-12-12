@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -163,6 +164,36 @@ class TestGraphicsLogoAndPagesSkills(unittest.TestCase):
             tool = json.loads(show.stdout)
             self.assertEqual(tool["name"], "win-devvm")
             self.assertIn("windows", tool["platforms"])
+
+    def test_tool_registry_darkos_cvm_agents_and_roots(self) -> None:
+        script = ROOT / "scripts" / "tool-registry.py"
+        seed = json.loads((DOCS / "tool-registry.seed.json").read_text(encoding="utf-8"))
+        tools = {t["name"]: t for t in seed["tools"]}
+        for name in ("cvm", "darkos", "agent-clis"):
+            self.assertIn(name, tools)
+        self.assertTrue(all("/bin/cvm" not in e for e in tools["cvm"]["entrypoints"]))
+        self.assertTrue(any(e.startswith("~/src/ai/projects/cvm/cvm --agent") for e in tools["cvm"]["entrypoints"]))
+        self.assertTrue(any("darkos make" in e for e in tools["darkos"]["entrypoints"]))
+        self.assertEqual(seed["tool_count"], len(seed["tools"]))
+
+        # Repeatable --root; a root that is itself a git checkout is indexed as one tool.
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            repo = home / "darkos"
+            (repo / ".git").mkdir(parents=True)
+            (repo / "pyproject.toml").write_text("[project]\nname='x'\n", encoding="utf-8")
+            (repo / "sub").mkdir()
+            (repo / "sub" / "package.json").write_text("{}", encoding="utf-8")
+            env = dict(os.environ, HOME=str(home), XDG_DATA_HOME=str(home / "data"))
+            res = subprocess.run(
+                [sys.executable, str(script), "--json", "update", "--root", str(repo), "--root", str(home / "none")],
+                capture_output=True, text=True, check=True, env=env,
+            )
+            self.assertIn("tool_count", json.loads(res.stdout))
+            reg = json.loads((home / "data" / "swe-skills" / "tool-registry.json").read_text(encoding="utf-8"))
+            names = [t["name"] for t in reg["tools"]]
+            self.assertIn("darkos", names)
+            self.assertNotIn("sub", names)
 
 
 if __name__ == "__main__":
