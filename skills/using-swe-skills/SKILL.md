@@ -22,16 +22,17 @@ Unsure? `right-sizing-process`.
 | When you… | Load |
 |---|---|
 | get a fuzzy request | `writing-intent-briefs` |
-| write a plan or spec (incl. IPC/daemon state machines) | `planning-with-contracts` |
-| new functionality; red-first bugfix; test matrix | `designing-exhaustive-test-cases` |
-| cross-OS builds, local CI, save Actions minutes | `running-local-ci` |
+| write a plan or spec (IPC/daemon state machines) | `planning-with-contracts` |
+| new features; red-first bugfix; test matrix | `designing-exhaustive-test-cases` |
+| cross-OS builds, local CI, save minutes | `running-local-ci` |
 | timeout, token cap, batch or pool size | `sizing-limits-from-measurement` |
 | pick language, library, runtime | `choosing-tools-and-substrates` |
 | discover tools, VMs, analyzers in `~/src` | `using-local-tool-registry` |
 | save plan/build helpers; repo index; siblings | `capturing-reusable-tooling` |
+| subagent or unattended run in `cvm` sandbox | `running-agents-in-cvm` |
 | structure multi-stage system | `designing-layered-pipelines` |
 | swappable backends/drivers | `designing-plugin-contracts` |
-| expose capability across UI, keys, CLI, API, MCP | `designing-uniform-surfaces` |
+| expose capability on UI, keys, CLI, API, MCP | `designing-uniform-surfaces` |
 | external APIs, DBs, HTTP, clock, LLMs; seams | `designing-testable-seams` |
 | define or change data shapes | `evolving-schemas-and-contracts` |
 | costly-to-reverse decision | `defending-architecture-decisions` |
@@ -56,6 +57,8 @@ Unsure? `right-sizing-process`.
 | unfamiliar repo: understand & check safety | `vetting-unfamiliar-repos` |
 | flaky or churning output | `engineering-for-determinism` |
 | decouple domain logic, set module boundaries | `architecture-best-practices` |
+| machine-readable C4/Structurizr/JSON architecture | `machine-readable-architecture` |
+| live Vite UI preview with comment inbox | `live-ui-feedback` |
 | reproducible dev envs or Nix flakes | `nix-environments` |
 | decide what "done" means | `layered-verification-gates` |
 | browser QA plan with recorded evidence | `driving-browsers-for-qa` |
@@ -67,38 +70,38 @@ Unsure? `right-sizing-process`.
 | report a number or status | `making-verifiable-claims` |
 | delegate to subagents | `orchestrating-subagents` |
 | audit in depth | `running-multi-lens-audits` |
-| review repo, grade it, plan A+ milestones | `reviewing-repo-health`, `planning-grade-a-uplift` |
+| review repo, grade, A+ milestones | `reviewing-repo-health`, `planning-grade-a-uplift` |
 | check docs/plans vs code and each other | `auditing-doc-alignment` |
-| one workflow across several harnesses | `routing-work-across-harnesses` |
+| one workflow across harnesses | `routing-work-across-harnesses` |
 | run unattended for hours | `supervising-autonomous-sessions` |
 | pause, resume, hand off | `handing-off-sessions` |
-| context filling up; compact or clear | `compacting-context-safely` |
+| context full; compact or clear | `compacting-context-safely` |
 | write CLAUDE.md/AGENTS.md/rules | `writing-agent-context-files` |
 | user guides, README, arch, purpose | `writing-user-guides` |
 | render diagrams / showcase graphics | `rendering-graphic-examples`, `showcasing-graphics-in-docs` |
-| project logo, banner, or SVG/PNG icons | `designing-logos-and-icons` |
+| project logo, banner, SVG/PNG icons | `designing-logos-and-icons` |
 | GitHub Pages site in `docs/` | `building-github-pages-sites` |
 | change documented behavior | `keeping-docs-in-sync` |
 | hardcode paths or env assumptions | `keeping-repos-portable` |
-| architecture & code audit with Graphify/AST | `code-architecture-review` |
-| review PR/diff, bundling, contributor reply | `pr-review`, `reviewing-pr-hygiene` |
-| execute refactoring with green tests | `refactor-execute` |
+| architecture & code audit (Graphify/AST) | `code-architecture-review` |
+| review PR/diff, bundling, reply | `pr-review`, `reviewing-pr-hygiene` |
+| refactor safely with green tests | `refactor-execute` |
 | OpenAPI/GraphQL/DTO schema drift | `api-contract-audit` |
-| packages for CVEs and licenses | `dependency-audit` |
-| produce or refresh an SBOM | `producing-sboms` |
-| test coverage and close testing gaps | `test-coverage` |
-| reviewable batch issue script | `github-issues-script` |
+| package CVEs and licenses | `dependency-audit` |
+| produce or refresh SBOM | `producing-sboms` |
+| test coverage and gaps | `test-coverage` |
+| batch issue creation script | `github-issues-script` |
 | forecast, track, budget tokens / USD | `token-finops` |
 | select/switch models; save tokens | `adaptive-model-routing` |
 | bugs or findings as issues | `drafting-issue-reports` |
-| turn issues or branch into a PR | `writing-pull-requests` |
+| turn issues or branch into PR | `writing-pull-requests` |
 | commit, push, tag | `committing-and-releasing-cleanly` |
 | SemVer, changelog, publish release | `release` |
-| build, package, upload release binaries | `building-release-binaries` |
+| build, package, upload binaries | `building-release-binaries` |
 
 ## Companion packs
 
-`companions.json` lists optional packs (today: security-skills). If triggers match and no `detect` path exists, offer once: install? Show the pinned command; run only on explicit yes. If detected, route to the pack. A no is final for the session.
+`companions.json` lists optional packs (today: security-skills). If triggers match and no `detect` path exists, offer once with pinned install command; run only on explicit yes. If detected, route to the pack. No is final for this session.
 
 ## Rules
 

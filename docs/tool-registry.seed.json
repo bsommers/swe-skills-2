@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "description": "Portable seed catalog of local engineering, VM, sandbox, and CI tools in ~/src.",
-  "tool_count": 20,
+  "tool_count": 21,
   "tools": [
     {
       "name": "cvm",
@@ -653,6 +653,39 @@
         "3d",
         "factory",
         "game-factory"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "build-tooling",
+      "path": "~/src/tools/build-tooling",
+      "remote": "github.com/bsommers/build-tooling",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "plan",
+        "build",
+        "execute",
+        "test",
+        "ci",
+        "release"
+      ],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "summary": "Catalog and locator for cross-platform build machines, VMs, and reusable tool checkouts across ~/src.",
+      "entrypoints": [
+        "~/src/tools/build-tooling/bin/build-tooling where cvm",
+        "~/src/tools/build-tooling/bin/build-tooling probe",
+        "~/src/tools/build-tooling/bin/build-tooling targets"
+      ],
+      "tags": [
+        "build-tooling",
+        "cvm",
+        "locator",
+        "hosts",
+        "cross-platform",
+        "vm"
       ],
       "source": "curated"
     }
