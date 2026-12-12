@@ -1,27 +1,32 @@
 ---
-status: IN PROGRESS — needs resume
-next: `git status -sb && git diff --stat`
+status: COMPLETE
+next: wait for a named cvm task + `--budget` + `--network`; leave the two untracked skill dirs unwired unless asked
 depends: []
 ---
 
 # Handoff — swe-skills-2 — 2026-12-11
 
-Re-verified 21:49 -0500. Claims below still match `git status`.
+Re-verified after push of `5719e18`.
 
-**Status:** IN PROGRESS — needs resume
-**For:** the next agent on `feat/wire-wip-skills`
+**Status:** COMPLETE
+**For:** the next agent only if a cvm run or wiring the parked skills is requested
 **Harness:** Grok Build shrink is **New Chat**, not `/compact`.
 
-## Supersedes the 2026-12-03 handoff
+## What is done
 
-PRs #24 and #25 are merged. Do not run `gh pr checks 24` as the next step. Open PR #28 (`feat/registry-darkos-agents`) is a different branch.
+- `running-agents-in-cvm` locates cvm via `tool-registry.py show cvm` and `build-tooling where cvm` (stdout path, stderr `remote:`), documents per-agent skip-approvals inside the sandbox, and is committed as `5719e18` on `feat/wire-wip-skills` (pushed).
 
-## This session
+## What is not done
 
-`running-agents-in-cvm` now tells an agent to locate cvm with both the tool registry and `build-tooling where cvm`, and to run unattended work inside cvm so `cvm --agent` skips approvals in the sandbox. The edit is uncommitted on top of `37ba394`.
+- No cvm agent run. Needs a named task, `--budget` (claude), and `--network` from the user.
+- `skills/live-ui-feedback/` and `skills/machine-readable-architecture/` remain untracked and unwired (pre-commit lint fails if they sit under `skills/` during a commit that does not wire them).
 
-Commit boundary, if the user asks: the nine modified tracked files listed in `docs/CHECKPOINT.md`. Do not stage `skills/live-ui-feedback/` or `skills/machine-readable-architecture/`.
+## Do not
+
+- Re-open PRs #24/#25. Do not treat PR #28 as this branch.
+- Edit or commit the dirty `~/src/ai/projects/cvm` tree to suit a run.
+- Add host-side skip-approval flags; `cvm --agent` adds them in the guest.
 
 ## Resume
 
-`cd ~/src/swe-skills-2 && git status -sb && git diff --stat` and check the claims in `docs/CHECKPOINT.md` before editing.
+Only if asked to run in cvm or wire the parked skills. Otherwise nothing pending on this branch.

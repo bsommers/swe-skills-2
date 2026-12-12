@@ -1,59 +1,44 @@
 ---
-status: IN PROGRESS — needs resume
-next: `git status -sb && git diff --stat`
+status: COMPLETE
+next: wait for a named cvm task + `--budget` + `--network` before any agent run; leave `skills/live-ui-feedback/` and `skills/machine-readable-architecture/` unwired unless asked
 depends: []
 ---
 
-# Checkpoint — cvm locators in running-agents-in-cvm — 2026-12-11
+# Checkpoint — cvm locators committed — 2026-12-11
 
-Re-verified 21:49 -0500. Still `37ba394` with the same nine modified files and two untracked skill directories.
+Re-verified after `5719e18` push. Working tree clean except the two parked-unwired skill dirs restored as untracked.
 
-**Status:** IN PROGRESS — needs resume
-**Branch:** `feat/wire-wip-skills` @ `37ba394` (matches `origin/feat/wire-wip-skills`)
-**Working Tree:** nine modified tracked files, uncommitted. Two untracked skill directories that are not part of this edit.
+**Status:** COMPLETE
+**Branch:** `feat/wire-wip-skills` @ `5719e18` (matches `origin/feat/wire-wip-skills`)
+**Working Tree:** clean for tracked files. Untracked only: `skills/live-ui-feedback/`, `skills/machine-readable-architecture/` (intentionally unwired).
 
 ## 1. Goal & Context
 
-The user said: find and use the tool registry and build-tooling under `~/src`, target cvm's remote so it can always be found, add a skill under `~/src/swe-skills-2/`, and run unattended work in cvm so permission prompts are skipped inside the sandbox. cvm is at `~/src/ai/projects/cvm` and `https://github.com/bsommers/cvm`.
+Locate cvm through the tool registry and build-tooling, record its GitHub remote, and update `running-agents-in-cvm` so unattended agent work runs inside cvm with skip-approvals inside the sandbox.
 
 ## 2. Done (With Evidence)
 
-- `running-agents-in-cvm` already existed (`37ba394`, "Add running-agents-in-cvm skill"). It was extended. No second skill was added.
-- Verified locators: `python3 ~/src/swe-skills-2/scripts/tool-registry.py show cvm` → path `~/src/ai/projects/cvm`, remote `github.com/bsommers/cvm`. `~/src/tools/build-tooling/bin/build-tooling where cvm` → stdout path `~/src/ai/projects/cvm`, stderr `remote: git@github.com:bsommers/cvm.git`, exit 0.
-- build-tooling `main` @ `92f800c` matches `origin/main`. That commit is `fix: point cvm at its checkout and GitHub remote`.
-- PRs #24 and #25 from the 2026-12-03 checkpoint are merged (`4c55aa1`, `7db1bfc`). Do not try to merge them again. Open PR #28 is branch `feat/registry-darkos-agents`, not this branch.
+- Commit `5719e18` (`docs(cvm): wire registry/build-tooling locators into running-agents-in-cvm`) on `feat/wire-wip-skills`, pushed to `origin`.
+- Nine tracked files: skill, registry script/seed, CHANGELOG, TESTING, EVIDENCE, CHECKPOINT, HANDOFF.
+- Locators: `python3 scripts/tool-registry.py show cvm` prints path + `Remote: github.com/bsommers/cvm`. `build-tooling where cvm` prints checkout path on stdout and `remote: git@github.com:bsommers/cvm.git` on stderr.
+- Pre-commit required parking the two unwired skill dirs (lint coverage/router errors) and removing an absolute `/home/...` path from this file; dirs were restored after the push.
 
 ## 3. Failed / Blocked (With Root Cause)
 
-- Nothing failing in the skill edit. It is uncommitted because the user has not asked for a commit.
-- A paid cvm run was not started. The skill requires a named task, a budget, and a network policy first. Editing the skill that describes cvm on the host is the work that was asked for.
+- First commit attempt failed pre-commit: absolute home path in CHECKPOINT + lint treating untracked `live-ui-feedback` / `machine-readable-architecture` as wired skills. Fixed without adding those skills to the router.
 
 ## 4. State That May Have Changed
 
-Uncommitted skill/registry edit, keep together if the user asks to commit:
-
-- `skills/running-agents-in-cvm/SKILL.md`
-- `skills/using-local-tool-registry/SKILL.md` (`where cvm`; stdout path, stderr `remote:`)
-- `CHANGELOG.md` (Unreleased Changed bullet)
-- `docs/TESTING.md` and `docs/EVIDENCE.md` (the skill's own rows)
-- `scripts/tool-registry.py` and `docs/tool-registry.seed.json` (`remote` field, `show` prints it, entrypoint is `cvm` at the repo root rather than `bin/cvm`)
-- `docs/CHECKPOINT.md` and `docs/HANDOFF.md` (this handoff)
-
-Untracked, do not add unless the user asks (the 2026-12-03 handoff left these unwired):
-
-- `skills/live-ui-feedback/`
-- `skills/machine-readable-architecture/`
-
-`~/src/ai/projects/cvm` has unrelated local edits. Do not pull, commit, or edit that tree to suit a run.
+- `~/src/ai/projects/cvm` remains dirty on `main` with unrelated local edits. Do not pull, commit, or "fix" them for a run.
+- Open PR #28 is `feat/registry-darkos-agents`, not this branch.
 
 ## 5. Explicit Authorizations & Scope
 
-- Permitted: update the existing cvm skill and the registry locator it depends on.
-- Not permitted yet: commit, push, `scripts/install.sh`, or a cvm agent run.
-- Skip-approvals is inside the sandbox only: claude `--dangerously-skip-permissions`, agy the same, codex `--dangerously-bypass-approvals-and-sandbox`, cursor `cursor-agent -p --force`. The guest is `ubuntu` UID 1000.
+- Commit + push of this skill/registry edit: done (user asked commit/push, then continue autonomously).
+- Not authorized: a paid cvm agent run (needs named task, budget, network policy), wiring the two untracked skills, or `scripts/install.sh`.
 
 ## 6. Next Steps (Exact Commands In Order)
 
-1. `git status -sb && git diff --stat` from `~/src/swe-skills-2`. Expect the nine tracked files above, plus the two untracked directories.
-2. If the user asks to commit: stage those nine files. Leave the two untracked skill directories out. Do not push unless asked.
-3. If the user names a task to run in cvm: state budget and network, then follow `skills/running-agents-in-cvm/SKILL.md`. Do not launch one before that.
+1. `git -C ~/src/swe-skills-2 status -sb` — expect clean tracked tree at `5719e18`, two untracked skill dirs only.
+2. Stop unless the user names a cvm task, `--budget`, and `--network`. Then follow `skills/running-agents-in-cvm/SKILL.md`.
+3. Do not stage `skills/live-ui-feedback/` or `skills/machine-readable-architecture/` unless asked to wire them.
