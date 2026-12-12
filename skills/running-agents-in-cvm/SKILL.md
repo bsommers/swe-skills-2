@@ -1,25 +1,38 @@
 ---
 name: running-agents-in-cvm
-description: Use when delegating work to subagents or unattended coding agents and the permission prompts, approve keystrokes or tool-permission requests are slowing the session; when a task is risky, long-running or needs isolation; or when asked to "use cvm" or run agents in a sandbox.
+description: Use when delegating work to subagents or unattended coding agents and permission prompts, approve keystrokes or tool-permission requests are slowing the session; when a task should run inside cvm so those approvals are already skipped; when locating cvm through the tool registry or build-tooling; or when asked to "use cvm" or run agents in a sandbox.
 ---
 
 # Running Agents in cvm
 
 ## Overview
 
-`cvm` (Code Virtual Machine) runs a coding agent (claude, agy, codex, cursor) headless inside an isolated container or VM. The agent runs with permissions pre-granted *inside* the sandbox (claude gets `--dangerously-skip-permissions`), so there are no approve prompts, and the host is not exposed. Use it for delegated work you would otherwise babysit.
+Unattended agent work runs inside `cvm` (Code Virtual Machine). It starts one coding agent (claude, agy, codex, cursor) headless in an isolated container or VM, and `cvm --agent` adds that agent's skip-approvals flag inside the sandbox, so the run does not stop for approve prompts. Those flags apply to the agent process in the sandbox. The sandbox agent sees only the copied directory and the task prompt.
 
-- Local checkout: `~/src/ai/projects/cvm` (entry point `cvm`).
-- Remote: `https://github.com/bsommers/cvm` (`git@github.com:bsommers/cvm.git`).
-- Registry entry: `python3 scripts/tool-registry.py show cvm`.
+Find the checkout with both locators below on every run, and keep the `remote:` line so a later session can clone it.
 
-## Find and refresh it
+## Find it
 
-1. `python3 scripts/tool-registry.py show cvm` (path, entry points). If the checkout is missing: `git clone git@github.com:bsommers/cvm.git ~/src/ai/projects/cvm`.
-2. Refresh only when the tree is clean: `git -C ~/src/ai/projects/cvm status -sb`. If it has local edits that are not yours, leave them, run from it as is, and say so. If clean: `git -C ~/src/ai/projects/cvm pull --ff-only`.
-3. `~/src/ai/projects/cvm/cvm --help` confirms it runs. Check `docker`, `podman` or `/dev/kvm` exists for a backend (`--backend auto` picks one).
+1. Registry (path, entry points, remote): `python3 ~/src/swe-skills-2/scripts/tool-registry.py show cvm`.
+2. Build tooling: `~/src/tools/build-tooling/bin/build-tooling where cvm`. Stdout is the checkout path. Stderr `remote:` is the stable address (the live `origin`, otherwise the catalog remote). A missing checkout still prints `remote:`. Clone that remote:
+   `git clone git@github.com:bsommers/cvm.git ~/src/ai/projects/cvm`
+   Page: `https://github.com/bsommers/cvm` (private). Expected checkout: `~/src/ai/projects/cvm`, entry point `cvm`.
+3. If `where` itself is missing: `git clone git@github.com:bsommers/build-tooling.git ~/src/tools/build-tooling`, then repeat step 2.
+4. Refresh only when the tree is clean: `git -C ~/src/ai/projects/cvm status -sb`. If it has local edits that are not yours, leave them, run from it as is, and say so. If clean: `git -C ~/src/ai/projects/cvm pull --ff-only`.
+5. `~/src/ai/projects/cvm/cvm --help` confirms it runs. A backend needs `docker`, `podman`, or `/dev/kvm` (`--backend auto` picks one).
 
 ## Run one agent task
+
+`cvm --agent` adds the skip flags. The sandbox agent runs as the unprivileged `ubuntu` user (UID 1000), which is what lets those flags take effect. The argv of record is `docs/running.md` and `lib/agents/*.sh` in the checkout:
+
+| `--agent` | What cvm starts in the sandbox |
+|---|---|
+| `claude` (default) | `claude --dangerously-skip-permissions --no-session-persistence -p` |
+| `agy` | `agy -p … --dangerously-skip-permissions` |
+| `codex` | `codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check` |
+| `cursor` | `cursor-agent -p --force --output-format text` |
+
+For cursor, `--force` is what leaves propose-only mode. Match `--agent` to the harness you are delegating. `--budget` is claude-only; agy, codex and cursor refuse it.
 
 ```bash
 CVM=~/src/ai/projects/cvm/cvm
@@ -31,7 +44,7 @@ $CVM --agent claude --model claude-sonnet-5-5 --budget 2.00 \
 |---|---|
 | `--dir` | Copies the project into the sandbox. The sandbox works on a copy, never the host tree. |
 | `--out` | Copies the result back to a **new** directory. Review it, then merge. |
-| `--budget USD` | Hard spend cap (claude only). Always set it. |
+| `--budget USD` | Hard spend cap (claude only). Always set it for claude. |
 | `--network` | `allow-agent-only` for most tasks, `none` for pure local work (docker and podman only). |
 | `--model` | Pass the model explicitly (the repo rule for subagents). |
 | `-k` | Keep the workspace to inspect after the run. |
@@ -50,8 +63,10 @@ Long-lived work: `cvm spinup --name <n>`, then `cvm run <n> "<task>"`, with `cvm
 
 ## Common mistakes
 
-- Running with no `--budget`, or with `--network unrestricted` by default.
+- Running with no `--budget` on claude, or with `--network unrestricted` by default.
 - Pointing `--out` at the source directory, which overwrites it.
 - Expecting the agent to know the conversation, CLAUDE.md of another repo, or the host's MCP tools.
 - Treating the sandbox result as verified without a host-side test run.
 - Hardcoding `/home/<user>` in committed docs; use `~/src/ai/projects/cvm`.
+- Resolving cvm from memory or from `~/src/infra/cvm`. Use the registry and `build-tooling where cvm`, and clone the `remote:` line when the checkout is missing.
+- Adding the skip flags on the host command line. `cvm --agent` adds them inside the sandbox.

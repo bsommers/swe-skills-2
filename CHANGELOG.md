@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- `running-agents-in-cvm`: locate `cvm` with `tool-registry.py show cvm` and `build-tooling where cvm` (path on stdout, `remote:` on stderr, clone that remote when the checkout is missing). Skip-approvals is per agent inside the sandbox (`--dangerously-skip-permissions`, codex `--dangerously-bypass-approvals-and-sandbox`, cursor `cursor-agent -p --force`).
 - `establishing-github-hygiene`: explicit opt-in for GitHub **private vulnerability reporting** + `SECURITY.md` recipe (`references/private-security-reporting.md`); `/eng` shortcuts `secpolicy`, `vulnreport`; scaffolding points at the same option.
 
 ### Added

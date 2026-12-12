@@ -1,42 +1,59 @@
 ---
 status: IN PROGRESS — needs resume
-next: `gh pr checks 24 && gh pr checks 25 && gh pr view 25 --json url,state`
+next: `git status -sb && git diff --stat`
 depends: []
 ---
 
-# Checkpoint — capturing tooling, private security reporting, Grok Build — 2026-12-03
+# Checkpoint — cvm locators in running-agents-in-cvm — 2026-12-11
 
-**Status:** IN PROGRESS — needs resume  
-**Branches:**  
-- `fix/grok-build-harness-validity` @ `fc95004` → PR #24 (open, CI green at last check)  
-- `feat/capturing-tooling-private-security` @ `761df1b` → PR #25 https://github.com/bsommers/swe-skills-2/pull/25  
-**Working Tree:** clean on feature branch after push; incomplete skills parked under `.wip/skills/` (gitignored)
+Re-verified 21:49 -0500. Still `37ba394` with the same nine modified files and two untracked skill directories.
+
+**Status:** IN PROGRESS — needs resume
+**Branch:** `feat/wire-wip-skills` @ `37ba394` (matches `origin/feat/wire-wip-skills`)
+**Working Tree:** nine modified tracked files, uncommitted. Two untracked skill directories that are not part of this edit.
 
 ## 1. Goal & Context
-Make recent skills valid for Claude / agy / Grok Build; add reusable-tooling capture with a configurable GitHub repo index; add private vulnerability reporting to GitHub hygiene; hand off cleanly to other agents.
+
+The user said: find and use the tool registry and build-tooling under `~/src`, target cvm's remote so it can always be found, add a skill under `~/src/swe-skills-2/`, and run unattended work in cvm so permission prompts are skipped inside the sandbox. cvm is at `~/src/ai/projects/cvm` and `https://github.com/bsommers/cvm`.
 
 ## 2. Done (With Evidence)
-- **Grok Build harness validity** committed on `fix/grok-build-harness-validity` (`fc95004`): detect/install/hooks + skill wording. PR https://github.com/bsommers/swe-skills-2/pull/24 — `gh pr checks 24` was `lint-and-test pass`.
-- **`capturing-reusable-tooling`**: skill + `scripts/repo-index.py` + `docs/repo-index.defaults.json` (default owner `bsommers`, override via env/user config). Router, `/eng capture`, core/build profiles, catalog/docs.
-- **Private vulnerability reporting** in `establishing-github-hygiene` §4 + `references/private-security-reporting.md`; scaffolding points at it; `/eng secpolicy` / `/eng vulnreport`.
-- **Tool registry**: `prov-vms` curated entry; win-devvm FreeBSD/SPICE notes.
-- **Verify (this branch, before push):** `scripts/verify.sh` → `verify: all checks passed`.
 
-## 3. Failed / Blocked
-- Incomplete draft skills `live-ui-feedback` and `machine-readable-architecture` were **not** wired (no router/README/EVIDENCE/TESTING). Parked at `.wip/skills/` so lint stays green. Other agents own finishing or discarding them.
-- PR #24 and this feature branch are **not merged** yet — merge order: prefer #24 (Grok) then this feature PR (or rebase this onto main after #24 merges).
+- `running-agents-in-cvm` already existed (`37ba394`, "Add running-agents-in-cvm skill"). It was extended. No second skill was added.
+- Verified locators: `python3 ~/src/swe-skills-2/scripts/tool-registry.py show cvm` → path `~/src/ai/projects/cvm`, remote `github.com/bsommers/cvm`. `~/src/tools/build-tooling/bin/build-tooling where cvm` → stdout path `~/src/ai/projects/cvm`, stderr `remote: git@github.com:bsommers/cvm.git`, exit 0.
+- build-tooling `main` @ `92f800c` matches `origin/main`. That commit is `fix: point cvm at its checkout and GitHub remote`.
+- PRs #24 and #25 from the 2026-12-03 checkpoint are merged (`4c55aa1`, `7db1bfc`). Do not try to merge them again. Open PR #28 is branch `feat/registry-darkos-agents`, not this branch.
+
+## 3. Failed / Blocked (With Root Cause)
+
+- Nothing failing in the skill edit. It is uncommitted because the user has not asked for a commit.
+- A paid cvm run was not started. The skill requires a named task, a budget, and a network policy first. Editing the skill that describes cvm on the host is the work that was asked for.
 
 ## 4. State That May Have Changed
-- Local `.wip/skills/{live-ui-feedback,machine-readable-architecture}/` (gitignored via `.wip/`).
-- `docs/index.html` regenerated for 82 skills (includes `capturing-reusable-tooling`).
-- Active `gh` account for push/PR: `bsommers`.
 
-## 5. Explicit Authorizations
-- User asked: commit + push, PR if needed, cleanup, checkpoint + handoff; other agents take over.
-- Do **not** merge PRs or cut a release unless a later agent/user asks.
+Uncommitted skill/registry edit, keep together if the user asks to commit:
+
+- `skills/running-agents-in-cvm/SKILL.md`
+- `skills/using-local-tool-registry/SKILL.md` (`where cvm`; stdout path, stderr `remote:`)
+- `CHANGELOG.md` (Unreleased Changed bullet)
+- `docs/TESTING.md` and `docs/EVIDENCE.md` (the skill's own rows)
+- `scripts/tool-registry.py` and `docs/tool-registry.seed.json` (`remote` field, `show` prints it, entrypoint is `cvm` at the repo root rather than `bin/cvm`)
+- `docs/CHECKPOINT.md` and `docs/HANDOFF.md` (this handoff)
+
+Untracked, do not add unless the user asks (the 2026-12-03 handoff left these unwired):
+
+- `skills/live-ui-feedback/`
+- `skills/machine-readable-architecture/`
+
+`~/src/ai/projects/cvm` has unrelated local edits. Do not pull, commit, or edit that tree to suit a run.
+
+## 5. Explicit Authorizations & Scope
+
+- Permitted: update the existing cvm skill and the registry locator it depends on.
+- Not permitted yet: commit, push, `scripts/install.sh`, or a cvm agent run.
+- Skip-approvals is inside the sandbox only: claude `--dangerously-skip-permissions`, agy the same, codex `--dangerously-bypass-approvals-and-sandbox`, cursor `cursor-agent -p --force`. The guest is `ubuntu` UID 1000.
 
 ## 6. Next Steps (Exact Commands In Order)
-1. Confirm this branch is pushed and PR exists; then: `gh pr checks <new-pr> && gh pr checks 24`
-2. Merge #24 when green (as `bsommers`), then rebase/merge the capturing/security PR.
-3. Decide fate of `.wip/skills/*`: wire fully into the library **or** delete.
-4. Optional: `python3 scripts/repo-index.py search "<capability>"` smoke after merge; `scripts/install.sh --dry-run --grok` once #24 is on main.
+
+1. `git status -sb && git diff --stat` from `~/src/swe-skills-2`. Expect the nine tracked files above, plus the two untracked directories.
+2. If the user asks to commit: stage those nine files. Leave the two untracked skill directories out. Do not push unless asked.
+3. If the user names a task to run in cvm: state budget and network, then follow `skills/running-agents-in-cvm/SKILL.md`. Do not launch one before that.

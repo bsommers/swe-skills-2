@@ -22,7 +22,9 @@ Before writing throwaway harness scripts, skipping cross-OS tests, or burning re
    python3 scripts/tool-registry.py show blender-swarm-kit
    python3 scripts/tool-registry.py recommend --task "blender stl watertight gantt tracker"
 
-   # Locate reusable tool checkouts & build hosts via build-tooling
+   # Locate reusable tool checkouts & build hosts via build-tooling.
+   # stdout is the path; stderr "remote:" is the stable git address (also printed when the checkout is missing).
+   ~/src/tools/build-tooling/bin/build-tooling where cvm
    ~/src/tools/build-tooling/bin/build-tooling where blender-swarm-kit
    ~/src/tools/build-tooling/bin/build-tooling where swarm-tracker
    ~/src/tools/build-tooling/bin/build-tooling where build-tracker

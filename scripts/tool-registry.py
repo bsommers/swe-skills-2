@@ -48,16 +48,18 @@ CURATED_TOOLS: list[dict[str, Any]] = [
     {
         "name": "cvm",
         "path": "~/src/ai/projects/cvm",
+        "remote": "github.com/bsommers/cvm",
         "category": "vm-sandbox",
         "lifecycle_phases": ["plan", "build", "execute", "test", "ci", "release"],
         "platforms": ["linux", "macos", "windows", "freebsd"],
         "summary": "Code Virtual Machine (v1.2.0): automated VM & container sandbox runner across 13 backends (KVM/QEMU, Firecracker, Cloud Hypervisor, Apple VZ/Tart, macOS Seatbelt, Docker, Podman, VirtualBox, VMware, Hyper-V, Proxmox, bhyve) with COW snapshots, branching, multi-agent mesh, and MCP server.",
         "entrypoints": [
-            "~/src/ai/projects/cvm/bin/cvm run --backend kvm -- <cmd>",
-            "~/src/ai/projects/cvm/bin/cvm snapshot <workspace>",
-            "~/src/ai/projects/cvm/bin/cvm branch <workspace> <branch-name>",
-            "~/src/ai/projects/cvm/bin/cvm restore <workspace> <snapshot>",
-            "~/src/ai/projects/cvm/bin/cvm serve-mcp",
+            "~/src/ai/projects/cvm/cvm --agent {claude,agy,codex,cursor} --dir <project> --network <policy> -o <outdir> \"<task>\"",
+            "~/src/ai/projects/cvm/cvm run --backend kvm -- <cmd>",
+            "~/src/ai/projects/cvm/cvm snapshot <workspace>",
+            "~/src/ai/projects/cvm/cvm branch <workspace> <branch-name>",
+            "~/src/ai/projects/cvm/cvm restore <workspace> <snapshot>",
+            "~/src/ai/projects/cvm/cvm serve-mcp",
         ],
         "tags": [
             "vm",
@@ -744,6 +746,8 @@ def cmd_show(args: argparse.Namespace) -> int:
             status = "AVAILABLE" if t.get("available") else "NOT FOUND ON THIS HOST"
             print(f"Tool:        {t['name']} ({status})")
             print(f"Path:        {t['path']}")
+            if t.get("remote"):
+                print(f"Remote:      {t['remote']}")
             print(f"Category:    {t['category']}")
             print(f"Phases:      {', '.join(t.get('lifecycle_phases', []))}")
             print(f"Platforms:   {', '.join(t.get('platforms', []))}")

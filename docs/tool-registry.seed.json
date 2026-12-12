@@ -6,6 +6,7 @@
     {
       "name": "cvm",
       "path": "~/src/ai/projects/cvm",
+      "remote": "github.com/bsommers/cvm",
       "category": "vm-sandbox",
       "lifecycle_phases": [
         "plan",
@@ -23,11 +24,12 @@
       ],
       "summary": "Code Virtual Machine (v1.2.0): automated VM & container sandbox runner across 13 backends (KVM/QEMU, Firecracker, Cloud Hypervisor, Apple VZ/Tart, macOS Seatbelt, Docker, Podman, VirtualBox, VMware, Hyper-V, Proxmox, bhyve) with COW snapshots, branching, multi-agent mesh, and MCP server.",
       "entrypoints": [
-        "~/src/ai/projects/cvm/bin/cvm run --backend kvm -- <cmd>",
-        "~/src/ai/projects/cvm/bin/cvm snapshot <workspace>",
-        "~/src/ai/projects/cvm/bin/cvm branch <workspace> <branch-name>",
-        "~/src/ai/projects/cvm/bin/cvm restore <workspace> <snapshot>",
-        "~/src/ai/projects/cvm/bin/cvm serve-mcp"
+        "~/src/ai/projects/cvm/cvm --agent {claude,agy,codex,cursor} --dir <project> --network <policy> -o <outdir> \"<task>\"",
+        "~/src/ai/projects/cvm/cvm run --backend kvm -- <cmd>",
+        "~/src/ai/projects/cvm/cvm snapshot <workspace>",
+        "~/src/ai/projects/cvm/cvm branch <workspace> <branch-name>",
+        "~/src/ai/projects/cvm/cvm restore <workspace> <snapshot>",
+        "~/src/ai/projects/cvm/cvm serve-mcp"
       ],
       "tags": [
         "vm",

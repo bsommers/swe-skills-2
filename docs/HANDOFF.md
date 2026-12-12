@@ -1,55 +1,27 @@
 ---
 status: IN PROGRESS — needs resume
-next: `gh pr checks 24 && gh pr checks 25`
+next: `git status -sb && git diff --stat`
 depends: []
 ---
 
-# Handoff — swe-skills-2 — 2026-12-03
+# Handoff — swe-skills-2 — 2026-12-11
 
-**Status:** IN PROGRESS — needs resume  
-**For:** next agent(s) taking over merge, WIP skills, and any follow-ups  
-**Harness note:** Grok Build shrink = checkpoint then **New Chat** (never Claude `/compact`).
+Re-verified 21:49 -0500. Claims below still match `git status`.
 
-## What landed / is landing
+**Status:** IN PROGRESS — needs resume
+**For:** the next agent on `feat/wire-wip-skills`
+**Harness:** Grok Build shrink is **New Chat**, not `/compact`.
 
-| Item | Where | Action needed |
-|---|---|---|
-| Grok Build detect/install/hooks + skill wording | PR #24 `fix/grok-build-harness-validity` @ `fc95004` | Review/merge when CI green |
-| `capturing-reusable-tooling` + `repo-index.py` | PR #25 `feat/capturing-tooling-private-security` @ `761df1b` | Review/merge after or with #24 |
-| Private vuln reporting in `establishing-github-hygiene` | Same PR #25 | Included above |
-| Draft skills (unwired) | `.wip/skills/live-ui-feedback`, `.wip/skills/machine-readable-architecture` | Finish wiring **or** delete; do not commit half-wired |
+## Supersedes the 2026-12-03 handoff
 
-## Resume commands
+PRs #24 and #25 are merged. Do not run `gh pr checks 24` as the next step. Open PR #28 (`feat/registry-darkos-agents`) is a different branch.
 
-```bash
-cd ~/src/swe-skills-2
-git status -sb
-gh pr checks 24
-gh pr list --author @me --state open
-python3 scripts/lint-skills.py --words
-scripts/verify.sh
-```
+## This session
 
-After pulling main with both merges:
+`running-agents-in-cvm` now tells an agent to locate cvm with both the tool registry and `build-tooling where cvm`, and to run unattended work inside cvm so `cvm --agent` skips approvals in the sandbox. The edit is uncommitted on top of `37ba394`.
 
-```bash
-python3 scripts/repo-index.py config
-python3 scripts/repo-index.py search "skills"
-python3 scripts/tool-registry.py show prov-vms
-```
+Commit boundary, if the user asks: the nine modified tracked files listed in `docs/CHECKPOINT.md`. Do not stage `skills/live-ui-feedback/` or `skills/machine-readable-architecture/`.
 
-## Do not
+## Resume
 
-- Commit `.wip/` (gitignored) until skills are fully catalogued (router, README, EVIDENCE, TESTING, Pages).
-- Suggest `/compact` on Grok Build / Cursor Agents Window.
-- Merge as `nonont1010` (use `gh auth switch --user bsommers` if needed).
-
-## Open product questions
-
-- Keep library default repo-index owner as `bsommers` in `docs/repo-index.defaults.json`, or empty default + require config for forks?
-- Promote `live-ui-feedback` / `machine-readable-architecture` into first-class skills this milestone?
-
-## Evidence snapshot
-
-- Last local gate on feature branch: `scripts/verify.sh` → all checks passed.
-- PR #24 checks: `lint-and-test` pass (as of handoff authoring).
+`cd ~/src/swe-skills-2 && git status -sb && git diff --stat` and check the claims in `docs/CHECKPOINT.md` before editing.
