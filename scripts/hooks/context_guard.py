@@ -373,14 +373,32 @@ def resolve_used(payload, transcript_path=None):
     return context_used(tpath)
 
 
+_GROK_NATIVE_EVENTS = frozenset({
+    "session_start", "user_prompt_submit", "pre_compact", "post_compact",
+})
+
+
+def is_grok_native(payload=None):
+    """True when invoked by Grok Build 2.0+ TUI native hooks (.grok/hooks/*.json)."""
+    if os.environ.get("GROK_HOOK_EVENT"):
+        return True
+    if isinstance(payload, dict):
+        ev = payload.get("hookEventName")
+        if isinstance(ev, str) and ev in _GROK_NATIVE_EVENTS:
+            return True
+    return False
+
+
 def is_cursor(payload=None):
     """True for Cursor Agents Window and Grok Build (same hook/skill surface family)."""
+    if is_grok_native(payload):
+        return True
     harness = os.environ.get("SWE_HARNESS", "").strip().lower()
     if harness in ("cursor", "grok", "build", "grok-build"):
         return True
     if os.environ.get("CURSOR_AGENT") or os.environ.get("CURSOR_TRACE_ID"):
         return True
-    if os.environ.get("GROK_BUILD") or os.environ.get("GROK_AGENT"):
+    if os.environ.get("GROK_BUILD") or os.environ.get("GROK_AGENT") or os.environ.get("GROK_SESSION_ID") or os.environ.get("GROK_WORKSPACE_ROOT"):
         return True
     if isinstance(payload, dict):
         ev = payload.get("hook_event_name") or payload.get("hookEventName")
@@ -509,7 +527,9 @@ def _cursor_emit_kind(event, payload, cmd):
 
 
 def emit(event, context, payload=None, cmd=None):
-    if is_cursor(payload):
+    if is_grok_native(payload):
+        json.dump({"systemMessage": context}, sys.stdout)
+    elif is_cursor(payload):
         kind = _cursor_emit_kind(event, payload, cmd)
         if kind == "session":
             out = {"additional_context": context}
@@ -587,11 +607,15 @@ def cmd_nudge(payload):
         "No recent checkpoint was found."
 
     if cadence_triggered and not (pct_triggered or idle_triggered):
+        shrink = (
+            "Suggest `/compact` (Grok Build TUI) or checkpoint before switching phases; do not force a reset yet while under the threshold."
+            if is_cursor(payload) else
+            "Suggest `/compact` if switching phases."
+        )
         emit("UserPromptSubmit", (
             f"[context guard] Periodic checkpoint cadence reached ({turns} assistant turns, {pct:.0f}% of window) "
             f"with no fresh checkpoint in the last {fresh_min} min. At the next natural boundary (phase/task completion, "
-            f"green verification gate, or commit), write or refresh `docs/CHECKPOINT.md` (`{SKILL}`) and suggest `/compact` "
-            f"if switching phases."
+            f"green verification gate, or commit), write or refresh `docs/CHECKPOINT.md` (`{SKILL}`). {shrink}"
         ), payload=payload, cmd="nudge")
         return 0
 
@@ -608,13 +632,23 @@ def cmd_nudge(payload):
         f"Also note: this session was idle for {idle_min:.0f} min (prompt cache expired; cold-cache rebuild penalty applies). "
         if idle_triggered else ""
     )
+    if is_cursor(payload):
+        after = (
+            "Once the checkpoint is on disk, shrink context before continuing: in Grok Build TUI run /compact or /new (/clear); "
+            "in Cursor Agents Window start a New Chat. On a fresh session, read docs/CHECKPOINT.md and verify its state claims."
+        )
+    else:
+        after = (
+            "Once checkpointed, ask the user to clear and resume: Claude `/clear` after the checkpoint is on disk; "
+            "Antigravity a new session. Do not keep working in this chat."
+        )
     emit("UserPromptSubmit", (
-        f"[context guard] About {pct:.0f}% of the context window is used ({used} tokens). {idle_note}"
-        f"Load the `{SKILL}` skill and follow its pre-flight before the window fills: reach a stable "
+        f"[context guard] About {pct:.0f}% of the context window is used ({used} tokens). "
+        f"That is past the stable line ({first}%). The session is unstable. {idle_note}"
+        f"Load the `{SKILL}` skill and follow its pre-flight: reach a stable "
         f"point, then write or refresh a checkpoint (user decisions verbatim, dead ends, working-tree and "
         f"background-process state, authorizations, exact next command). {have} "
-        f"Once checkpointed, provide the user with the tailored /compact command with keep: instructions "
-        f"(or instructions to start a fresh session if in Antigravity). "
+        f"{after} "
         f"Answer the user's request first if it is short; do not silently ignore this."
     ), payload=payload, cmd="nudge")
     return 0

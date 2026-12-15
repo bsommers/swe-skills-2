@@ -16,13 +16,11 @@ description: Use when running CI checks, validating branches before push or PR, 
    - Batch work locally, run the full local CI gate to 100% green, and push once per completed milestone or PR (`committing-and-releasing-cleanly`).
 2. **Run the complete CI pipeline locally before any push.**
    - Execute the repository's verification runner (`scripts/verify.sh`), linters, formatters, typecheckers, unit/integration tests, and security scans locally first (`layered-verification-gates`).
-   - Use **`gha-vm-runners`** (`~/src/gha-vm-runners/local-ci.sh <repo>`) to mirror `.github/workflows/*.yml` steps directly on the local machine, or boot the disposable local KVM self-hosted runner (`~/src/gha-vm-runners/gha-vm-runners.sh start`) when full GitHub Actions workflow execution is needed without spending hosted minutes (`using-local-tool-registry`).
+   - Use a local workflow mirror (e.g., `act` or a local workflow runner discovered via `using-local-tool-registry`) to run `.github/workflows/*.yml` steps directly on the local machine before pushing.
 3. **Use local VMs for multi-OS CI matrix jobs (`using-local-tool-registry`).**
    - Instead of pushing to GitHub Actions to test Windows, Linux, or BSD targets:
-     - **Windows x64 / ARM64:** Run tests inside `~/src/infra/win-devvm` (`./vm.sh start && ./vm.sh ssh`).
-     - **Clean-room Linux / Containers / microVMs:** Run inside `~/src/ai/projects/cvm` (`cvm run --backend kvm -- ...`).
-     - **Fedora / FreeBSD:** Run inside `~/src/infra/fedora-vms` or `~/src/vms/scripts`.
-   - Shut down background VMs (`./vm.sh stop`, `./gha-vm-runners.sh stop`) once verification finishes to free host CPU/RAM.
+     - **Windows / macOS / Linux distros / BSD:** Run tests inside locally provisioned VMs or clean-room container/microVM sandboxes discovered via `scripts/tool-registry.py search vm --phase test` (`running-agents-in-cvm`).
+   - Shut down background VMs once verification finishes to free host CPU/RAM.
 4. **Configure `.github/workflows/*.yml` for minimal minute consumption (`hardening-ci-workflows`).**
    - Always set `concurrency` with `cancel-in-progress: true` so superseded pushes cancel immediately:
      ```yaml
@@ -31,15 +29,15 @@ description: Use when running CI checks, validating branches before push or PR, 
        cancel-in-progress: true
      ```
    - Set explicit job `timeout-minutes:` (e.g., `10` or `15`) so hung jobs never burn 360 minutes.
-   - Gate heavy multi-OS matrix, fuzzing, or E2E jobs to release tags (`v*`), `workflow_dispatch`, or relevant `paths:` filters—or disable automatic push triggers entirely when `local-ci.sh` is the active workflow.
+   - Gate heavy multi-OS matrix, fuzzing, or E2E jobs to release tags (`v*`), `workflow_dispatch`, or relevant `paths:` filters—or keep full matrix runs manual when local verification mirrors CI.
 
 ## Reference
 
-- Local CI mirroring script template, VM runner commands, and workflow throttling patterns: `references/local-ci-and-vm-runners.md`
+- Local CI mirroring script template, VM runner hierarchy, and workflow throttling patterns: `references/local-ci-and-vm-runners.md`
 
 ## Common Mistakes
 
-- **"Push-and-pray" debugging:** Pushing 5 commits in a row to fix linter or Windows path issues on GitHub Actions instead of running `scripts/verify.sh` or `win-devvm` locally.
+- **"Push-and-pray" debugging:** Pushing 5 commits in a row to fix linter or Windows path issues on GitHub Actions instead of running `scripts/verify.sh` or local VMs first.
 - **Missing `cancel-in-progress: true`:** Letting 3 obsolete workflow runs finish in parallel when a branch is updated.
 - **No `timeout-minutes` on jobs:** A single deadlocked test burning 6 hours of hosted runner quota.
-- **Leaving heavy VMs running idle:** Forgetting `./gha-vm-runners.sh stop` or `./vm.sh stop` after local CI completes.
+- **Leaving heavy VMs running idle:** Forgetting to stop local test VMs or self-hosted runners after local CI completes.

@@ -11,6 +11,7 @@ Usage: scripts/chain-session.sh [options]
 Options:
   --claude              Use Claude Code CLI (`claude`, default)
   --agy                 Use Antigravity CLI (`agy`)
+  --grok                Use Grok Build CLI (`grok`)
   --file PATH           Explicit checkpoint/handoff file (default: newest of
                         docs/HANDOFF.md, docs/CHECKPOINT.md, HANDOFF.md, CHECKPOINT.md)
   --max-sessions N      Maximum chained sessions before stopping (default: 5)
@@ -32,6 +33,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --claude) HARNESS="claude" ;;
     --agy) HARNESS="agy" ;;
+    --grok) HARNESS="grok" ;;
     --file) EXPLICIT_FILE="${2:?--file requires a path}"; shift ;;
     --max-sessions) MAX_SESSIONS="${2:?--max-sessions requires a number}"; shift ;;
     --once) ONCE=1 ;;
@@ -107,6 +109,7 @@ while [ "$session" -le "$MAX_SESSIONS" ]; do
   case "$HARNESS" in
     claude) claude "$PROMPT" ;;
     agy)    agy "$PROMPT" ;;
+    grok)   grok "$PROMPT" ;;
     *)      echo "Unsupported harness: $HARNESS" >&2; exit 2 ;;
   esac
 

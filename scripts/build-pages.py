@@ -20,6 +20,7 @@ SKILLS_DIR = ROOT / "skills"
 CATEGORY_MAP: dict[str, str] = {
     "using-swe-skills": "entry",
     "eng": "entry",
+    "getting-started": "entry",
     "right-sizing-process": "plan",
     "writing-intent-briefs": "plan",
     "planning-with-contracts": "plan",
@@ -48,6 +49,7 @@ CATEGORY_MAP: dict[str, str] = {
     "grounding-ai-outputs": "build",
     "scaffolding-new-projects": "build",
     "establishing-github-hygiene": "build",
+    "curating-github-repos": "build",
     "building-small-cli-tools": "build",
     "building-installers-and-onboarding": "build",
     "building-code-generators": "build",

@@ -30,7 +30,7 @@
     },
     {
       "path": "docs/",
-      "purpose": "Architecture documentation, ADRs, and plans.",
+      "purpose": "Architecture documentation, ADRs, plans, and onboarding docs (GETTING_STARTED.md).",
       "git_tracked": true
     },
     {
@@ -47,5 +47,11 @@
   "required_root_files": [
     "README.md",
     ".gitignore"
+  ],
+  "readme_sections": [
+    "Purpose",
+    "Layout",
+    "Getting Started",
+    "Status"
   ]
 }

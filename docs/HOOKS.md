@@ -10,7 +10,7 @@ Nothing here is active until you install it.
 | `preinvocation` | `PreInvocation` (agy) | Runs before model generation in Antigravity. Fires a **periodic checkpoint reminder** every `25` steps without a fresh `<20m` checkpoint (`SWE_SKILLS_CHECKPOINT_CADENCE_STEPS`), and fires a **session-reset nudge** when session steps (default 50), transcript size, or idle gap (default 30 min) exceeds limits. |
 | `pretooluse` | `PreToolUse` (agy) | Intercepts `invoke_subagent` calls. Evaluates prompt and role complexity, automatically overwriting `Model` (`pro`, `flash`, `flash_lite`) to conserve tokens. |
 | `precompact` | `PreCompact` | On a **manual** `/compact` with no checkpoint touched in the last 20 min, exits 2 to block and says what to do. On **auto**-compaction it never blocks: the window is already full and the agent gets no turn to checkpoint, so blocking would stall the session. |
-| `sessionstart` | `SessionStart` (`compact`, `clear`, `resume`) — also Cursor `sessionStart` | Injects the newest checkpoint plus verify-continuity instructions. Claude/agy: `hookSpecificOutput` / inject steps. Cursor: JSON `additional_context`. With no checkpoint after a reset, says so and tells the agent to ask rather than reconstruct. |
+| `sessionstart` | `SessionStart` (`compact`, `clear`, `resume`) — also Grok Build `SessionStart` (`new`, `load`) & Cursor `sessionStart` | Injects the newest checkpoint plus verify-continuity instructions. Claude/agy: `hookSpecificOutput` / inject steps. Grok Build TUI: `{"systemMessage": "..."}`. Cursor Agents Window: JSON `additional_context`. With no checkpoint after a reset, says so and tells the agent to ask rather than reconstruct. |
 | `pre-commit` | Git `pre-commit` | Blocks git commits containing absolute home paths, unmasked secrets/keys, manifest version mismatches, skill linter failures, or a duplicate `docs/CHANGELOG.md` (`git_pre_commit.py`). |
 
 `scripts/hooks/context_guard.py report` prints current use and the checkpoint it found — useful in a
@@ -22,8 +22,10 @@ status line or when checking configuration.
 scripts/hooks/install-hooks.py --claude              # ~/.claude/settings.json
 scripts/hooks/install-hooks.py --claude --project .  # this repo's .claude/settings.json
 scripts/hooks/install-hooks.py --agy                 # Antigravity (SessionStart and PreInvocation)
-scripts/hooks/install-hooks.py --cursor              # project .cursor/hooks.json (cwd or --project DIR)
-scripts/hooks/install-hooks.py --cursor-user         # user .cursor/hooks.json
+scripts/hooks/install-hooks.py --grok                # project .grok/hooks/context-guard.json (Grok Build 2.0+ TUI)
+scripts/hooks/install-hooks.py --grok-user           # ~/.grok/hooks/context-guard.json (Grok Build 2.0+ TUI)
+scripts/hooks/install-hooks.py --cursor              # project .cursor/hooks.json (Cursor Agents Window)
+scripts/hooks/install-hooks.py --cursor-user         # user .cursor/hooks.json (Cursor Agents Window)
 scripts/hooks/install-hooks.py --git                 # .git/hooks/pre-commit
 ```
 
@@ -49,9 +51,18 @@ ephemeral checkpoint reminder when context grows large, while `SessionStart` inj
 checkpoint on startup or reset. `--agy` writes `hooks.json` at the plugin root and gitignores it,
 so installing the plugin never turns hooks on for someone who did not ask.
 
-## Cursor
+## Grok Build (2.0+ TUI)
 
-`--cursor` merges `sessionStart`, `beforeSubmitPrompt`, and `preCompact` entries into `.cursor/hooks.json` (project). `--cursor-user` does the same under the user config. Grok Build's Agents Window still reads those Cursor paths; the TUI may also use `.grok/hooks/`. Flags are independent and combinable with `--claude` / `--agy`.
+`--grok` merges Claude-style matcher-group `SessionStart` and `PreCompact` entries into `.grok/hooks/context-guard.json` (project), and `--grok-user` writes `~/.grok/hooks/context-guard.json` (user). Project hooks require folder trust (`grok --trust` or `/hooks-trust`).
+
+- **`SessionStart`** omits Claude-specific matchers (Grok Build sends `source: "new"` or `"load"` and does not fire `SessionStart` on compaction) and emits `{"systemMessage": "..."}` (the only field Grok Build reads on `SessionStart`).
+- **`PreCompact`** is observe-only (`systemMessage` is dropped; always exits `0`).
+- **`UserPromptSubmit`** in Grok Build discards stdout on allow (cannot inject allow-time nudges), so check `/context`, `/session-info`, and `context_guard.py report` at natural boundaries.
+- Flat `.cursor/hooks.json` entries (`--cursor`) are for Cursor Agents Window; Grok Build 2.0+ TUI skips them by default (`[features] cursor_hook_entries` is off and only covers `preToolUse` Shell).
+
+## Cursor Agents Window (desktop)
+
+`--cursor` merges `sessionStart`, `beforeSubmitPrompt`, and `preCompact` entries into `.cursor/hooks.json` (project). `--cursor-user` does the same under the user config. Flags are independent and combinable with `--claude` / `--agy` / `--grok`.
 
 | CLI arg | Cursor event | Emit shape |
 |---|---|---|
@@ -98,7 +109,7 @@ Default checkpoint globs: `docs/plans/*checkpoint*.md`, `docs/plans/*handoff*.md
 To chain multiple fresh CLI sessions automatically until a checkpoint or handoff reaches `**Status:** COMPLETE`:
 
 ```bash
-scripts/chain-session.sh --claude              # or --agy
+scripts/chain-session.sh --claude              # or --agy, --grok
 scripts/chain-session.sh --agy --max-sessions 5
 ```
 

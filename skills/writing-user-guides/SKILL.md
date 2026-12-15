@@ -12,8 +12,9 @@ A README gives a quick orientation, but users and agents need a complete, synchr
 ## Core Rules
 
 1. **Maintain the complete documentation suite in `docs/` + root `README.md`.**
-   - **Root `README.md`:** Hero banner/logo (`designing-logos-and-icons`), concise purpose, visual showcase preview (`showcasing-graphics-in-docs`), quickstart commands, link to the accompanying GitHub Pages showcase (`building-github-pages-sites`), and navigation table to `docs/`.
+   - **Root `README.md`:** Hero banner/logo (`designing-logos-and-icons`), concise purpose, visual showcase preview (`showcasing-graphics-in-docs`), `## Getting Started` quickstart commands, link to the accompanying GitHub Pages showcase (`building-github-pages-sites`), and navigation table to `docs/`.
    - **`docs/README.md`:** Central navigational index and recommended reading order.
+   - **`docs/GETTING_STARTED.md` (or `docs/usermanual/01-getting-started.md`):** Canonical post-clone onboarding document consumed by `getting-started`, linked directly from `README.md`.
    - **`docs/purpose.md`:** Problem statement, core tenets, threat model, and empirical provenance.
    - **`docs/architecture.md`:** High-level layered architecture, subsystem deep-dives, lifecycle hooks, and visual models (`rendering-graphic-examples`).
    - **`docs/running.md` (Using & Configuration):** Prerequisites, installation targets, profile-based surfacing, CLI reference, environment variables, and exit codes.
@@ -21,7 +22,7 @@ A README gives a quick orientation, but users and agents need a complete, synchr
    - **`docs/usermanual/` (or `docs/user-guide/`):** Multi-chapter reference manual (`01-getting-started.md` through `07-troubleshooting-and-faq.md`) with `README.md` entry point and `[← Back to Project README](../../README.md)` backlink.
 2. **Required structural sections across the guide:**
    - **Table of Contents:** Anchor links to every section or chapter.
-   - **Getting Started & Bootstrap Workflow:** Prerequisites, multi-scope installation (`--local`, `--global`, `--prefix`), initialization, and `init → verify → first run` (`building-installers-and-onboarding`).
+   - **Getting Started & Bootstrap Workflow:** Emit the 5-part `getting-started` contract (`skills/getting-started/references/getting-started-doc-contract.md`): **Prerequisites** (with version-check commands), **Setup & Install** (`--local`, `--global`, `--prefix` or local venv/devShell), **Verify Installation** (expected green output), **First Run** (minimal working command), and **Next Steps & Troubleshooting** (`building-installers-and-onboarding`).
    - **Visual Examples & Recipes:** Task walkthroughs with real inputs, expected outputs, and accompanying SVG/PNG visuals (`rendering-graphic-examples`, `showcasing-graphics-in-docs`).
    - **Reference:** CLI flags, config schemas, environment variables, and exit codes.
    - **Troubleshooting & FAQ:** Common errors, root causes, and remedies.
@@ -51,3 +52,4 @@ A README gives a quick orientation, but users and agents need a complete, synchr
 - **Stale architecture/purpose counts:** Updating `README.md` while leaving old capability counts or outdated diagrams in `docs/purpose.md` or `docs/architecture.md`.
 - **Wall of text without visual examples:** Omitting rendered SVG/PNG diagrams (`rendering-graphic-examples`) for complex multi-step workflows.
 - **Untestable examples:** Commands that fail or refer to non-existent flags.
+- **Missing or unverified Getting Started doc:** Leaving out `docs/GETTING_STARTED.md` / `README.md` `## Getting Started` (or writing untested setup commands) so `getting-started` has to guess bootstrap steps.

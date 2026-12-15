@@ -19,7 +19,7 @@
 #   shell_function_reachability.sh <lib_dir> [<lib_dir> ...] -- <test_dir> [<test_dir> ...]
 #
 # Example (run from a repo root):
-#   shell_function_reachability.sh lib cvm -- tests/unit tests/integration
+#   shell_function_reachability.sh lib bin/app -- tests/unit tests/integration
 #
 # Exit status: 0 always (this is a reporting tool, not a gate — wire the
 # printed "UNREACHED" count into your own CI threshold if you want a gate).

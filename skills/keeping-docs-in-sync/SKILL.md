@@ -17,6 +17,7 @@ Docs, visual diagrams, and showcase pages drift silently and then mislead agents
    | You changed | Update |
    |---|---|
    | CLI flag/subcommand | `docs/running.md`, CLI reference, `README.md` quickstart, `CHANGELOG.md` |
+   | Prerequisites, install, or bootstrap steps | `docs/GETTING_STARTED.md`, `README.md` `## Getting Started`, `docs/running.md` (`getting-started`) |
    | Behavior or workflow | `docs/how-to.md`, `docs/architecture.md`, `docs/purpose.md`, `CHANGELOG.md` |
    | Module boundary or subsystem | `docs/architecture.md`, rendered SVG/PNG diagrams (`rendering-graphic-examples`), agent context file (`writing-agent-context-files`) |
    | Skill / capability added or removed | `using-swe-skills`, `eng`, `README.md`, `docs/purpose.md`, `docs/architecture.md`, `docs/running.md`, `docs/usermanual/`, `docs/index.html` (`building-github-pages-sites`), `scripts/render-graphics.py` |

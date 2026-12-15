@@ -2,7 +2,7 @@
 
 [← Back to User Manual](README.md) · [← Previous: Getting Started](01-getting-started.md) · [Next: Hooks & Context Guards →](03-hooks-and-context-guards.md)
 
-This chapter provides a structured breakdown of the **85 skills** in `swe-skills`, organized into seven functional domains.
+This chapter provides a structured breakdown of the **87 skills** in `swe-skills`, organized into seven functional domains.
 
 ---
 
@@ -22,6 +22,7 @@ Every skill adheres to strict authoring principles:
 |---|---|---|
 | [`using-swe-skills`](../../skills/using-swe-skills/SKILL.md) | Starting any software task — building a tool, feature or system, planning or architecting, debugging, reviewing, or shipping — to decide which swe-skills apply and how much process the task deserves. | Task classification (Tool, App, System) and minimal 1–3 skill dispatch. |
 | [`eng`](../../skills/eng/SKILL.md) | The user types `/eng`, with or without a task, a skill name, or a shortcut word, to start a software task or load one swe-skills skill directly. | Unified slash-command entry point with fast keyword shortcuts. |
+| [`getting-started`](../../skills/getting-started/SKILL.md) | A user has just cloned a repository and wants to get set up, install dependencies, verify the environment, and run it for the first time, or invoked via `/getting-started` / `/eng start`. | Safety-first preflight, local bootstrap, verification output, and first-run next steps. |
 
 ---
 
@@ -78,6 +79,7 @@ Every skill adheres to strict authoring principles:
 |---|---|---|
 | [`scaffolding-new-projects`](../../skills/scaffolding-new-projects/SKILL.md) | Starting a new repository or project directory, when asked to "scaffold", "bootstrap", or "set up" a repo layout (src/, docs/, tests/, input/, output/, README), or when a new project is about to receive its first code with no structure yet. | Standardized repo anatomy (`src/`, `docs/`, `tests/`, `scripts/`). |
 | [`establishing-github-hygiene`](../../skills/establishing-github-hygiene/SKILL.md) | Scaffolding or hardening GitHub community files and settings — `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, private vulnerability reporting, branch protection on `main` (`/eng github`, `/eng protect`, `/eng vulnreport`). | Suggested community files, private-reporting option, protection rules, and `gh` next steps (settings only with approval). |
+| [`curating-github-repos`](../../skills/curating-github-repos/SKILL.md) | Creating, structuring, splitting, or curating GitHub repositories — keeping vs. splitting core code from large examples/assets/SDKs/plugins, subtree migration, pinned compatibility, contributor routing, and lifecycle curation (`/eng curate`, `/eng repo-split`). | Keep-vs-split decision rubric, history-preserving extraction checklist, repository map routing, and lifecycle/archiving rules. |
 | [`building-small-cli-tools`](../../skills/building-small-cli-tools/SKILL.md) | Writing a command-line tool, script, or small utility (converters, generators, exporters, helpers), or adding a GUI or file format on top of one, for reliable behavior and easy sharing. | UNIX-philosophy CLI with clean exit codes and pipeable stdout/stderr. |
 | [`building-installers-and-onboarding`](../../skills/building-installers-and-onboarding/SKILL.md) | Planning, building, or remediating user setup and initialization commands (init, setup, doctor), multi-target installers (user home, global, or custom prefix), or in-tool workflow guidance and next-step hints that show users how to bootstrap and run a project. | Multi-scope installer (`--local`, `--global`, `--prefix`), idempotent `init`/`doctor`, and progressive `Next steps:` CLI breadcrumbs synced with user guides. |
 | [`building-code-generators`](../../skills/building-code-generators/SKILL.md) | Writing emitters, transpilers, scaffolders, or any tool that outputs code, config, schemas, diagrams or queries from a model, especially when generated output must compile, parse, or load in a downstream system. | AST-validated, deterministic emitter architectures. |

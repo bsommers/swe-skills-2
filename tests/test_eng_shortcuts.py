@@ -44,6 +44,40 @@ class TestSweShortcuts(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn("shortcut `review` is defined twice", proc.stdout)
 
+    def test_getting_started_skill_command_and_core_profile(self):
+        for rel in (
+            "skills/getting-started/SKILL.md",
+            "skills/getting-started/references/getting-started-doc-contract.md",
+            "skills/getting-started/references/prompt.md",
+            "templates/commands/getting-started.md",
+        ):
+            self.assertTrue((ROOT / rel).is_file(), f"Missing {rel}")
+        eng_text = (ROOT / "skills/eng/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("| `start`, `quickstart`, `setup` | `getting-started` |", eng_text)
+        with tempfile.TemporaryDirectory() as home:
+            proc = subprocess.run(
+                ["bash", str(ROOT / "scripts/install.sh"), "--profile", "core", "--dry-run", "--agents"],
+                capture_output=True, text=True, env={"HOME": home, "PATH": "/usr/bin:/bin"},
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("getting-started", proc.stdout)
+
+    def test_curating_github_repos_skill_shortcuts_and_build_profile(self):
+        for rel in (
+            "skills/curating-github-repos/SKILL.md",
+            "skills/curating-github-repos/references/topology-and-curation-guide.md",
+        ):
+            self.assertTrue((ROOT / rel).is_file(), f"Missing {rel}")
+        eng_text = (ROOT / "skills/eng/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("| `curate`, `repo-split`, `monorepo` | `curating-github-repos` |", eng_text)
+        with tempfile.TemporaryDirectory() as home:
+            proc = subprocess.run(
+                ["bash", str(ROOT / "scripts/install.sh"), "--profile", "build", "--dry-run", "--agents"],
+                capture_output=True, text=True, env={"HOME": home, "PATH": "/usr/bin:/bin"},
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("curating-github-repos", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

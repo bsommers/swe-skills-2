@@ -41,7 +41,8 @@ class GuardCase(unittest.TestCase):
     def run_guard(self, cmd, payload, **env):
         e = dict(os.environ)
         e.pop("SWE_SKILLS_CHECKPOINT_GLOBS", None)
-        for k in ("CURSOR_AGENT", "CURSOR_TRACE_ID", "SWE_HARNESS"):
+        for k in ("CURSOR_AGENT", "CURSOR_TRACE_ID", "SWE_HARNESS",
+                  "GROK_BUILD", "GROK_AGENT", "GROK_SESSION_ID", "GROK_WORKSPACE_ROOT", "GROK_HOOK_EVENT"):
             e.pop(k, None)
         e["SWE_SKILLS_CONTEXT_GUARD_STATE_DIR"] = str(self.state)
         e["SWE_SKILLS_CONTEXT_LIMIT"] = "200000"
@@ -477,7 +478,8 @@ class CursorHarnessCase(unittest.TestCase):
     def run_guard(self, cmd, payload, **env):
         e = dict(os.environ)
         e.pop("SWE_SKILLS_CHECKPOINT_GLOBS", None)
-        for k in ("CURSOR_AGENT", "CURSOR_TRACE_ID", "SWE_HARNESS"):
+        for k in ("CURSOR_AGENT", "CURSOR_TRACE_ID", "SWE_HARNESS",
+                  "GROK_BUILD", "GROK_AGENT", "GROK_SESSION_ID", "GROK_WORKSPACE_ROOT", "GROK_HOOK_EVENT"):
             e.pop(k, None)
         e["SWE_SKILLS_CONTEXT_GUARD_STATE_DIR"] = str(self.state)
         e["SWE_SKILLS_CONTEXT_LIMIT"] = "auto"
@@ -526,6 +528,49 @@ class CursorHarnessCase(unittest.TestCase):
     def test_report_includes_cursor_hooks_status(self):
         r = self.run_guard("report", {"cwd": str(self.dir)}, SWE_HARNESS="cursor")
         self.assertIn("cursor=", r.stdout)
+
+    def test_grok_native_sessionstart_emits_system_message(self):
+        cp = self.dir / "docs" / "CHECKPOINT.md"
+        cp.parent.mkdir(parents=True)
+        cp.write_text("# Checkpoint\nnext: pytest -q\n", encoding="utf-8")
+        r = self.run_guard(
+            "sessionstart",
+            {"source": "new", "cwd": str(self.dir), "hookEventName": "session_start"},
+            GROK_HOOK_EVENT="session_start",
+        )
+        self.assertEqual(r.returncode, 0)
+        out = json.loads(r.stdout)
+        self.assertIn("systemMessage", out)
+        self.assertNotIn("additional_context", out)
+        self.assertNotIn("hookSpecificOutput", out)
+
+    def test_grok_native_sessionstart_payload_only(self):
+        cp = self.dir / "docs" / "CHECKPOINT.md"
+        cp.parent.mkdir(parents=True)
+        cp.write_text("# Checkpoint\nnext: pytest -q\n", encoding="utf-8")
+        r = self.run_guard(
+            "sessionstart",
+            {"source": "new", "cwd": str(self.dir), "hookEventName": "session_start"},
+        )
+        self.assertEqual(r.returncode, 0)
+        out = json.loads(r.stdout)
+        self.assertIn("systemMessage", out)
+
+    def test_cursor_nudge_acknowledges_grok_tui_compact(self):
+        payload = {
+            "session_id": "s-grok",
+            "cwd": str(self.dir),
+            "hook_event_name": "beforeSubmitPrompt",
+            "context_tokens": 180000,
+            "context_window_size": 200000,
+        }
+        r = self.run_guard("nudge", payload, SWE_HARNESS="grok")
+        self.assertEqual(r.returncode, 0)
+        out = json.loads(r.stdout)
+        msg = out["user_message"]
+        self.assertIn("/compact", msg)
+        self.assertIn("/new", msg)
+        self.assertNotIn("has no /compact", msg)
 
 
 class InstallerCase(unittest.TestCase):

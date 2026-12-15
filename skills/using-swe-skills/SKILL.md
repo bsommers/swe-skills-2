@@ -21,15 +21,16 @@ Unsure? `right-sizing-process`.
 
 | When you… | Load |
 |---|---|
+| just cloned a repo; bootstrap & first run | `getting-started` |
 | get a fuzzy request | `writing-intent-briefs` |
 | write a plan or spec (IPC/daemon state machines) | `planning-with-contracts` |
 | new features; red-first bugfix; test matrix | `designing-exhaustive-test-cases` |
 | cross-OS builds, local CI, save minutes | `running-local-ci` |
 | timeout, token cap, batch or pool size | `sizing-limits-from-measurement` |
 | pick language, library, runtime | `choosing-tools-and-substrates` |
-| discover tools, VMs, analyzers in `~/src` | `using-local-tool-registry` |
+| discover local tools, VMs, and analyzers | `using-local-tool-registry` |
 | save plan/build helpers; repo index; siblings | `capturing-reusable-tooling` |
-| subagent or unattended run in `cvm` sandbox | `running-agents-in-cvm` |
+| subagent or unattended run in sandbox | `running-agents-in-cvm` |
 | structure multi-stage system | `designing-layered-pipelines` |
 | swappable backends/drivers | `designing-plugin-contracts` |
 | expose capability on UI, keys, CLI, API, MCP | `designing-uniform-surfaces` |
@@ -43,6 +44,7 @@ Unsure? `right-sizing-process`.
 | integrate TypeSafe System One / Jev models | `typesafe-ai` |
 | start a new repo | `scaffolding-new-projects` |
 | GitHub CoC/CONTRIBUTING, protection, hygiene | `establishing-github-hygiene` |
+| create, split, or curate GitHub repos | `curating-github-repos` |
 | write a CLI or script | `building-small-cli-tools` |
 | installer, `init`, or next-step CLI guide | `building-installers-and-onboarding` |
 | emit code/config from a model | `building-code-generators` |

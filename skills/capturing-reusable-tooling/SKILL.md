@@ -9,7 +9,7 @@ description: Use when planning or building features that invent helpers, harness
 
 **Hard rule:** while specifying, planning, and building, **save tooling you create**. Learn and reuse first; invent second; promote general capabilities to sibling repos when they outgrow the current tree. Harness-agnostic (Claude Code, `agy`, Grok Build): disk + `gh` + shell.
 
-Companion: discover already-indexed local VMs/CLIs via `using-local-tool-registry`. Shape new CLIs with `building-small-cli-tools`; new repos with `scaffolding-new-projects`.
+Companion: discover already-indexed local VMs/CLIs via `using-local-tool-registry`. Shape new CLIs with `building-small-cli-tools`; new repos with `scaffolding-new-projects`; product-level repo splits (core vs. examples, datasets, SDKs, plugins) and lifecycle curation with `curating-github-repos`.
 
 ## Hard rules
 

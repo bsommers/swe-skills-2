@@ -23,14 +23,15 @@ HARNESSES = {
     "pi": (("PI_CODING_AGENT",), ("pi",), "no",
            {"fast": "<cheapest via --model>", "standard": "<mid via --model>", "frontier": "<strongest via --model>"}),
     "cursor": (
-        ("CURSOR_AGENT", "CURSOR_TRACE_ID", "GROK_BUILD", "GROK_AGENT"),
-        ("cursor-agent", "cursor", "grok", "grok-build"),
+        ("CURSOR_AGENT", "CURSOR_TRACE_ID", "GROK_BUILD", "GROK_AGENT",
+         "GROK_SESSION_ID", "GROK_WORKSPACE_ROOT", "GROK_HOOK_EVENT"),
+        ("cursor-agent", "cursor", "grok", "grok-build", "gork", "agent-host"),
         "yes",
         {"fast": "fast", "standard": "inherit", "frontier": "<strongest selectable>"},
     ),
 }
 # Aliases accepted via SWE_HARNESS=… (map onto a HARNESSES key).
-HARNESS_ALIASES = {"grok": "cursor", "build": "cursor", "grok-build": "cursor"}
+HARNESS_ALIASES = {"grok": "cursor", "build": "cursor", "grok-build": "cursor", "gork": "cursor"}
 UNKNOWN_TIERS = {"fast": "?", "standard": "?", "frontier": "?"}
 
 
@@ -74,7 +75,7 @@ def detect(env=None, ancestors=None):
     names = ancestor_names() if ancestors is None else ancestors
     for n in names:
         for name, (_, tokens, _, _) in HARNESSES.items():
-            if n in tokens:
+            if n in tokens or (name == "cursor" and n.startswith("agent-host")):
                 return name, f"ancestor process {n}"
     return "unknown", "no signal"
 

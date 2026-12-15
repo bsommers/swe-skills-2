@@ -47,13 +47,17 @@ class TestDetectHarness(unittest.TestCase):
             self.assertEqual(set(tiers), {"fast", "standard", "frontier"}, h)
 
     def test_grok_build_aliases_map_to_cursor(self):
-        for alias in ("grok", "build", "grok-build"):
+        for alias in ("grok", "build", "grok-build", "gork"):
             with self.subTest(alias=alias):
                 self.assertEqual(detect.detect({"SWE_HARNESS": alias}, [])[0], "cursor")
 
     def test_grok_env_detects_cursor_family(self):
-        self.assertEqual(detect.detect({"GROK_BUILD": "1"}, [])[0], "cursor")
-        self.assertEqual(detect.detect({}, ["bash", "grok-build", "systemd"])[0], "cursor")
+        for var in ("GROK_BUILD", "GROK_SESSION_ID", "GROK_WORKSPACE_ROOT", "GROK_HOOK_EVENT"):
+            with self.subTest(var=var):
+                self.assertEqual(detect.detect({var: "1"}, [])[0], "cursor")
+        for proc in ("grok-build", "gork", "agent-host", "agent-host-2.0."):
+            with self.subTest(proc=proc):
+                self.assertEqual(detect.detect({}, ["bash", proc, "systemd"])[0], "cursor")
 
 
 class TestKickoff(unittest.TestCase):

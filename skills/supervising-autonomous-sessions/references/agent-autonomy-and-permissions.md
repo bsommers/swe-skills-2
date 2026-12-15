@@ -132,7 +132,18 @@ Drop-in configuration templates for running **Antigravity (`agy` / Antigravity 2
 
 ---
 
-## 4. OpenGSD Autonomous Workflow (`.planning/config.json`)
+## 4. Grok Build (`grok` / `cursor-agent` 2.0+, `~/.grok/config.toml` or `.grok/config.toml`)
+
+1. **Folder trust:** Interactive project hooks, skills, and MCP/LSP configs require folder trust (`--trust` or `/hooks-trust`).
+2. **CLI autonomy flags (headless & TUI):**
+   - `--always-approve` (alias `--yolo`, or `--permission-mode bypassPermissions`) skips interactive tool-approval prompts (deny rules, hooks, and admin locks still apply).
+   - Scoped rules: `--allow "Bash(npm*)"` / `--deny "Bash(rm -rf *)"` (repeatable; deny wins).
+   - Sandbox isolation: `--sandbox <profile>` (or `enabled` / `disabled`).
+3. **Config permissions:** Define persistent `[permission]` rules in `~/.grok/config.toml` or project `.grok/config.toml` rather than blanket-trusting untrusted directories.
+
+---
+
+## 5. OpenGSD Autonomous Workflow (`.planning/config.json`)
 
 ```json
 {
@@ -150,7 +161,7 @@ Drop-in configuration templates for running **Antigravity (`agy` / Antigravity 2
 
 ---
 
-## 5. Agent Command Hygiene Rules to Prevent Prompt Fallbacks
+## 6. Agent Command Hygiene Rules to Prevent Prompt Fallbacks
 
 1. **Use Native File Tools Over Shell Redirection**: Always use `read_file`, `edit_file`, and `write_file` instead of `cat << 'EOF'` or `sed -i`.
 2. **Lead with Allowlisted Binary Names**: Avoid leading with inline shell assignments (`FOO=1 cargo test`); either pass flags or prefix with `env FOO=1` when `command(env)` is allowlisted.

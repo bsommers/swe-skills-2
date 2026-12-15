@@ -122,6 +122,59 @@ class CursorInstallerCase(unittest.TestCase):
         self.assertIn("sessionStart", r.stdout)
         self.assertFalse(self.hooks_path.exists())
 
+    def test_grok_project_install_idempotent_and_uninstall(self):
+        grok_path = self.proj / ".grok" / "hooks" / "context-guard.json"
+        r = self.install("--grok", "--project", str(self.proj), "--no-uv")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(grok_path.exists())
+        data = self.load(grok_path)
+        hooks = data["hooks"]
+        self.assertIn("SessionStart", hooks)
+        self.assertIn("PreCompact", hooks)
+        self.assertNotIn("matcher", hooks["SessionStart"][0])
+        self.assertIn("sessionstart", hooks["SessionStart"][0]["hooks"][0]["command"])
+        self.assertIn("precompact", hooks["PreCompact"][0]["hooks"][0]["command"])
+
+        before = grok_path.read_text(encoding="utf-8")
+        self.install("--grok", "--project", str(self.proj), "--no-uv")
+        self.assertEqual(json.loads(before), self.load(grok_path))
+
+        r_un = self.install("--uninstall", "--grok", "--project", str(self.proj), "--no-uv")
+        self.assertEqual(r_un.returncode, 0, r_un.stderr)
+        self.assertFalse(grok_path.exists())
+
+    def test_grok_uninstall_preserves_foreign_hooks(self):
+        grok_path = self.proj / ".grok" / "hooks" / "context-guard.json"
+        grok_path.parent.mkdir(parents=True)
+        foreign = {"hooks": [{"type": "command", "command": "echo foreign"}]}
+        grok_path.write_text(
+            json.dumps({"hooks": {"SessionStart": [foreign]}}),
+            encoding="utf-8",
+        )
+        self.install("--grok", "--project", str(self.proj), "--no-uv")
+        self.assertEqual(len(self.load(grok_path)["hooks"]["SessionStart"]), 2)
+        self.install("--uninstall", "--grok", "--project", str(self.proj), "--no-uv")
+        hooks = self.load(grok_path)["hooks"]
+        self.assertEqual(hooks["SessionStart"], [foreign])
+        self.assertNotIn("PreCompact", hooks)
+
+    def test_grok_user_install_and_dry_run(self):
+        r_dry = self.install("--grok", "--project", str(self.proj), "--dry-run", "--no-uv")
+        self.assertEqual(r_dry.returncode, 0)
+        self.assertIn("DRY:", r_dry.stdout)
+        self.assertIn("SessionStart", r_dry.stdout)
+        self.assertFalse((self.proj / ".grok" / "hooks" / "context-guard.json").exists())
+
+        with tempfile.TemporaryDirectory() as home:
+            env = {**os.environ, "HOME": home}
+            user_hooks = Path(home) / ".grok" / "hooks" / "context-guard.json"
+            r = self.install("--grok-user", "--no-uv", cwd=str(self.proj), env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue(user_hooks.exists())
+            data = self.load(user_hooks)
+            self.assertIn("SessionStart", data["hooks"])
+            self.assertIn("PreCompact", data["hooks"])
+
 
 if __name__ == "__main__":
     unittest.main()

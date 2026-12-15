@@ -27,7 +27,7 @@ Answer two questions strictly through static, read-only inspection: **what does 
 
 4. **Deliver the two-part verdict** (`making-verifiable-claims`)
    - **What it does:** purpose, architecture, entrypoints, primary capabilities, build and runtime requirements.
-   - **Safety verdict** (`Safe to build/run` | `Safe with caveats` | `Do not run`): table of audited areas with `file:line` evidence, concrete caveats (opt-in egress, lazy downloads, global config mutations, listener/write trust boundaries), and **what was not verified** (e.g., transitive CVEs, full file-by-file review, runtime execution).
+   - **Safety verdict** (`Safe to build/run` | `Safe with caveats` | `Do not run`): table of audited areas with `file:line` evidence, concrete caveats (opt-in egress, lazy downloads, global config mutations, listener/write trust boundaries), and **what was not verified** (e.g., transitive CVEs, full file-by-file review, runtime execution). Once safe (or caveats accepted), hand off to `getting-started` to bootstrap and verify.
 
 ## Common Mistakes
 

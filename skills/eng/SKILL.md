@@ -22,6 +22,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 
 | Word | Skill |
 |---|---|
+| `start`, `quickstart`, `setup` | `getting-started` |
 | `review` | `running-multi-lens-audits` |
 | `health`, `grade` | `reviewing-repo-health` |
 | `docalign` | `auditing-doc-alignment` |
@@ -53,6 +54,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `nix` | `nix-environments` |
 | `onboard` | `building-installers-and-onboarding` |
 | `github`, `coc`, `conduct`, `protect`, `secpolicy`, `vulnreport` | `establishing-github-hygiene` |
+| `curate`, `repo-split`, `monorepo` | `curating-github-repos` |
 | `security` | `security-best-practices` |
 | `secrev`, `egress`, `privilege` | `reviewing-code-security`, `auditing-egress-and-telemetry`, `auditing-privilege-and-writes` |
 | `hygiene` | `reviewing-pr-hygiene` |

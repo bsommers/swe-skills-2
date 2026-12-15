@@ -29,7 +29,7 @@ Required behavior:
 ## 2. User Setup & Initialization (`<tool> init` & `doctor`)
 
 - **Idempotent `<tool> init`:** Detect existing state; never overwrite without `--force`. Support `--non-interactive` (`--yes`) for CI and agents.
-- **Preflight (`<tool> doctor`):** Validate runtimes, env vars, credentials, and permissions, printing a one-line remedy per missing item.
+- **Preflight (`<tool> doctor`):** Validate runtimes, env vars, credentials, and permissions, printing a one-line remedy per missing item (serves as the automated preflight for `getting-started`).
 - **Runnable starter state:** `<tool> init` must emit a valid config or starter project so the next command succeeds immediately.
 
 ## 3. In-Tool Workflow Guidance & Next-Step Hints
@@ -45,7 +45,7 @@ Never leave a user asking "`<tool> init` — then what?" (`references/onboarding
     3. <tool> guide               # view the full workflow guide
   ```
 - **Built-in guide (`<tool> guide` + `--help` epilog):** Embed the lifecycle (`install → init → verify → run`) in the CLI for offline reference.
-- **Synchronized docs (`writing-user-guides`):** Mirror the `install → init → next steps` walkthrough in `README.md` and `docs/user-guide/`, verified in `mktemp -d` (`layered-verification-gates`).
+- **Synchronized docs (`writing-user-guides`, `getting-started`):** Mirror the `prerequisites → install → init → doctor → first run` walkthrough in `docs/GETTING_STARTED.md`, `README.md` (`## Getting Started`), and `docs/user-guide/`, verified in `mktemp -d` (`layered-verification-gates`).
 
 ## Phase Checklist
 

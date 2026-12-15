@@ -7,10 +7,10 @@ Run checks from fastest/cheapest to heaviest, all on the local host before any `
 | Stage | Tool / Command | Cost & Speed |
 |---|---|---|
 | **1. Fast Local Gate** | `scripts/verify.sh --quick` (or linter + unit + smoke tests) | 0 CI min · < 15s |
-| **2. Full Local Workflow Mirror** | `~/src/gha-vm-runners/local-ci.sh <repo>` (or `scripts/verify.sh`) | 0 CI min · 10s–2m |
-| **3. Local Sandbox / Clean-Room** | `~/src/ai/projects/cvm/bin/cvm run --backend kvm -- ./scripts/verify.sh` | 0 CI min · 5s–1m |
-| **4. Cross-OS Local VMs** | `win-devvm` (`./vm.sh ssh`), `fedora-vms`, `freebsd-kvm` | 0 CI min · 30s–3m |
-| **5. Self-Hosted KVM GHA Runner** | `~/src/gha-vm-runners/gha-vm-runners.sh start` | 0 hosted CI min |
+| **2. Full Local Workflow Mirror** | `scripts/verify.sh` or local workflow runner (discovered via `using-local-tool-registry`) | 0 CI min · 10s–2m |
+| **3. Local Sandbox / Clean-Room** | `cvm run --backend auto -- ./scripts/verify.sh` (`running-agents-in-cvm`) | 0 CI min · 5s–1m |
+| **4. Cross-OS Local VMs** | Local Windows / Linux distro / BSD VMs (via `using-local-tool-registry`) | 0 CI min · 30s–3m |
+| **5. Local Self-Hosted Runner** | Disposable local runner VM when full Actions syntax is required | 0 hosted CI min |
 | **6. Hosted GitHub Actions** | Final milestone/release push or explicit user override only | Consumes quota |
 
 ## 2. Quota-Conserving GitHub Actions Header Template
@@ -49,8 +49,8 @@ jobs:
         run: ./scripts/verify.sh --quick
 ```
 
-## 3. Adding a Repo to `local-ci.sh`
+## 3. Keeping Local and Hosted CI Aligned
 
 When creating or updating `.github/workflows/ci.yml`:
 1. Keep every workflow `run:` step calling a script in `scripts/` (e.g., `scripts/verify.sh`) rather than embedding 50 lines of inline YAML bash.
-2. That way, running `./scripts/verify.sh` or `~/src/gha-vm-runners/local-ci.sh <repo>` on your workstation executes the exact same commands as CI with zero drift.
+2. That way, running `./scripts/verify.sh` locally executes the exact same commands as CI with zero drift.
