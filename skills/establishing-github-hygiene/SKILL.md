@@ -33,13 +33,13 @@ Link `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, and
 
 Before enabling branch protection or pushing CI:
 
-1. **Simulate a clean runner locally:** Run the repo's verify script with an isolated `HOME` (`HOME=$(mktemp -d) ./scripts/verify.sh`). Offline smoke/unit tests must pass with zero personal `$HOME` dotfiles/keys and use `TMPDIR` / OS `tmpdir()` fallbacks rather than machine-local scratch paths.
+1. **Simulate a clean runner locally:** Run the repo's verify script (`./scripts/verify.sh` by convention, or the project's test/lint gate) with an isolated `HOME` (`HOME=$(mktemp -d) ./scripts/verify.sh`). Offline smoke/unit tests must pass with zero personal `$HOME` dotfiles/keys and use `TMPDIR` / OS `tmpdir()` fallbacks rather than machine-local scratch paths.
 2. **Pin CI workflow actions and enforce contracts:** Pin every `uses:` in `.github/workflows/*.yml` to a verified 40-char commit SHA (`hardening-ci-workflows`) and verify required hygiene files + SHA pins in integration tests.
 3. **Push before enforcing `enforce_admins`:** Land initial hygiene, community files, and CI workflow commits on `main` **before** enabling PR-only + `enforce_admins` protection; otherwise the bootstrap push itself is rejected.
 
 ## 3. Branch protection & multi-account `gh` hygiene
 
-For every writable GitHub remote, protect `main` (or default branch) using `scripts/setup_repo_protections.sh` or `references/branch-protection.md`:
+For every writable GitHub remote, protect `main` (or default branch) using `${SKILL_DIR}/scripts/setup_repo_protections.sh` or the manual `gh api` commands in `references/branch-protection.md`:
 
 1. Require pull requests before merge; set `--approvals 0` for solo repos (still enforces PR + checks) or `>= 1` for teams; dismiss stale reviews on new commits.
 2. Require status checks to pass (`--check <job-name>`) with strict up-to-date branch policy matching real CI job names.

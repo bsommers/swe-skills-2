@@ -2,7 +2,7 @@
 
 [← Back to User Manual](README.md) · [← Previous: Getting Started](01-getting-started.md) · [Next: Hooks & Context Guards →](03-hooks-and-context-guards.md)
 
-This chapter provides a structured breakdown of the **87 skills** in `swe-skills`, organized into seven functional domains.
+This chapter provides a structured breakdown of the **86 skills** in `swe-skills`, organized into seven functional domains (optional vendor packs like `typesafe-ai` live under `companions/`).
 
 ---
 
@@ -69,7 +69,6 @@ Every skill adheres to strict authoring principles:
 |---|---|---|
 | [`building-unattended-agent-loops`](../../skills/building-unattended-agent-loops/SKILL.md) | Building an LLM or agent system that generates and runs code, retries on failure, or runs for hours or days without supervision, including self-healing loops, daemons, batch runners, and sandboxes. | Hard stop conditions, isolated execution sandboxes, and circuit breakers. |
 | [`grounding-ai-outputs`](../../skills/grounding-ai-outputs/SKILL.md) | An LLM's output feeds a decision of record (compliance, audit, security mapping, requirements, status), when synthesizing specs from notes, or when a model might invent details the source never contained. | Verifiable claim extraction with direct source citations. |
-| [`typesafe-ai`](../../skills/typesafe-ai/SKILL.md) | Building, reviewing, or debugging code that calls TypeSafe; replacing an LLM prompt-and-parse step or brittle heuristic with a typed question. |
 
 ---
 
@@ -124,7 +123,7 @@ Every skill adheres to strict authoring principles:
 | Skill | Trigger ("Use when...") | Primary Deliverable |
 |---|---|---|
 | [`orchestrating-subagents`](../../skills/orchestrating-subagents/SKILL.md) | Delegating work to subagents or parallel agents, choosing which model tier to use for a task, structuring reviews by fresh-context agents, when subagent output is too verbose or conflicts with other agents' edits, or when more than one agent may commit to the same repository. | Isolated worktree allocation and clean multi-agent merge verification. |
-| [`running-agents-in-cvm`](../../skills/running-agents-in-cvm/SKILL.md) | Delegating work to subagents or unattended coding agents when permission prompts slow the session, running inside `cvm` so approvals are skipped in-sandbox, or locating `cvm` via registry/`build-tooling`. | Sandboxed agent runs (`--dir`, `--out`, `--budget`, `--network`) with `tool-registry.py show cvm` and `build-tooling where cvm` (`/eng cvm`). |
+| [`running-agents-in-sandboxes`](../../skills/running-agents-in-sandboxes/SKILL.md) | Delegating work to subagents or unattended coding agents when permission prompts slow the session, or running inside an isolated container, devcontainer, or VM sandbox (`/eng sandbox`, `/eng cvm`). | Copy-in/copy-out sandboxed agent runs across Docker/Podman, `devcontainer`, KVM/VMs, or optional `cvm` adapter. |
 | [`running-multi-lens-audits`](../../skills/running-multi-lens-audits/SKILL.md) | Auditing a codebase, test suite, benchmark, or plan in depth before a release, after a big milestone, or when a single reviewer keeps missing whole classes of problems. | Parallel audit lenses (Security, Architecture, Performance, QA). |
 | [`supervising-autonomous-sessions`](../../skills/supervising-autonomous-sessions/SKILL.md) | Letting an AI coding session run for long stretches with little supervision, deciding how much autonomy to grant, when a session keeps retrying without progress, or when an agent might touch things outside its task. | Guardrails for unattended execution, stopping rules, and rollback boundaries. |
 | [`handing-off-sessions`](../../skills/handing-off-sessions/SKILL.md) | Pausing or ending a work session, resuming after a break or context reset, transferring work to another agent or person, or preserving what was learned, including scratch tools and as-built specifications. | High-fidelity checkpoint artifacts capturing decisions, dead ends, and next command. |

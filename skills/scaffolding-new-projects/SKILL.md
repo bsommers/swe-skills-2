@@ -18,7 +18,7 @@ A scaffold is the first contract a repo makes: where inputs come from, where cod
    |---|---|---|
    | `src/<package>/` | importable code; entry point is thin | tracked |
    | `tests/` | hierarchical test suites (`smoke/`, `unit/`, `integration/`, `system/`, `perf/`, `stress/`, `torture/`, `fixtures/`) | tracked |
-   | `scripts/verify.sh` | composable test runner outputting reports and per-stage logs to `target/verify/` | tracked |
+   | `scripts/verify.sh` | composable project test runner (convention; or `Makefile`/`justfile`) writing reports/logs to `target/verify/` | tracked |
    | `docs/` | architecture, decisions (`docs/adr/`), plans, `GETTING_STARTED.md` | tracked |
    | `input/` | source data and cloned upstream repos (read-only) | ignored except `README.md` |
    | `output/` | generated artifacts, reproducible from `input/` | ignored except `README.md` |
@@ -29,7 +29,7 @@ A scaffold is the first contract a repo makes: where inputs come from, where cod
 5. **Pick the toolchain on purpose** (`choosing-tools-and-substrates`). Write the minimal manifest (`pyproject.toml`, `package.json`, `Cargo.toml`, …) with name, version, and test markers/tags so suites can be selected hierarchically or cherry-picked. No speculative dependencies.
 6. **Scaffold the full test hierarchy and runner** (`layered-verification-gates`, `test-coverage`):
    - Organize `tests/` by tier (`smoke`, `unit`, `integration`, `system`, `perf`, `stress`, `torture`, plus `fixtures/`) or configure runner markers/tags matching those tiers.
-   - Install `scripts/verify.sh` (from `layered-verification-gates`'s `verify.sh.template`) so tests are composable (`--quick`, `--tier <tier>`, `--only <stage>`, `--match <pattern>`, `--failed`) and emit structured reports (`summary.tsv`, `report.md`, `junit.xml`, and per-stage `fail.txt`/`log` in `target/verify/`).
+   - Add a composable gate (e.g. `scripts/verify.sh` from `layered-verification-gates`'s `verify.sh.template`, or `Makefile`/`justfile` targets) so tests are selectable (`--quick`, `--tier <tier>`, `--only <stage>`, `--match <pattern>`, `--failed`) and emit structured reports (`summary.tsv`, `report.md`, `junit.xml`, and per-stage `fail.txt`/`log` in `target/verify/`).
    - **Run a real smoke + unit test on day one.** Verify `scripts/verify.sh --quick` passes. A scaffold that has never been executed isn't done.
 7. **README & Getting Started:** one-paragraph purpose, layout table, a `## Getting Started` section (or `docs/GETTING_STARTED.md` for multi-step repos) covering Prerequisites, Setup, Verify (`scripts/verify.sh --quick`), and First Run commands you actually ran (`getting-started`), plus a status line ("scaffold only").
 8. **Agent context:** add a short `CLAUDE.md`/`AGENTS.md` only if agents will work here (`writing-agent-context-files`).

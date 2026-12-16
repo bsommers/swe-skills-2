@@ -9,14 +9,9 @@ An agent skill designed to turn complex architectural refactoring plans (e.g., f
 
 ---
 
-## Agent Detection & Mode Tuning
+## Runtime & Tools
 
-| Agent / Environment | Refactoring Execution Workflow |
-| :--- | :--- |
-| **Antigravity (`agy`)** | Uses `replace_file_content` / `write_to_file` for precise edits, runs tests with `run_command`, creates atomic git commits, and updates interactive tracking logs. |
-| **Claude Code** | Parses `$ARGUMENTS` (e.g. `/refactor-execute P0.1` or `/refactor-execute docs/ARCHITECTURE_REVIEW.md`), executes step-by-step edits with tool calling, runs tests via Bash. |
-| **Cursor (Composer / Agent)** | Applies multi-file edits with Composer, verifying terminal test runs between steps. |
-| **Universal AI Agents** | Executes standard atomic refactoring recipes with automated test verification after every micro-step. |
+Use your active harness's native file, search, and shell tools; see `routing-work-across-harnesses` for per-harness tool, argument, and subagent conventions.
 
 ---
 

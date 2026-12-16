@@ -7,7 +7,7 @@ description: Use when turning one or more issues or a finished branch into a Git
 
 ## Overview
 
-A PR is a request for a reviewer's attention. Give them **one coherent change, a description they can verify, and a link to every issue it resolves.** The deliverable is a git branch, a PR body file, and a reviewable `open-pr.sh` that uses the `gh` CLI. Never push or open the PR without the user's go-ahead (`committing-and-releasing-cleanly`).
+A PR is a request for a reviewer's attention. Give them **one coherent change, a description they can verify, and a link to every issue it resolves.** The deliverable is a git branch, a PR body file, and a reviewable `open-pr.sh` that uses the `gh` CLI (default for GitHub; substitute `glab`/`tea` on GitLab/Forgejo). Never push or open the PR without the user's go-ahead (`committing-and-releasing-cleanly`).
 
 ## Procedure
 

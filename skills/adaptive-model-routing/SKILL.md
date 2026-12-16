@@ -87,21 +87,21 @@ Use a lifecycle hook to intercept `invoke_subagent` calls. When high-complexity 
 
 If the task is routine, the hook preserves the lighter tier, preventing accidental token burn.
 
-### 3. OpenGSD / Spec-Driven Development Phase Mapping
+### 3. Spec-Driven Development Phase Mapping
 
-In phased workflows, enforce model tiering by lifecycle phase:
+In phased workflows, select model tiers by lifecycle phase:
 
 | Phase | Recommended Tier | Rationale |
 |---|---|---|
-| **Phase 1: Research & Spec** | `pro` (High Thinking) | Parametric capacity catches breaking structural flaws before coding. |
-| **Phase 2: Atomic Planning** | `pro` (High Thinking) | Evaluates cross-module dependency graphs and contract invariants. |
-| **Phase 3: Execution & TDD** | `flash` (High Thinking) | Test-time compute: rapid, verification-guided code and unit test synthesis. |
-| **Phase 4: Diff Verification** | `pro` (High Thinking) | Senior reviewer pass: catches edge cases, regressions, and security gaps. |
+| **1: Research & Spec** | `pro` (High Thinking) | Catches breaking structural flaws before coding. |
+| **2: Atomic Planning** | `pro` (High Thinking) | Evaluates cross-module dependency graphs and contract invariants. |
+| **3: Execution & TDD** | `flash` (High Thinking) | Rapid, verification-guided code and unit test synthesis. |
+| **4: Diff Verification** | `pro` (High Thinking) | Senior reviewer pass for edge cases, regressions, and security. |
 
 ## Common Mistakes
 
-- **Defaulting to premium everywhere:** Running full-session `pro` or `opus` for mechanical refactors and TDD loops, inflating token burn 5–10x.
-- **Underutilizing test-time compute:** Using standard flash without thinking for complex algorithms or unit tests when flash with high thinking solves it faster and cheaper than pro.
+- **Defaulting to premium everywhere:** Running full-session `pro` or `frontier` for mechanical refactors and TDD loops, inflating token burn 5–10x.
+- **Underutilizing test-time compute:** Using standard `flash` without thinking for algorithms or unit tests when `flash` with high thinking solves it faster and cheaper.
 - **Using lite models for architectural planning:** Producing brittle plans with hidden circular dependencies, causing costly rework during execution.
 - **Unbounded subagent contexts:** Re-injecting large conversational histories into subagents rather than isolated task briefs.
 - **Manual mid-session toggling:** Forgetting to switch models back down after completing a high-reasoning review step.

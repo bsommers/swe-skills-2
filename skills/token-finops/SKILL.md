@@ -7,43 +7,34 @@ description: Use when forecasting, budgeting, tracking, and reporting LLM token 
 
 ## Overview
 
-Token FinOps provides end-to-end discipline for managing token spend, context depth, and dollar costs in autonomous coding agent workflows. Every agent turn consumes input and output tokens against a commercial rate card. 
-
-**Core Tenet:** Standardize all financial forecasting, budgeting, telemetry, and reporting on **Million Tokens (MTok)** and **USD ($)** derived from explicit model rate cards.
+Token FinOps standardizes token forecasting, budgeting, telemetry, and cost reporting on **Million Tokens (MTok)** and **USD ($)** using **abstract model tiers** (`fast`, `standard`, `frontier`) paired with explicit rate cards — never hardcoded model IDs or stale prices.
 
 ---
 
-## 1. Model Detection & Selection Protocol
+## 1. Tier & Rate-Card Resolution
 
-Before estimating budgets or executing pipelines, determine the active model tier:
+Before estimating budgets or running multi-step pipelines, resolve the active tier and its $/MTok rates:
 
-1. **Autonomous Detection**: Inspect environment variables (`ANTHROPIC_MODEL`, `GEMINI_MODEL`, `OPENAI_MODEL`), workspace rules (`CLAUDE.md`, `AGENTS.md`), and project configs (`settings.json`).
-2. **Interactive Prompting**: If the target model is ambiguous, prompt the user to confirm the tier (e.g. Gemini 3.8 Flash `$0.75/$3.75`, Gemini 3.1 Pro `$2.00/$12.00`, Claude Sonnet 5 `$2.00/$10.00`, Claude Opus 5 `$5.00/$25.00` per MTok) after verifying against the Rate Matrix below.
-3. **Multi-Tier Hierarchies**: Resolve rates **per agent role** (e.g. Architect on Pro/Opus, Builder on Flash/Sonnet, Validator on Haiku/Flash).
+1. **Detect Tier & Harness:** Use `routing-work-across-harnesses` (`${ROUTING_SKILL_DIR}/scripts/detect-harness.py`, or inspect `ANTHROPIC_MODEL`, `GEMINI_MODEL`, `OPENAI_MODEL`, workspace configs, or user prompt). Map roles to tiers (`adaptive-model-routing`): e.g. Architect on `frontier`, Builder on `standard`/`fast`, Validator on `fast`.
+2. **Resolve $/MTok Rate Card (priority order):**
+   - **User-supplied rate card:** Read project/user rate config (e.g. `finops-rates.json` or rates given by the user).
+   - **Live provider lookup:** Check the provider's official pricing page before locking a new budget.
+   - **Illustrative placeholders:** Only when no live rate or user card is available, use the unverified tier placeholders in `references/rate-card-examples.md` and mark the budget `ESTIMATE (unverified placeholder rates)`.
 
 ---
 
-## 2. Frontier Model Rate Matrix ($ / MTok)
-
-All calculations must use input and output rates per Million Tokens (MTok):
+## 2. Tier Cost Model & Formula
 
 $$\text{Cost (USD)} = \left(\frac{\text{Input Tokens}}{1{,}000{,}000} \times \text{Input Rate}\right) + \left(\frac{\text{Output Tokens}}{1{,}000{,}000} \times \text{Output Rate}\right)$$
 
-**As of 2026-09-24**, verified against each provider's own pricing page (linked below). Rates change without notice — **before using this table for a new budget or plan, re-check the three pages and update any row that has moved.** Treat this as a cached snapshot, never a live source.
+| Tier | Relative Cost Band | Typical Workload Role |
+|---|---|---|
+| `fast` | ~1x baseline | File surveys, lint/test loops, mechanical edits, triage |
+| `standard` | ~3–5x | Multi-file implementation, refactoring, specs, debugging |
+| `frontier` | ~10–25x | Architecture, security audits, formal review, complex plans |
 
-| Provider / Family | Model Identifier | Input ($/MTok) | Output ($/MTok) | Context Window | Typical Workload Role |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| **Google Gemini** | `gemini-3.7-flash` / `gemini-3.8-flash` | **$0.75**¹ | **$3.75**¹ | 1,000,000 | Fast builds, tool execution, unit test generation |
-| **Google Gemini** | `gemini-3.1-pro` (≤200k prompt) | **$2.00** | **$12.00** | 2,000,000 | Complex planning, architecture design, formal evaluation |
-| **Anthropic Claude** | `claude-sonnet-5` | **$2.00** | **$10.00** | 1,000,000 | Primary code generation, multi-file refactoring, specs |
-| **Anthropic Claude** | `claude-opus-5` | **$5.00** | **$25.00** | 1,000,000 | High-stakes security audits, formal verification |
-| **Anthropic Claude** | `claude-haiku-4-5` | **$1.00** | **$5.00** | 200,000 | Fast triage, classification, token counting |
-| **OpenAI** | `o3-mini` / `o4-mini` | **$1.10** | **$4.40** | 200,000 | Algorithmic tasks, unit test synthesis |
-| **OpenAI** | `gpt-4o` | **$2.50** | **$10.00** | 128,000 | General multimodal tasks, documentation |
-
-¹ Promotional rate through 2026-12-31; rises to $1.50 / $7.50 on 2027-01-01. Confirm before budgeting past that date.
-
-Sources: [Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing) · [OpenAI pricing](https://platform.openai.com/docs/pricing). Uncorroborated frontier rows are omitted rather than guessed.
+Live pricing pages (check before committing to a dollar budget):
+[Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Google Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) · [OpenAI pricing](https://platform.openai.com/docs/pricing) · [xAI pricing](https://docs.x.ai/docs/models)
 
 ---
 
@@ -57,24 +48,18 @@ Sources: [Claude pricing](https://platform.claude.com/docs/en/about-claude/prici
 ```
 
 ### Phase 1 — Initial Pre-Run Forecast ($Y_0$)
-Before reading large file trees or writing code, generate an initial forecast table:
-- **Baseline Overhead**: Harness prompt + tool schemas + project rules (~25,000 tokens / 0.025 MTok).
-- **File Read Input**: Estimated files to read ($\text{lines} \times 5 \text{ tokens/line}$).
-- **Thinking Budget**: Tiered by task complexity:
-  - *Trivial*: 1k–2k tokens
-  - *Simple*: 2k–4k tokens
-  - *Moderate*: 4k–8k tokens
-  - *Complex*: 8k–15k tokens
-  - *Research/Spike*: 15k–30k+ tokens
-- **Output Budget**: Anticipated diff / generated code lines ($\text{lines} \times 5 \text{ tokens/line}$) + conversational prose.
+Before reading large file trees or writing code, estimate:
+- **Baseline Overhead:** Harness prompt + tool schemas + project rules (~25,000 tokens / 0.025 MTok).
+- **File Read Input:** Estimated files to read ($\text{lines} \times 5 \text{ tokens/line}$).
+- **Thinking Budget:** *Trivial* 1k–2k · *Simple* 2k–4k · *Moderate* 4k–8k · *Complex* 8k–15k · *Spike* 15k–30k+ tokens.
+- **Output Budget:** Anticipated diff/code lines ($\text{lines} \times 5 \text{ tokens/line}$) + prose.
 
-Output the allocated budget in both tokens and USD:
-`Allocated budget (Y0): ~52,000 tokens (0.052 MTok | $0.0780 USD @ gemini-3.8-flash)`
+Output allocated budget in tokens and USD against the resolved tier rate card:
+`Allocated budget (Y0): ~52,000 tokens (0.052 MTok | $0.0780 USD @ fast tier rate card)`
 
 ### Phase 1.5 — Plan-Informed Recalibration ($Y_1$)
-Immediately before issuing the first build or code modification action:
-- Replace guessed line counts with exact counts from discovery.
-- Sum task estimates from structured plans (e.g. `PLAN.md`, `SPEC.md`).
+Immediately before the first code edit:
+- Replace guessed line counts with discovered counts and sum task estimates from `PLAN.md` / `SPEC.md`.
 - Report the delta:
   `[RECALIBRATED BUDGET: Y0 → Y1 (0.052 MTok → 0.068 MTok | $0.0780 → $0.1020 USD, Δ+30%) | basis: 7 files discovered]`
 
@@ -82,27 +67,27 @@ Immediately before issuing the first build or code modification action:
 Include a compact status line on every turn:
 `[BUDGET STATS: Used: 0.021 MTok ($0.0315) / Alloc: 0.068 MTok ($0.1020) | Context: 18,400 tok | Status: ON-TRACK]`
 
-- **Warning Threshold**: When spend crosses **70% of allocated budget ($Y_1$)**, flag status as `WARNING`.
-- **Warning Action**: Pause execution, write `docs/CHECKPOINT.md`, and recommend the **harness shrink action**: Claude `/compact` or `/clear`, `agy` fresh session (`/exit` / New Chat), Grok Build TUI `/compact` or `/new`, or Cursor Agents Window New Chat after checkpoint.
+- **Warning Threshold:** When spend crosses **70% of $Y_1$**, set status to `WARNING`.
+- **Warning Action:** Pause execution, write `docs/CHECKPOINT.md`, and run the active harness's shrink action per `compacting-context-safely` and `routing-work-across-harnesses`.
 
 ---
 
-## 4. Scoped Forecast Calibration (Sub-pipelines & Levels)
+## 4. Scoped Forecast Calibration
 
-When executing a specific phase, stage, or level rather than a full pipeline:
-- **Scope the Initial Ledger**: Do NOT benchmark a single sub-task against the entire multi-phase project budget. Scope the budget ledger to the active slice (e.g. `--level build`).
-- **Dual Display**: Always present both the **Active Slice Forecast** (for local stage pacing) and the **Full Pipeline Forecast** (for macro governance).
-- **Ignore Static Asset Bloat**: When scanning repository tokens for baseline discovery, filter out binary artifacts, test fixtures, and deep ontology assets.
+When running a single stage or slice rather than a full pipeline:
+- **Scope the Ledger:** Benchmark only the active slice (e.g. `--level build`), and display both **Active Slice Forecast** and **Full Pipeline Forecast**.
+- **Ignore Static Asset Bloat:** Exclude binaries, test fixtures, and generated assets from baseline scans.
 
 ---
 
 ## 5. Summary & Hand-off Reporting
 
-When completing a task, always output a FinOps summary block:
+When completing a task, output a FinOps summary block:
 
 ```markdown
 ### 📊 Token FinOps Execution Summary
-- **Model(s) Used**: `gemini-3.8-flash` (Builder) + `gemini-3.8-pro` (Architect)
+- **Tier(s) Used**: `fast` (Builder) + `frontier` (Architect)
+- **Rate Card Source**: `finops-rates.json` (or live provider pricing / unverified placeholder)
 - **Input Consumption**: 95,617 tokens (0.0956 MTok)
 - **Output Generation**: 2,820 tokens (0.0028 MTok)
 - **Total Spend**: $0.1336 USD (vs. Stage Forecast: $0.1556 USD, Variance: -14.1%)

@@ -11,9 +11,9 @@ For general findings-to-issues work, prefer `drafting-issue-reports`, which veri
 
 ---
 
-## Agent Detection & Mode Tuning
+## Runtime & Tools
 
-Detect the active runtime environment. See `references/AGENT_TUNING.md` for tool selection and output conventions.
+Use your active harness's native file, search, and shell tools; see `routing-work-across-harnesses` for per-harness tool, argument, and subagent conventions.
 
 ---
 

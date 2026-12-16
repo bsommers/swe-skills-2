@@ -26,6 +26,18 @@ The portable entries are `/eng health` and `/getting-started` (`/eng start`) whe
 
 Grok Build TUI supports `/compact` and `/new` (`/clear`); Cursor Agents Window desktop uses checkpoint + New Chat (see `compacting-context-safely`).
 
+## Tool & output conventions
+
+Skills stay harness-agnostic; apply these native mechanics when executing any skill in this library:
+
+| Harness | File / Search / Shell Tools | Slash Args & Output |
+|---|---|---|
+| Claude Code | `Read`, `Edit`, `Write`, `Grep`, `Glob`, `Bash` | `$ARGUMENTS` for skill/command args; concise streamed markdown |
+| Antigravity (`agy`) | `read_file`, `edit_file`, `write_file`, `run_command` | `ArtifactMetadata` for large user-facing reports (`write_file`); Mermaid renders natively |
+| Grok Build / Cursor | Native file/grep/terminal tools; `@file` / `@codebase` in desktop | Grok Build TUI (`grok`) supports `/compact`, `/new`, `$ARGUMENTS`; Agents Window uses inline diffs |
+| opencode / pi | Native read/edit/bash tools | Self-contained prompts in `.opencode/commands/` or `.pi/prompts/`; sequential runs on `pi` |
+| Universal / POSIX CLI | `rg`/`grep`, `find`, POSIX shell, editor | Write reports/plans directly to `docs/` or repo root markdown files |
+
 ## Sources (2026-11-15; Grok Build 2.0.15 local CLI & user guide verified 2026-12-12)
 
 code.claude.com/docs/en/skills, /sub-agents; antigravity.google/docs/subagents.md, /plugins.md, /rules; codelabs.developers.google.com/getting-started-with-antigravity-skills; opencode.ai/docs/skills, /agents, /commands; github.com/badlogic/pi-mono (packages/coding-agent/docs); docs.grok.com/build/agents-window/skills, /features/hooks; grok.com/news/cursor-is-now-grok-build.

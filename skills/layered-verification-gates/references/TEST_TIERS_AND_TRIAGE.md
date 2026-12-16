@@ -17,9 +17,9 @@ Organize test suites hierarchically under `tests/<tier>/` (or runner markers/tag
 
 ---
 
-## 2. Composable Runner & Report Contract (`scripts/verify.sh`)
+## 2. Composable Runner & Report Contract (Convention: `scripts/verify.sh`)
 
-Every repository should expose a single composable entry point (`scripts/verify.sh`, templated in `verify.sh.template`) that supports:
+Expose a single composable project entry point (conventionally `scripts/verify.sh`, templated in `verify.sh.template`, or an equivalent `Makefile`/`justfile` target) that supports:
 
 - **Fast & tiered selection:**
   - `scripts/verify.sh` — runs all tiers (`lint`, `smoke`, `unit`, `integration`, `system`, `perf`, `stress`, `torture`, `security`)

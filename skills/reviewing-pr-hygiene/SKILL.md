@@ -37,7 +37,7 @@ Large but single-purpose (mechanical rename, generated code) is fine if labelled
 1. **Scope vs description:** every changed path maps to a stated goal; stated goals all appear in the diff.
 2. **Commits:** conventional subjects; each self-contained and buildable (a commit using a symbol first added by a later commit is not; the check is `git rebase --exec 'cargo check' BASE` run by a maintainer, or inferred statically from per-commit file lists); no fixup, WIP or merge-from-main noise. Squash-merge makes this advisory, not blocking.
 3. **Base freshness:** `mergeStateStatus`, divergence from base, unrelated files in the diff (symptom of a stale or mis-based branch). Ask for a rebase, never push to their branch.
-4. **Evidence:** the project gate (`scripts/verify.sh`, CI) is stated with commands and results; stages skipped are named with a reason. A skipped gate is `needs_info` or blocking, not silent. Confirm the claimed HEAD equals `headRefOid`.
+4. **Evidence:** the project gate (e.g. `scripts/verify.sh`, `make test`, CI) is stated with commands and results; stages skipped are named with a reason. A skipped gate is `needs_info` or blocking, not silent. Confirm the claimed HEAD equals `headRefOid`.
 5. **Tests:** behavior changes ship tests (`test-coverage` for depth); bugfixes include a regression test.
 6. **Docs/changelog:** user-visible changes update docs, help text and changelog as the repo's rules require; releases and version bumps belong to maintainers unless asked.
 7. **Reviewability:** can each piece be reviewed alone? Is risky code isolated from boilerplate?

@@ -67,6 +67,7 @@ CATEGORY_MAP: dict[str, str] = {
     "vetting-unfamiliar-repos": "build",
     "engineering-for-determinism": "build",
     "nix-environments": "build",
+    "running-agents-in-sandboxes": "build",
     "layered-verification-gates": "verify",
     "driving-browsers-for-qa": "verify",
     "hunting-silent-failures": "verify",
@@ -922,7 +923,7 @@ def build_html() -> str:
           </div>
           <div class="showcase-meta">
             <p class="showcase-caption">
-              <strong>Example 05 — Local Tool Registry, VM Sandboxes &amp; Local-First CI:</strong> Discovering <code>~/src</code> VMs (<code>cvm</code>, <code>win-devvm</code>, <code>gha-vm-runners</code>, <code>fedora-vms</code>, <code>freebsd-kvm</code>) and executing CI locally to conserve hosted GitHub Actions minutes.
+              <strong>Example 05 — Local Tool Registry, Sandboxes &amp; Local-First CI:</strong> Discovering local VMs/sandboxes and executing CI locally to conserve hosted CI minutes.
             </p>
             <div class="format-links">
               <a class="format-pill" href="assets/examples/workflow-local-tools-and-ci.svg">Vector SVG</a>

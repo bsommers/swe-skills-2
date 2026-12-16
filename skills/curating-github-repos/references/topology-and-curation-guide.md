@@ -4,7 +4,7 @@
 
 | Artifact | Default Home | Split Signal | Companion Naming & Coupling |
 |---|---|---|---|
-| **Core library / CLI + smoke examples** | Same repo | Keep 1–3 minimal smoke-tested examples in core always | `examples/` tested by `scripts/verify.sh` |
+| **Core library / CLI + smoke examples** | Same repo | Keep 1–3 minimal smoke-tested examples in core always | `examples/` tested by the project gate (`scripts/verify.sh` by convention) |
 | **Large examples, demos, cookbooks, media** | Split when heavy | Clone size, binary/media assets, or optional frameworks slow core CI | `<project>-examples`; pin core release tag + scheduled CI |
 | **Datasets, benchmarks, large fixtures** | Split early | >50–100 MB assets, LFS churn, or distinct dataset licensing | `<project>-benchmarks` / `<project>-datasets`; pin schema version |
 | **Plugins, extensions, drivers** | Keep until 3+ or external | External maintainers, separate release cycle, or heavy deps | `<project>-plugins` or per-plugin repo; test against driver contract |
@@ -14,7 +14,7 @@
 
 ## 2. History-Preserving Extraction Checklist
 
-1. **Freeze & tag:** Ensure core `main` is green (`scripts/verify.sh`) and record the source commit SHA.
+1. **Freeze & tag:** Ensure core `main` is green (project verify gate, e.g. `scripts/verify.sh`) and record the source commit SHA.
 2. **Extract history:** Run `git filter-repo --path <subdir>/ --path-rename <subdir>/:` in a fresh clone (or `git subtree split --prefix=<subdir> -b <branch>`).
 3. **Scaffold & harden:** Apply `scaffolding-new-projects`, `establishing-github-hygiene`, and `getting-started` (`docs/GETTING_STARTED.md`) in the extracted repo.
 4. **Pin compatibility:** Lock the companion repo's dependency manifest to a released core tag/version and add CI verification against core releases.

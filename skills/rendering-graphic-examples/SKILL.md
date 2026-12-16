@@ -11,7 +11,7 @@ Code recipes and architecture prose are faster to verify when paired with render
 
 ## Core Rules
 
-1. **Deterministic generator script (`scripts/render-graphics.py` or `.sh`).**
+1. **Deterministic project generator script (e.g. `scripts/render-graphics.py` or `.sh`, or manual SVG + rasterizer fallback).**
    - Never hand-draw one-off binary images that cannot be updated when counts, flags, or module names change.
    - Keep a single generator script that emits `.svg` files into `docs/assets/` (and `docs/assets/examples/`) and rasterizes matching `.png` files.
 2. **Dual-format output (`.svg` + `.png`).**

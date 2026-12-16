@@ -10,8 +10,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+CANONICAL = {
+    "detect-harness": ROOT / "skills" / "routing-work-across-harnesses" / "scripts" / "detect-harness.py",
+    "review-kickoff": ROOT / "skills" / "reviewing-repo-health" / "scripts" / "review-kickoff.py",
+    "doc-claims": ROOT / "skills" / "auditing-doc-alignment" / "scripts" / "doc-claims.py",
+}
+
+
 def load(name):
-    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), ROOT / "scripts" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), CANONICAL[name])
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -114,11 +121,15 @@ class TestDocClaims(unittest.TestCase):
             broken, _ = claims.scan(r)
             self.assertEqual([b[3] for b in broken], ["docs/real-gap.md"])
 
-    def test_cli_exit_code(self):
+    def test_cli_exit_code_and_shim(self):
         with tempfile.TemporaryDirectory() as t:
             (Path(t) / "README.md").write_text("[x](nope.md)", encoding="utf-8")
-            p = subprocess.run([sys.executable, str(ROOT / "scripts/doc-claims.py"), t], capture_output=True, text=True)
+            p = subprocess.run([sys.executable, str(CANONICAL["doc-claims"]), t], capture_output=True, text=True)
             self.assertEqual(p.returncode, 1)
+            shim = subprocess.run([sys.executable, str(ROOT / "scripts/doc-claims.py"), t], capture_output=True, text=True)
+            self.assertEqual(shim.returncode, 1)
+            shim_detect = subprocess.run([sys.executable, str(ROOT / "scripts/detect-harness.py"), "--json"], capture_output=True, text=True)
+            self.assertEqual(shim_detect.returncode, 0)
 
 
 class AgyInstallFallback(unittest.TestCase):

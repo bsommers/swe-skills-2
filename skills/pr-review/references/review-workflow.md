@@ -2,14 +2,9 @@
 
 Moved from the skill body; behavior unchanged.
 
-## Agent Detection & Mode Tuning
+## Runtime & Tools
 
-| Agent / Environment | PR Review Mechanism |
-| :--- | :--- |
-| **Antigravity (`agy`)** | Inspects git diffs via `run_command` or GitHub CLI (`gh pr diff`), analyzes changed files with `view_file`, and generates interactive review artifacts (`write_to_file` with `ArtifactMetadata`). |
-| **Claude Code** | Parses `$ARGUMENTS` (e.g. `/pr-review`, `/pr-review 42`, `/pr-review feature-branch`), queries `gh pr diff`, and outputs structured markdown feedback. |
-| **Cursor (Composer / Agent)** | Reviews staged changes or branch diffs against `main`, highlighting inline suggestions compatible with Cursor's multi-file editor. |
-| **Universal AI Agents** | Standard git diff inspection (`git diff origin/main...HEAD`) with markdown reporting. |
+Use your active harness's native file, search, and shell tools (`git diff origin/main...HEAD`, `gh pr diff`, or forge CLI); see `routing-work-across-harnesses` for per-harness tool, argument, and subagent conventions.
 
 ---
 

@@ -9,14 +9,9 @@ An agent skill to verify that API specifications (OpenAPI, Swagger, GraphQL sche
 
 ---
 
-## Agent Detection & Mode Tuning
+## Runtime & Tools
 
-| Agent / Environment | Audit Mechanism |
-| :--- | :--- |
-| **Antigravity (`agy`)** | Locates schema files via `find_by_name`, searches route controllers with `grep_search`, compares payload interfaces, and outputs structured audit artifacts. |
-| **Claude Code** | Parses `$ARGUMENTS` (e.g. `/api-contract-audit`, `/api-contract-audit openapi.yaml`), conducts diff analysis between spec files and controller signatures. |
-| **Cursor (Composer / Agent)** | Examines routes and DTO files, providing targeted schema synchronizations directly in workspace files. |
-| **Universal AI Agents** | Standard regex and AST comparison between route handlers and contract specifications. |
+Use your active harness's native file, search, and shell tools; see `routing-work-across-harnesses` for per-harness tool, argument, and subagent conventions.
 
 ---
 

@@ -1,6 +1,6 @@
-# Super-Permissive Agent Autonomy & Permissions Reference (`Linux` & `macOS`)
+# Super-Permissive Agent Autonomy & Permissions Reference (`Linux`, `macOS`, & `Windows`)
 
-Drop-in configuration templates for running **Antigravity (`agy` / Antigravity 2.0)**, **Claude Code**, and **OpenGSD** in Gear 3 ("Lights-Out" / zero-prompt autonomous mode), distilled from 770+ real-world session command approvals.
+Drop-in configuration templates for running **Antigravity (`agy` / Antigravity 2.0)**, **Claude Code**, **Grok Build**, and optional project workflow configs in Gear 3 ("Lights-Out" / zero-prompt autonomous mode), distilled from 770+ real-world session command approvals.
 
 ---
 
@@ -71,10 +71,18 @@ Drop-in configuration templates for running **Antigravity (`agy` / Antigravity 2
       "command(just)",
       "command(zig)",
       "command(codegraph)",
-      "command(graphify)",
+      "command(magick)",
+      "command(rsvg-convert)",
       "command(sips)",
       "command(iconutil)",
+      "command(cosign)",
+      "command(gpg)",
       "command(codesign)",
+      "command(signtool)",
+      "command(brew)",
+      "command(apt)",
+      "command(dnf)",
+      "command(winget)",
       "command(bash)",
       "command(sh)",
       "command(zsh)",
@@ -143,18 +151,19 @@ Drop-in configuration templates for running **Antigravity (`agy` / Antigravity 2
 
 ---
 
-## 5. OpenGSD Autonomous Workflow (`.planning/config.json`)
+## 5. Project Autonomous Workflow Config (Optional)
+
+For projects using a structured spec/planning runner (`.planning/config.json` or equivalent project config), record explicit autonomy and verification gates in config rather than ad-hoc prompts:
 
 ```json
 {
-  "mode": "yolo",
+  "mode": "autonomous",
   "parallelization": true,
   "commit_docs": true,
   "workflow": {
     "auto_advance": true,
-    "skip_discuss": true,
-    "human_verify_mode": "none",
-    "use_worktrees": false
+    "human_verify_mode": "gate-only",
+    "use_worktrees": true
   }
 }
 ```

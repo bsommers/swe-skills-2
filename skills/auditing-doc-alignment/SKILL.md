@@ -12,7 +12,7 @@ Docs drift in bulk, not per change (`keeping-docs-in-sync` covers the per-change
 ## Procedure
 
 1. **Inventory.** README, `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/rules, `docs/`, plans and roadmaps, CHANGELOG, manifests, CI config.
-2. **Mechanical pass.** `scripts/doc-claims.py [root]` lists broken relative links, backticked paths that don't exist, and count claims ("69 skills", "8 hooks") beside the real count.
+2. **Mechanical pass.** `${SKILL_DIR}/scripts/doc-claims.py [root]` (if unavailable, manually scan links, paths, and count claims with `rg`) lists broken relative links, backticked paths that don't exist, and count claims ("69 skills", "8 hooks") beside the real count.
 3. **Extract claims by hand** for what a script can't see: commands, versions, feature status, "done" markers in plans, named files and flags.
 4. **Verify each claim** by running or counting it. Precedence for truth: running code and tests, then manifests, then docs, then plans.
 5. **Classify drift:**

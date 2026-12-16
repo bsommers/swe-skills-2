@@ -7,7 +7,7 @@ description: Use when reviewing pull requests, forks, or git branch diffs, decid
 
 ## Overview
 
-Classify the PR from diff signals, dispatch the lenses it triggers, then produce **one** consolidated review: friendly prose for the contributor plus a `pr-review/v1` block for agents. Agent-specific mechanics and `gh` submission: `references/review-workflow.md`.
+Classify the PR from diff signals, dispatch the lenses it triggers, then produce **one** consolidated review: friendly prose for the contributor plus a `pr-review/v1` block for agents. Harness-agnostic workflow and forge CLI (`gh`, `glab`, `tea`) submission: `references/review-workflow.md`.
 
 ## 1. Fetch data only
 
@@ -57,7 +57,7 @@ Also check `references/known-bug-classes.md` (token leaks, caps, gates, shared l
 1. Merge candidate findings; de-duplicate by root cause; verify at the call site; order by severity.
 2. Choose verdict: `approve`, `changes_requested`, `needs_info`, `reject`.
 3. Write the reply from `templates/CONTRIBUTOR_REPLY_TEMPLATE.md`; ID, field and tone rules in `references/contributor-reply.md`.
-4. Validate: `python3 skills/pr-review/scripts/validate_pr_review.py reply.md` must print `OK`.
+4. Validate: `python3 ${SKILL_DIR}/scripts/validate_pr_review.py reply.md` must print `OK` (manual fallback if unavailable: verify all fields match `references/pr-review-v1.schema.json` and `references/contributor-reply.md`).
 5. Show the reply. Post only when the user asks.
 
 The older local report layout (`templates/PR_REVIEW_TEMPLATE.md`) remains valid for internal reviews with no contributor.

@@ -9,11 +9,11 @@ description: Use when a person should watch a UI being built in a local Vite ser
 
 Vite already reloads the page on save. This fixture adds a comment box. Comments append to `web/feedback/inbox.jsonl`. Agents read that file. There is no hosted comment service.
 
-Superpowers does not provide a shared live-comment channel. Use this fixture instead of inventing a second one per repo.
+Standard browser or preview tools do not provide a shared live-comment channel. Use this fixture instead of inventing a second one per repo.
 
 ## Add it
 
-1. Copy `skills/live-ui-feedback/feedback-plugin.js` to the project's `web/feedback-plugin.js`.
+1. Copy `${SKILL_DIR}/feedback-plugin.js` to the project's `web/feedback-plugin.js`.
 2. Register it in `vite.config.js`:
 
 ```js

@@ -62,23 +62,59 @@ import json, sys
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 for c in data.get("companions", []):
     if c["id"] == sys.argv[2]:
-        print(c["install"]); print(c["summary"]); sys.exit(0)
+        kind = "local" if "path" in c else "remote"
+        print(kind)
+        print(c.get("path", c.get("install", "")))
+        print(c["install"])
+        print(c["summary"])
+        sys.exit(0)
 sys.exit(1)
 PY
 )"; then
     echo "unknown companion: $COMPANION (see companions.json)" >&2; exit 2
   fi
-  cmd="$(printf '%s\n' "$info" | sed -n 1p)"; summary="$(printf '%s\n' "$info" | sed -n 2p)"
-  echo "Companion pack '$COMPANION' (not part of swe-skills): $summary"
-  echo "Install command (pinned tag, public HTTPS):"
-  echo "  $cmd"
+  kind="$(printf '%s\n' "$info" | sed -n 1p)"
+  loc="$(printf '%s\n' "$info" | sed -n 2p)"
+  cmd="$(printf '%s\n' "$info" | sed -n 3p)"
+  summary="$(printf '%s\n' "$info" | sed -n 4p)"
+  echo "Companion pack '$COMPANION' (not part of core swe-skills): $summary"
+  if [ "$kind" = "local" ]; then
+    echo "Bundled local pack path: $loc"
+    echo "Install command: $cmd"
+  else
+    echo "Install command (pinned tag, public HTTPS):"
+    echo "  $cmd"
+  fi
   if [ "$DRY" = 1 ] || [ ! -t 0 ] || [ ! -t 1 ]; then
     echo "Not running it (dry run or non-interactive). Run the command yourself if you want the pack."
     exit 0
   fi
   printf 'Run it now? [y/N] '; read -r ans
   case "$ans" in
-    y|Y|yes|YES) bash -c "$cmd" ;;
+    y|Y|yes|YES)
+      if [ "$kind" = "local" ]; then
+        src_pack="$REPO_ROOT/$loc"
+        skill_name="$(basename "$src_pack")"
+        [ ${#TARGETS[@]} -eq 0 ] && TARGETS=(claude cursor grok agents opencode pi)
+        for t in "${TARGETS[@]}"; do
+          case "$t" in
+            claude) dest="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills" ;;
+            cursor) dest="$HOME/.cursor/skills" ;;
+            grok) dest="$HOME/.grok/skills" ;;
+            agents) dest="$HOME/.agents/skills" ;;
+            opencode) dest="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/skills" ;;
+            pi) dest="$HOME/.pi/agent/skills" ;;
+            agy) dest="$HOME/.gemini/antigravity-cli/skills" ;;
+            *) continue ;;
+          esac
+          mkdir -p "$dest"
+          rm -rf "$dest/$skill_name"
+          ln -s "$src_pack" "$dest/$skill_name"
+          echo "installed companion $skill_name -> $dest/$skill_name"
+        done
+      else
+        bash -c "$cmd"
+      fi ;;
     *) echo "skipped" ;;
   esac
   exit 0
@@ -94,12 +130,12 @@ is_in_profile() {
     all) return 0 ;;
     core)
       case "$name" in
-        using-swe-skills|getting-started|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|capturing-reusable-tooling|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|running-agents-in-cvm|token-finops|adaptive-model-routing) return 0 ;;
+        using-swe-skills|getting-started|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|capturing-reusable-tooling|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|running-agents-in-sandboxes|token-finops|adaptive-model-routing) return 0 ;;
         *) return 1 ;;
       esac ;;
     build)
       case "$name" in
-        using-swe-skills|getting-started|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|capturing-reusable-tooling|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|running-agents-in-cvm|token-finops|adaptive-model-routing|\
+        using-swe-skills|getting-started|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|capturing-reusable-tooling|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|running-agents-in-sandboxes|token-finops|adaptive-model-routing|\
         building-small-cli-tools|building-code-generators|building-installers-and-onboarding|designing-plugin-contracts|designing-testable-seams|designing-uniform-surfaces|engineering-for-determinism|scaffolding-new-projects|establishing-github-hygiene|curating-github-repos|debugging-across-layers|architecture-best-practices|machine-readable-architecture|live-ui-feedback|driving-browsers-for-qa) return 0 ;;
         *) return 1 ;;
       esac ;;

@@ -1,7 +1,7 @@
 # Contributor reply format
 
 One comment, human first, machine block last. Validate before posting:
-`python3 skills/pr-review/scripts/validate_pr_review.py reply.md` (path relative to the library root; stdlib only). Schema: `pr-review-v1.schema.json`. Template: `../templates/CONTRIBUTOR_REPLY_TEMPLATE.md`. Sample: `sample-reply.md`.
+`python3 ${SKILL_DIR}/scripts/validate_pr_review.py reply.md` (manual fallback: verify JSON schema against `pr-review-v1.schema.json`; stdlib only). Schema: `pr-review-v1.schema.json`. Template: `../templates/CONTRIBUTOR_REPLY_TEMPLATE.md`. Sample: `sample-reply.md`.
 
 ## Tone
 

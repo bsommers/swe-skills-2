@@ -26,7 +26,7 @@ Copy this matrix into the feature plan (`docs/plans/` or `.planning/`) **before 
 ### 2. Post-Build Suite Integration Checklist
 
 - [ ] **RED verified before coding:** All planned test cases (`TC-01`..`TC-11`) were written and executed before implementation, failing for the expected reason.
-- [ ] **Auto-discovered by test runner:** Every new test file lives under `tests/<tier>/` (or has tier markers) and appears in `scripts/verify.sh --list`.
-- [ ] **Fast gate (`--quick`) passes:** `scripts/verify.sh --quick` executes new `smoke` and `unit` tests in `< 10s`.
-- [ ] **Full tiered suite passes post-build:** `scripts/verify.sh` executes `smoke`, `unit`, `integration`, `system`, `perf`, `stress`, `torture`, and `security` stages with 0 failures and 0 silent skips.
+- [ ] **Auto-discovered by test runner:** Every new test file lives under `tests/<tier>/` (or has tier markers) and appears in `scripts/verify.sh --list` (or the project's test runner).
+- [ ] **Fast gate (`--quick`) passes:** `scripts/verify.sh --quick` (or equivalent smoke/unit runner) executes new `smoke` and `unit` tests in `< 10s`.
+- [ ] **Full tiered suite passes post-build:** `scripts/verify.sh` (or the project's full CI gate) executes `smoke`, `unit`, `integration`, `system`, `perf`, `stress`, `torture`, and `security` stages with 0 failures and 0 silent skips.
 - [ ] **Coverage & branch audit complete:** New code achieves `>= 90%` line and `>= 85%` branch coverage (`test-coverage`), with zero unprobed error branches (`hunting-silent-failures`).

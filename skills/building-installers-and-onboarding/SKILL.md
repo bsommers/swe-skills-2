@@ -50,7 +50,7 @@ Never leave a user asking "`<tool> init` — then what?" (`references/onboarding
 ## Phase Checklist
 
 - **Planning:** Specify install scopes (`--local`, `--global`, `--prefix`), `init` outputs, and state transitions (`installed → initialized → verified → running`) (`planning-with-contracts`).
-- **Build:** Implement `scripts/install.sh`, `init`, `doctor`, `guide`, and `Next steps:` hints; test all scopes in `mktemp -d`.
+- **Build:** Implement the project's installer (e.g. `scripts/install.sh`), `init`, `doctor`, `guide`, and `Next steps:` hints; test all scopes in `mktemp -d`.
 - **Post-Build Remediation:** Run a zero-state walkthrough in an empty dir; patch any command that exits silently or lacks recovery hints before `init`.
 
 ## Common Mistakes

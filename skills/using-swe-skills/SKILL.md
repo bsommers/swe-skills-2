@@ -30,7 +30,7 @@ Unsure? `right-sizing-process`.
 | pick language, library, runtime | `choosing-tools-and-substrates` |
 | discover local tools, VMs, and analyzers | `using-local-tool-registry` |
 | save plan/build helpers; repo index; siblings | `capturing-reusable-tooling` |
-| subagent or unattended run in sandbox | `running-agents-in-cvm` |
+| subagent or unattended run in sandbox | `running-agents-in-sandboxes` |
 | structure multi-stage system | `designing-layered-pipelines` |
 | swappable backends/drivers | `designing-plugin-contracts` |
 | expose capability on UI, keys, CLI, API, MCP | `designing-uniform-surfaces` |
@@ -41,7 +41,6 @@ Unsure? `right-sizing-process`.
 | build ETL, DAGs, graph loads | `designing-data-pipelines` |
 | unattended LLM/agent loop | `building-unattended-agent-loops` |
 | feed LLM output into a decision | `grounding-ai-outputs` |
-| integrate TypeSafe System One / Jev models | `typesafe-ai` |
 | start a new repo | `scaffolding-new-projects` |
 | GitHub CoC/CONTRIBUTING, protection, hygiene | `establishing-github-hygiene` |
 | create, split, or curate GitHub repos | `curating-github-repos` |
@@ -85,7 +84,7 @@ Unsure? `right-sizing-process`.
 | GitHub Pages site in `docs/` | `building-github-pages-sites` |
 | change documented behavior | `keeping-docs-in-sync` |
 | hardcode paths or env assumptions | `keeping-repos-portable` |
-| architecture & code audit (Graphify/AST) | `code-architecture-review` |
+| architecture & code audit (AST / dependency graph) | `code-architecture-review` |
 | review PR/diff, bundling, reply | `pr-review`, `reviewing-pr-hygiene` |
 | refactor safely with green tests | `refactor-execute` |
 | OpenAPI/GraphQL/DTO schema drift | `api-contract-audit` |
@@ -103,7 +102,7 @@ Unsure? `right-sizing-process`.
 
 ## Companion packs
 
-`companions.json` lists optional packs (today: security-skills). If triggers match and no `detect` path exists, offer once with pinned install command; run only on explicit yes. If detected, route to the pack. No is final for this session.
+`companions.json` lists optional packs (today: security-skills, typesafe-ai). If triggers match and no `detect` path exists, offer once with pinned install command; run only on explicit yes. If detected, route to the pack. No is final for this session.
 
 ## Rules
 

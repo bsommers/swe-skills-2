@@ -1,23 +1,23 @@
 # Periodic Checkpoint & Compaction Cadence (Hooks + Self-Check)
 
-Agents judge their own context fullness poorly. Combine **automated lifecycle hooks** (`scripts/hooks/context_guard.py`) with **agent self-checks at natural task boundaries** so checkpoints stay fresh and context is compacted/reset before quality degrades or cold-cache penalties hit.
+Agents judge their own context fullness poorly. Combine **automated lifecycle hooks** (`${SWE_SKILLS_ROOT}/scripts/hooks/context_guard.py` when installed from a `swe-skills` checkout) with **agent self-checks at natural task boundaries** so checkpoints stay fresh and context is compacted/reset before quality degrades or cold-cache penalties hit.
 
 ---
 
-## 1. Automated Hook Triggers (`scripts/hooks/context_guard.py`)
+## 1. Automated Hook Triggers (`${SWE_SKILLS_ROOT}/scripts/hooks/context_guard.py`)
 
-Install hooks across harnesses so the runtime monitors turn/step cadence, token percentage, and idle gaps automatically:
+Install hooks across harnesses so the runtime monitors turn/step cadence, token percentage, and idle gaps automatically (if running standalone without a checkout, follow §2 manually):
 
 ```bash
-python3 scripts/hooks/install-hooks.py --claude --agy --git
+python3 ${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py --claude --agy --git
 # Grok Build 2.0+ TUI (.grok/hooks/context-guard.json; requires folder trust --trust or /hooks-trust):
-python3 scripts/hooks/install-hooks.py --grok                # ./.grok/hooks/context-guard.json
-python3 scripts/hooks/install-hooks.py --grok --project .    # explicit project path
-python3 scripts/hooks/install-hooks.py --grok-user           # ~/.grok/hooks/context-guard.json
+python3 ${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py --grok                # ./.grok/hooks/context-guard.json
+python3 ${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py --grok --project .    # explicit project path
+python3 ${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py --grok-user           # ~/.grok/hooks/context-guard.json
 # Cursor Agents Window (desktop; flat .cursor/hooks.json entries are skipped by Grok Build TUI):
-python3 scripts/hooks/install-hooks.py --cursor              # ./.cursor/hooks.json
-python3 scripts/hooks/install-hooks.py --cursor --project .  # explicit project path
-python3 scripts/hooks/install-hooks.py --cursor-user         # ~/.cursor/hooks.json
+python3 ${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py --cursor              # ./.cursor/hooks.json
+python3 ${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py --cursor --project .  # explicit project path
+python3 ${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py --cursor-user         # ~/.cursor/hooks.json
 # If using Antigravity (agy), re-register plugin hooks:
 agy plugin uninstall swe-skills && agy plugin install .
 ```
@@ -42,12 +42,12 @@ agy plugin uninstall swe-skills && agy plugin install .
 Even before a hook threshold fires (or in environments where hooks are not yet installed), check context status and refresh `docs/CHECKPOINT.md` at **every natural boundary**:
 
 1. **At session start or project setup:**
-   Run `python3 scripts/hooks/context_guard.py report`. If `hooks:` shows `missing` for the active harness, recommend `install-hooks.py` flags above (Grok Build TUI → `--grok` / `--grok-user`; Agents Window → `--cursor` / `--cursor-user`).
+   Run `python3 ${SWE_SKILLS_ROOT}/scripts/hooks/context_guard.py report` (if hooks are installed). If `hooks:` shows `missing` for the active harness, recommend `install-hooks.py` flags above (Grok Build TUI → `--grok` / `--grok-user`; Agents Window → `--cursor` / `--cursor-user`).
 2. **After every completed phase, milestone, commit, or `/release`:**
    Refresh `docs/CHECKPOINT.md` while tests are green, and suggest the harness shrink action before the next phase.
 3. **At phase transitions (`using-swe-skills`):**
    When shifting from **Planning → Implementation → Verification/Review → Release**, checkpoint and compact/reset so stale phase skills and exploration logs do not replay on every tool turn.
 4. **Every ~10–15 turns / ~25 tool steps during deep debugging or multi-file implementation:**
-   Run `python3 scripts/hooks/context_guard.py report`. If `recommendation:` is `CHECKPOINT_DUE` or `COMPACT_OR_RESET_NOW`, write/update `docs/CHECKPOINT.md` immediately and surface the compaction/reset recommendation to the user.
+   Run `python3 ${SWE_SKILLS_ROOT}/scripts/hooks/context_guard.py report` (or self-check turn/step count manually). If `recommendation:` is `CHECKPOINT_DUE` or `COMPACT_OR_RESET_NOW`, write/update `docs/CHECKPOINT.md` immediately and surface the compaction/reset recommendation to the user.
 5. **Before any pause > 5–15 minutes:**
    Write `docs/CHECKPOINT.md`, stop background watchers, and suggest harness shrink (Claude: avoid the 5-minute Anthropic cache cliff; Grok Build TUI: `/compact` or `/new`; Agents Window: New Chat after checkpoint).

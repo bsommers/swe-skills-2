@@ -124,6 +124,61 @@ class TestLintSkills(unittest.TestCase):
             self.assertEqual(proc.returncode, 1, proc.stdout)
             self.assertIn("manifests: invalid JSON", proc.stdout)
 
+    def test_generalization_rules_reject_violations_in_skill_and_references(self):
+        cases = [
+            ("~/src/private-repo", "hardcoded ~/src/<subdir>"),
+            ("git@github.com:org/repo.git", "private SSH git remote"),
+            ("Use claude-opus-5 here", "hardcoded model ID"),
+            ("Use gpt-4o here", "hardcoded model ID"),
+            ("kcov --exclude-pattern=/opt/homebrew", "hardcoded /opt/homebrew"),
+            ("Run scripts/tool-registry.py list", "unportable script path"),
+            ("Run skills/pr-review/scripts/validate_pr_review.py", "unportable script path"),
+        ]
+        for snippet, expected_msg in cases:
+            with self.subTest(loc="SKILL.md", snippet=snippet), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._make_tree(root)
+                skill_md = root / "skills" / "alpha-skill" / "SKILL.md"
+                skill_md.write_text(skill_md.read_text(encoding="utf-8") + f"\n{snippet}\n", encoding="utf-8")
+                proc = self._lint(root)
+                self.assertEqual(proc.returncode, 1, proc.stdout)
+                self.assertIn(expected_msg, proc.stdout)
+            with self.subTest(loc="references", snippet=snippet), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._make_tree(root)
+                refs = root / "skills" / "alpha-skill" / "references"
+                refs.mkdir()
+                (refs / "guide.md").write_text(f"{snippet}\n", encoding="utf-8")
+                proc = self._lint(root)
+                self.assertEqual(proc.returncode, 1, proc.stdout)
+                self.assertIn(expected_msg, proc.stdout)
+
+    def test_generalization_rules_allow_valid_portable_forms(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make_tree(root)
+            (root / "skills" / "alpha-skill" / "SKILL.md").write_text(
+                _skill("alpha-skill", 20)
+                + "\nDefault `~/src`, HTTPS https://github.com/org/repo, flags `--grok-user`, "
+                + "`.claude-plugin/`, `gemini-api`, `${SKILL_DIR}/scripts/tool-registry.py`, "
+                + "`${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py`, and `scripts/verify.sh`.\n",
+                encoding="utf-8",
+            )
+            # Model IDs are allowed only inside routing-work-across-harnesses/references/harness-matrix.md
+            hm_dir = root / "skills" / "routing-work-across-harnesses" / "references"
+            hm_dir.mkdir(parents=True)
+            (root / "skills" / "routing-work-across-harnesses" / "SKILL.md").write_text(
+                _skill("routing-work-across-harnesses", 15), encoding="utf-8"
+            )
+            (hm_dir / "harness-matrix.md").write_text("Example: claude-opus-5 / gpt-4o\n", encoding="utf-8")
+            router = root / "skills" / "using-swe-skills" / "SKILL.md"
+            router.write_text(router.read_text(encoding="utf-8") + "\n`routing-work-across-harnesses`\n", encoding="utf-8")
+            for doc in ("README.md", "docs/EVIDENCE.md", "docs/TESTING.md"):
+                p = root / doc
+                p.write_text(p.read_text(encoding="utf-8") + "| `routing-work-across-harnesses` |\n", encoding="utf-8")
+            proc = self._lint(root)
+            self.assertEqual(proc.returncode, 0, proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

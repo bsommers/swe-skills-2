@@ -10,6 +10,15 @@
       "skills": ["security-scan", "security-evaluate", "security-remediate", "security-update-cve"],
       "triggers": ["security", "vulnerab", "CVE", "OWASP", "SAST", "secret", "remediat", "dependency audit", "pentest"],
       "summary": "scan, evaluate and remediate security issues and update CVEs"
+    },
+    {
+      "id": "typesafe-ai",
+      "path": "companions/typesafe-ai/skills/typesafe-ai",
+      "install": "scripts/install.sh --companion typesafe-ai",
+      "detect": ["~/.claude/skills/typesafe-ai/SKILL.md", "~/.agents/skills/typesafe-ai/SKILL.md"],
+      "skills": ["typesafe-ai"],
+      "triggers": ["typesafe", "jev", "noul", "system one", "docs.typesafe.ai"],
+      "summary": "build and debug integrations with TypeSafe AI's Jev System One API"
     }
   ]
 }

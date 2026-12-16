@@ -124,7 +124,8 @@ class TestGraphicsLogoAndPagesSkills(unittest.TestCase):
         self.assertIn("assets/examples/workflow-local-tools-and-ci.svg", howto)
 
     def test_tool_registry_cli_search_recommend_and_update(self) -> None:
-        script = ROOT / "scripts" / "tool-registry.py"
+        script = SKILLS / "using-local-tool-registry" / "scripts" / "tool-registry.py"
+        shim = ROOT / "scripts" / "tool-registry.py"
         seed = DOCS / "tool-registry.seed.json"
         self.assertTrue(script.is_file())
         self.assertTrue(seed.is_file())
@@ -164,9 +165,14 @@ class TestGraphicsLogoAndPagesSkills(unittest.TestCase):
             tool = json.loads(show.stdout)
             self.assertEqual(tool["name"], "win-devvm")
             self.assertIn("windows", tool["platforms"])
+            shim_res = subprocess.run(
+                [sys.executable, str(shim), "--registry", str(reg_file), "--json", "show", "win-devvm"],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(json.loads(shim_res.stdout)["name"], "win-devvm")
 
     def test_tool_registry_darkos_cvm_agents_and_roots(self) -> None:
-        script = ROOT / "scripts" / "tool-registry.py"
+        script = SKILLS / "using-local-tool-registry" / "scripts" / "tool-registry.py"
         seed = json.loads((DOCS / "tool-registry.seed.json").read_text(encoding="utf-8"))
         tools = {t["name"]: t for t in seed["tools"]}
         for name in ("cvm", "darkos", "agent-clis"):

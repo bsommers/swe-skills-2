@@ -11,7 +11,7 @@ Write workflows in **tiers and capabilities**, never in one vendor's model names
 
 ## Procedure
 
-1. **Detect:** `scripts/detect-harness.py` (add `--json` for scripts). It reports harness, how it knew, subagent support, and suggested model per tier. `SWE_HARNESS=<name>` overrides a wrong guess.
+1. **Detect:** `${SKILL_DIR}/scripts/detect-harness.py` (add `--json` for scripts). It reports harness, how it knew, subagent support, and suggested model per tier. `SWE_HARNESS=<name>` overrides a wrong guess. If the script is unavailable, check env vars (`CLAUDECODE`, `GROK_BUILD`) or parent processes manually against `references/harness-matrix.md`.
 2. **Pick a tier per task:**
 
 | Tier | Use for |
@@ -32,7 +32,7 @@ Write workflows in **tiers and capabilities**, never in one vendor's model names
 
 - Never hard-code a model ID in a skill; tiers only. IDs live in the matrix and in harness config.
 - Escalate a tier on failure, not by default (`orchestrating-subagents`, `token-finops`).
-- A harness fact you haven't verified is marked unverified in the matrix; run `scripts/detect-harness.py` and read the harness docs before relying on it.
+- A harness fact you haven't verified is marked unverified in the matrix; run `${SKILL_DIR}/scripts/detect-harness.py` (or inspect the harness config directly) and read the harness docs before relying on it.
 - Subagent output contracts stay terse and identical across harnesses.
 
 ## Common mistakes

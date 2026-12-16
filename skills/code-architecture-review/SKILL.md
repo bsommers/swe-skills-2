@@ -1,6 +1,6 @@
 ---
 name: code-architecture-review
-description: Use when conducting a comprehensive code and architecture review of any repository using graph-based structural analysis (Graphify/AST) and producing a detailed, actionable improvement plan.
+description: Use when conducting a comprehensive code and architecture review of any repository using AST, call-graph, or structural dependency analysis and producing a detailed, actionable improvement plan.
 ---
 
 # Code & Architecture Review Skill
@@ -9,9 +9,9 @@ An exhaustive, agent-optimized framework for analyzing software architecture, co
 
 ---
 
-## Agent Detection & Mode Tuning
+## Runtime & Tools
 
-Detect the active runtime environment (Antigravity `agy`, Claude Code, Cursor, or POSIX CLI). See `references/AGENT_TUNING.md` for tool selection and output conventions.
+Use your active harness's native file, search, and shell tools; see `routing-work-across-harnesses` for per-harness tool, argument, and subagent conventions.
 
 ---
 
@@ -19,13 +19,11 @@ Detect the active runtime environment (Antigravity `agy`, Claude Code, Cursor, o
 
 ```mermaid
 flowchart TD
-    Start(["Start Review"]) --> Step1["Step 1: Graphify & Codebase Mapping"]
-    Step1 --> PromptInstall{"Graphify Available?"}
-    PromptInstall -- No --> AskUser["Ask User: Install Graphify or use Native AST Fallback?"]
-    AskUser -- Install --> InstallGraphify["Run installation (pip / npm / gsd-tools)"] --> RunGraphify["Build Graph (.planning/graphs / graphify-out)"]
-    AskUser -- Fallback --> NativeScan["Run Deep Native AST & Directory Walk"]
-    PromptInstall -- Yes --> RunGraphify
-    RunGraphify --> Step2["Step 2: Major Component & Boundary Mapping"]
+    Start(["Start Review"]) --> Step1["Step 1: Structural & Codebase Mapping"]
+    Step1 --> CheckGraph{"Code-Graph CLI Available?"}
+    CheckGraph -- Yes --> RunGraph["Run Optional Graph Indexer + Native AST Scan"]
+    CheckGraph -- No --> NativeScan["Run Native AST, Manifest & Directory Walk"]
+    RunGraph --> Step2["Step 2: Major Component & Boundary Mapping"]
     NativeScan --> Step2
     Step2 --> Step3["Step 3: Intra-Component Deep Dive (Within-Component)"]
     Step3 --> Step4["Step 4: Inter-Component Interaction & Dependency Review"]
@@ -37,20 +35,19 @@ flowchart TD
 
 ---
 
-## Step 1: Codebase Mapping & Graphify Gate
+## Step 1: Codebase Mapping & Structural Discovery
 
-Knowledge graphs and structural call graphs capture topological dependencies and blast radius.
+Native AST, manifest, and import scanning works in every repository. If an optional code-graph CLI (`codegraph`, `graphify`, `scip`, `ctags`) is already installed, use it to accelerate call-path traversal.
 
-### 1.1 Check for Graphify / Tooling
-Run `scripts/check_graphify.sh` or check CLI availability:
+### 1.1 Check Optional Code-Graph Tooling
+Run `${SKILL_DIR}/scripts/check_code_graph.sh` or check PATH directly:
 ```bash
-command -v graphify >/dev/null 2>&1 || command -v gsd-tools >/dev/null 2>&1
+command -v codegraph >/dev/null 2>&1 || command -v graphify >/dev/null 2>&1 || command -v ctags >/dev/null 2>&1
 ```
 
-### 1.2 User Interaction Gate
-If graphify is not installed, ask the user before installing:
-- **Option 1 (Install):** `uv tool install graphify-cli` or `npx -y @opengsd/gsd-core@latest --local`. Run `graphify update .`.
-- **Option 2 (Native Fallback):** Map repository layout, entry points, module boundaries, package manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`), and import hierarchies via file tools and `rg`.
+### 1.2 Native Mapping (Default / Always Available)
+- Map repository layout, entry points, module boundaries, package manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`), and import hierarchies via native file tools and `rg`.
+- If a code-graph tool is missing, proceed directly with native mapping rather than gating on external installs.
 
 ---
 
@@ -103,8 +100,7 @@ Benchmark against architectural dimensions (details in `references/ARCHITECTURE_
 Always write the comprehensive review and actionable roadmap into the repository.
 
 ### Default Destination Paths
-- **Primary**: `docs/ARCHITECTURE_REVIEW.md` (or `ARCHITECTURE_REVIEW.md` at root if `docs/` is absent)
-- **GSD/Planning Projects**: `.planning/reviews/ARCHITECTURE_REVIEW_PLAN.md`
+- **Primary**: `docs/ARCHITECTURE_REVIEW.md` (or `ARCHITECTURE_REVIEW.md` at root if `docs/` is absent, or the project's existing planning/reviews directory)
 
 ### Required Structure of the Improvement Plan
 
@@ -122,9 +118,7 @@ Fill in `templates/IMPROVEMENT_PLAN_TEMPLATE.md` with the following 5 sections:
 Conclude every review with actionable next steps:
 1. Offer to execute **Phase P0 / P1** refactoring immediately (see `refactor-execute`).
 2. Suggest running a dedicated security scan (`/security-scan` or `dependency-audit`).
-3. Offer to decompose the improvement plan into actionable implementation tasks (`/plan`).
-
-For agent-specific flags, artifact generation, and slash command integration, see `references/AGENT_TUNING.md`.
+3. Offer to decompose the improvement plan into actionable implementation tasks (`planning-with-contracts`).
 
 ---
 

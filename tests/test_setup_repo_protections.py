@@ -9,7 +9,8 @@ import tempfile
 import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
-SCRIPT = REPO_ROOT / "scripts" / "setup_repo_protections.sh"
+SCRIPT = REPO_ROOT / "skills" / "establishing-github-hygiene" / "scripts" / "setup_repo_protections.sh"
+SHIM = REPO_ROOT / "scripts" / "setup_repo_protections.sh"
 
 FAKE_GH = r"""#!/usr/bin/env bash
 set -euo pipefail

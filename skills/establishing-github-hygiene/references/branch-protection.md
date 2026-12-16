@@ -5,16 +5,16 @@ Prefer **Repository rulesets** (Settings -> Rules -> Rulesets) on orgs and newer
 Confirm real check-run names (`gh api repos/OWNER/REPO/actions/workflows`) before requiring a status check context, and always run clean-env local CI first:
 
 ```bash
-tmp_home="$(mktemp -d)" && HOME="$tmp_home" ./scripts/verify.sh && rm -rf "$tmp_home"
+tmp_home="$(mktemp -d)" && HOME="$tmp_home" ./scripts/verify.sh && rm -rf "$tmp_home"  # or the project's verify command
 ```
 
-## Reusable script (`scripts/setup_repo_protections.sh`)
+## Reusable script (`${SKILL_DIR}/scripts/setup_repo_protections.sh`)
 
-Run `--dry-run` first to inspect the ruleset JSON and repo edits without modifying GitHub:
+If the script is unavailable, run the manual `gh api` / `gh repo edit` commands below directly. Run `--dry-run` first to inspect the ruleset JSON and repo edits without modifying GitHub:
 
 ```bash
 # Preview for a solo repo with CI check 'lint-and-test', squash-only merges, and auto-restored gh user
-scripts/setup_repo_protections.sh \
+${SKILL_DIR}/scripts/setup_repo_protections.sh \
   --gh-user OWNER \
   --repo OWNER/REPO \
   --approvals 0 \
@@ -24,7 +24,7 @@ scripts/setup_repo_protections.sh \
   --dry-run
 
 # Apply (push initial hygiene + CI commits to main BEFORE enabling enforce_admins/PR-only rules)
-scripts/setup_repo_protections.sh \
+${SKILL_DIR}/scripts/setup_repo_protections.sh \
   --gh-user OWNER \
   --repo OWNER/REPO \
   --approvals 0 \

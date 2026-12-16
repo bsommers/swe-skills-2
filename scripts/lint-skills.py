@@ -19,6 +19,38 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 ABS_PATH_RE = re.compile(r"(/home/[A-Za-z0-9_-]+|/Users/[A-Za-z0-9_-]+|[A-Za-z]:\\Users\\[A-Za-z0-9_-]+)")
+TILDE_SRC_SUBDIR_RE = re.compile(r"~/src/[A-Za-z0-9_.-]+")
+GIT_SSH_REMOTE_RE = re.compile(r"\bgit@[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+OPT_HOMEBREW_RE = re.compile(r"/opt/homebrew\b")
+MODEL_ID_RE = re.compile(
+    r"(?<![A-Za-z0-9_./-])("
+    r"claude-(?:opus|sonnet|haiku)(?:-[0-9][0-9a-z.-]*)?"
+    r"|gemini-[0-9][0-9.]*-(?:flash|pro|ultra|nano)(?:-[0-9a-z.-]*)?"
+    r"|gpt-[0-9][0-9a-z.-]*"
+    r"|o[134]-(?:mini|pro|preview)"
+    r"|grok-[0-9][0-9a-z.-]*"
+    r"|deepseek-(?:r[0-9]|v[0-9]|coder|chat)[0-9a-z.-]*"
+    r"|llama-[0-9][0-9a-z.-]*"
+    r"|qwen-?[0-9][0-9a-z.-]*"
+    r"|mistral-(?:large|medium|small|nemo|[0-9])[0-9a-z.-]*"
+    r")(?![A-Za-z0-9_.-])",
+    re.IGNORECASE,
+)
+MODEL_ID_ALLOWLIST = {"routing-work-across-harnesses/references/harness-matrix.md"}
+BARE_REPO_SCRIPT_RE = re.compile(
+    r"(?<![A-Za-z0-9_${}/.-])(?:\./)?scripts/("
+    r"doc-claims\.py|detect-harness\.py|review-kickoff\.py|"
+    r"setup_repo_protections\.sh|tool-registry\.py|repo-index\.py|"
+    r"chain-session\.sh|lint-skills\.py|eval-router\.py|run-scenarios\.py|"
+    r"build-pages\.py|check_graphify\.sh|check_code_graph\.sh|"
+    r"shell_function_reachability\.sh|build-binaries\.sh|"
+    r"validate_pr_review\.py|release\.sh|"
+    r"hooks/(?:context_guard|install-hooks|model_router|git_pre_commit)\.py"
+    r")\b"
+)
+BARE_SKILL_SCRIPT_RE = re.compile(
+    r"(?<![A-Za-z0-9_${}/.-])(?:\./)?skills/[a-z0-9-]+/scripts/[A-Za-z0-9_.-]+"
+)
 MAX_DESC = 1024
 WARN_DESC = 500
 WARN_WORDS = 900                      # soft limit: guidance, warn only
@@ -48,6 +80,7 @@ COMPANION_ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 COMPANION_REPO_RE = re.compile(r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 COMPANION_REF_RE = re.compile(r"^v\d+\.\d+\.\d+$")
 COMPANION_KEYS = {"id", "repo", "ref", "install", "detect", "skills", "triggers", "summary"}
+LOCAL_COMPANION_KEYS = {"id", "path", "install", "detect", "skills", "triggers", "summary"}
 
 
 def check_companions(root):
@@ -72,23 +105,34 @@ def check_companions(root):
         if not isinstance(c, dict):
             errs.append(f"{tag}: must be an object")
             continue
-        if set(c) != COMPANION_KEYS:
-            errs.append(f"{tag}: keys must be exactly {sorted(COMPANION_KEYS)}")
+        is_local = "path" in c
+        expected_keys = LOCAL_COMPANION_KEYS if is_local else COMPANION_KEYS
+        if set(c) != expected_keys:
+            errs.append(f"{tag}: keys must be exactly {sorted(expected_keys)}")
             continue
         if not isinstance(cid, str) or not COMPANION_ID_RE.match(cid):
             errs.append(f"{tag}: bad id")
         elif cid in seen:
             errs.append(f"{tag}: duplicate id")
         seen.add(cid)
-        if not isinstance(c["repo"], str) or not COMPANION_REPO_RE.match(c["repo"]):
-            errs.append(f"{tag}: repo must be a public https://github.com/<owner>/<name> URL")
-        if not isinstance(c["ref"], str) or not COMPANION_REF_RE.match(c["ref"]):
-            errs.append(f"{tag}: ref must be a pinned vX.Y.Z tag, not a branch")
-        inst = c["install"]
-        if not isinstance(inst, str) or c["repo"] not in inst or f"--branch {c['ref']}" not in inst:
-            errs.append(f"{tag}: install must clone repo at --branch <ref>")
-        elif re.search(r"\bgit@|\|\s*(ba)?sh\b|\bsudo\b|\bcurl\b|\bwget\b", inst):
-            errs.append(f"{tag}: install must not use ssh, sudo, or piped downloads")
+        if is_local:
+            p = c["path"]
+            if not isinstance(p, str) or not p.startswith("companions/") or ".." in Path(p).parts:
+                errs.append(f"{tag}: path must be a relative path under companions/")
+            elif not (root / p / "SKILL.md").is_file():
+                errs.append(f"{tag}: missing SKILL.md under {p}")
+            if c["install"] != f"scripts/install.sh --companion {cid}":
+                errs.append(f"{tag}: local install must be 'scripts/install.sh --companion {cid}'")
+        else:
+            if not isinstance(c["repo"], str) or not COMPANION_REPO_RE.match(c["repo"]):
+                errs.append(f"{tag}: repo must be a public https://github.com/<owner>/<name> URL")
+            if not isinstance(c["ref"], str) or not COMPANION_REF_RE.match(c["ref"]):
+                errs.append(f"{tag}: ref must be a pinned vX.Y.Z tag, not a branch")
+            inst = c["install"]
+            if not isinstance(inst, str) or c["repo"] not in inst or f"--branch {c['ref']}" not in inst:
+                errs.append(f"{tag}: install must clone repo at --branch <ref>")
+            elif re.search(r"\bgit@|\|\s*(ba)?sh\b|\bsudo\b|\bcurl\b|\bwget\b", inst):
+                errs.append(f"{tag}: install must not use ssh, sudo, or piped downloads")
         for key in ("detect", "skills", "triggers"):
             v = c[key]
             if not isinstance(v, list) or not v or not all(isinstance(x, str) and x for x in v):
@@ -97,6 +141,30 @@ def check_companions(root):
             errs.append(f"{tag}: detect paths must start with ~/")
         if not isinstance(c["summary"], str) or not c["summary"]:
             errs.append(f"{tag}: summary required")
+    return errs
+
+
+def check_portability(rel_posix, text, is_script=False):
+    """Return portability and generalization lint errors for one skill file."""
+    errs = []
+    if ABS_PATH_RE.search(text):
+        errs.append(f"{rel_posix}: contains an absolute home path")
+    if "TODO" in text or "TBD" in text:
+        errs.append(f"{rel_posix}: contains TODO/TBD")
+    if GIT_SSH_REMOTE_RE.search(text):
+        errs.append(f"{rel_posix}: contains private SSH git remote (use HTTPS or placeholder)")
+    if OPT_HOMEBREW_RE.search(text):
+        errs.append(f"{rel_posix}: contains hardcoded /opt/homebrew (use $(brew --prefix))")
+    if rel_posix not in MODEL_ID_ALLOWLIST:
+        m = MODEL_ID_RE.search(text)
+        if m:
+            errs.append(f"{rel_posix}: contains hardcoded model ID {m.group(0)!r} (use tiers)")
+    if not is_script:
+        if TILDE_SRC_SUBDIR_RE.search(text):
+            errs.append(f"{rel_posix}: contains hardcoded ~/src/<subdir> (use $SWE_SRC_ROOT)")
+        m = BARE_REPO_SCRIPT_RE.search(text) or BARE_SKILL_SCRIPT_RE.search(text)
+        if m:
+            errs.append(f"{rel_posix}: contains unportable script path {m.group(0)!r} (use ${{SKILL_DIR}} or ${{SWE_SKILLS_ROOT}})")
     return errs
 
 
@@ -157,10 +225,7 @@ def main(argv=None):
         extra = set(fm) - {"name", "description"}
         if extra:
             warnings.append(f"{name}: extra frontmatter keys {sorted(extra)}")
-        if ABS_PATH_RE.search(text):
-            errors.append(f"{name}: contains an absolute home path")
-        if "TODO" in text or "TBD" in text:
-            errors.append(f"{name}: contains TODO/TBD")
+        errors.extend(check_portability(f"{name}/SKILL.md", text))
         # cross-references: `some-skill-name` in backticks must exist when it looks like a skill id
         for ref in set(re.findall(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`", body)):
             if ref in names:
@@ -174,10 +239,8 @@ def main(argv=None):
                 extra_text = extra_file.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 continue
-            if ABS_PATH_RE.search(extra_text):
-                errors.append(f"{rel}: contains an absolute home path")
-            if "TODO" in extra_text or "TBD" in extra_text:
-                errors.append(f"{rel}: contains TODO/TBD")
+            is_script = len(rel.parts) >= 2 and rel.parts[1] == "scripts"
+            errors.extend(check_portability(rel.as_posix(), extra_text, is_script=is_script))
         words = len(body.split())
         total_words += words
         if words > MAX_WORDS:

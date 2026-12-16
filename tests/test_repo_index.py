@@ -12,7 +12,8 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-SCRIPT = ROOT / "scripts" / "repo-index.py"
+SCRIPT = ROOT / "skills" / "capturing-reusable-tooling" / "scripts" / "repo-index.py"
+SHIM = ROOT / "scripts" / "repo-index.py"
 
 
 def load_mod():

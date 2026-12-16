@@ -37,8 +37,8 @@ Organize suites hierarchically (`tests/<tier>/` or runner markers/tags) so any t
 - **Evidence before assertion.** State results with the command and its output ("`pytest -q` → 384 passed in 6.1s"), never "should be fine".
 - **Never lower the bar to reach green.** No deleting tests, `@ts-ignore`/`noqa` sprees, assertions removed, thresholds edited down, stubs left. If a check is wrong, fix it in its own reviewed change with the reason.
 - **Coverage is a tripwire**, not a goal. Use a threshold (e.g. ≥ 90% line, ≥ 85% branch) to catch untested code; then read the untested code (`hunting-silent-failures`).
-- **Local CI first (`running-local-ci`, `using-local-tool-registry`).** Run all checks and cross-OS VM gates locally before pushing; conserve hosted GitHub Actions minutes as a standing rule unless overridden.
-- **Quiet verification by default.** Run test/build commands with quiet flags (`cargo test -q`, `pytest -q`, `npm test -s`) or via `scripts/verify.sh` so progress noise doesn't bloat turn context.
+- **Local CI first (`running-local-ci`, `using-local-tool-registry`).** Run all checks and cross-OS VM gates locally before pushing; conserve hosted CI minutes (e.g. GitHub Actions, GitLab CI) as a standing rule unless overridden.
+- **Quiet verification by default.** Run test/build commands with quiet flags (`cargo test -q`, `pytest -q`, `npm test -s`) or via a project verify script (`scripts/verify.sh` by convention) so progress noise doesn't bloat turn context.
 - **Counts are derived.** Don't hand-type "530 tests" in docs (`keeping-docs-in-sync`).
 - **Clean clone.** Suites must pass without optional generated outputs present.
 
@@ -46,7 +46,7 @@ Organize suites hierarchically (`tests/<tier>/` or runner markers/tags) so any t
 
 Prefer a script over an agent running tests and reading output. The script runs everything, writes details to files, and prints **one line**. The agent reads the line, and only on FAIL opens one small file.
 
-- **Contract:** `scripts/verify.sh` prints `PASS 31/31 9s` or `FAIL 2/31: <stages> -> <path>`; exit 0/1. PASS means done: do not inspect logs.
+- **Convention (`scripts/verify.sh` or project gate):** If adopting the composable gate script (`verify.sh.template`), print `PASS 31/31 9s` or `FAIL 2/31: <stages> -> <path>`; exit 0/1. PASS means done: do not inspect logs. Otherwise apply the same contract to the project's existing test command.
 - **Reports & result tree** (`target/verify/`, gitignored): `STATUS`, `summary.tsv` (`stage<TAB>tier<TAB>PASS|FAIL<TAB>secs`), `report.md`, `junit.xml`, and per-stage `status`, `fail.txt` (≤40 lines), `log`.
 - **Composable, hierarchical & cherry-picked selection:** `--quick` (lint+smoke+unit), `--tier <t1,t2>`, `--only <stage...>`, `--match <pattern>` (cherry-pick test case), `--failed`, `--list`, `--status`, `--report`.
 - **Auto-discovery:** new test files under `tests/<tier>/` or `tests/` become stages automatically.
@@ -71,7 +71,7 @@ When a stage fails, follow `references/TEST_TIERS_AND_TRIAGE.md`:
 set -euo pipefail
 pytest -q -rs            # -rs prints skip reasons
 ruff check . && mypy .   # or cargo clippy -- -D warnings
-./scripts/scan_secrets_and_paths.sh
+./scripts/scan_secrets_and_paths.sh  # or project secret/path check
 git diff --exit-code -- generated/   # regeneration produced no drift
 ```
 

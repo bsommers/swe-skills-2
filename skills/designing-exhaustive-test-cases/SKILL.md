@@ -24,7 +24,7 @@ During planning (`planning-with-contracts`) and before writing implementation co
 
 ## 2. Assign Every Case to a Suite Tier
 
-Map each planned test case to its target tier in `tests/<tier>/` (or runner markers) so `scripts/verify.sh` discovers and runs it automatically (`layered-verification-gates`):
+Map each planned test case to its target tier in `tests/<tier>/` (or runner markers) so your verification runner (`scripts/verify.sh` by convention, or `Makefile` / `justfile` / test runner) discovers and runs it automatically (`layered-verification-gates`):
 
 - **`smoke`**: feature registration, CLI `--help`/subcommand wiring, config boot sanity (<2 s).
 - **`unit`**: isolated pure logic, boundary partitions, and malformed-input negatives (<1 s each).
@@ -35,15 +35,15 @@ Map each planned test case to its target tier in `tests/<tier>/` (or runner mark
 
 ## 3. Execute RED → Build → GREEN → Post-Build Suite
 
-1. **Instantiate failing tests first (RED):** Write the test functions in `tests/<tier>/` before feature code. Run `scripts/verify.sh --only <stage>` (`pytest -q` / `cargo test -q`) and verify they fail for the missing behavior, not a test syntax or import error.
+1. **Instantiate failing tests first (RED):** Write the test functions in `tests/<tier>/` before feature code. Run your project's gate (e.g. `scripts/verify.sh --only <stage>`, `pytest -q`, or `cargo test -q`) and verify they fail for the missing behavior, not a test syntax or import error.
 2. **Build minimal implementation (GREEN):** Implement the contract until all new test cases pass.
-3. **Wire into post-build suite & CI:** Confirm new test files are auto-discovered or registered in `scripts/verify.sh` and CI so they run after every build (`--quick` pre-commit, `--tier` pre-merge, full `scripts/verify.sh` pre-release).
+3. **Wire into post-build suite & CI:** Confirm new test files are auto-discovered or registered in `scripts/verify.sh` (or your project's CI gate) so they run after every build (`--quick` pre-commit, `--tier` pre-merge, full gate pre-release).
 4. **Verify coverage & silent-failure gaps:** Run `test-coverage` on the new module (target ≥90% line, ≥85% branch, 100% of error paths) and probe uncovered branches with `hunting-silent-failures`.
 
 ## Common Mistakes
 
 - **Designing tests after coding:** Post-hoc tests mirror implementation bugs instead of the specification.
 - **Happy-path-only TDD:** Writing one trivial failing test while skipping boundary, negative, concurrency, and fault cases.
-- **Orphaned test files:** Writing tests in ad-hoc scripts outside `tests/<tier>/` that `scripts/verify.sh` and CI never run post-build.
+- **Orphaned test files:** Writing tests in ad-hoc scripts outside `tests/<tier>/` that `scripts/verify.sh` (or your test runner) and CI never run post-build.
 - **Testing mocks instead of seams:** Asserting mock calls instead of asserting outcomes against an in-memory fake (`designing-testable-seams`).
 - **Broad error assertions:** Checking `assert raises(Exception)` instead of asserting the specific typed error, code, and message.

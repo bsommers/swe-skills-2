@@ -54,7 +54,7 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `hardening-ci-workflows` | batch of CI/supply-chain hardening PRs: SHA pins verified against tags, least-privilege permissions, env-passed inputs, dependency policy gate, fmt-only-first landing |
 | `running-local-ci` | `gha-vm-runners` (`local-ci.sh` workflow mirror & disposable Ubuntu 24.04 KVM self-hosted runners for `cvm`, `OntoLogic`, `flowscope`); standing quota-conservation rule preventing WIP push-and-pray CI loops |
 | `using-local-tool-registry` | `~/src` ecosystem (`cvm` 13-backend sandbox & COW branch runner, `win-devvm` unattended Windows 11 KVM/Parallels VM with MSVC, `gha-vm-runners`, `fedora-vms`, `freebsd-kvm`, `flowscope`, `synth`, `eval`, `CLI-Anything`); centralized `scripts/tool-registry.py` scanner and lifecycle recommender |
-| `running-agents-in-cvm` | running unattended subagents in isolated `cvm` sandboxes (approvals skipped inside the sandbox by `cvm --agent`); locate via `command -v` or tool registry, copy-in/copy-out (`--dir`/`--out`), budget and network caps |
+| `running-agents-in-sandboxes` | running unattended subagents in isolated container/devcontainer/VM sandboxes (Docker, Podman, `devcontainer`, KVM/Apple VZ, and optional `cvm` wrapper); copy-in/copy-out workspace isolation, skip-approval flags strictly inside isolation, spend/network caps, host-side verify before merge |
 | `capturing-reusable-tooling` | standing operator rule to persist helpers invented during plan/build, reuse via a configurable remote repo index (`scripts/repo-index.py`, default owner in `docs/repo-index.defaults.json`) plus local `$SWE_SRC_ROOT` siblings, and promote general capabilities out of throwaway chat/`/tmp` paths |
 | `bounding-untrusted-resource-use` | image-header dimension DoS (multi-GB allocation from a tiny header); capped histories that broke `len()`-as-cursor consumers |
 | `controlling-processes-safely` | stop command signalling a PID from a stale lockfile; PID range validation and flock-based ownership proof with a real bystander-process test |
@@ -103,10 +103,10 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `reviewing-pr-hygiene` | PR-size and bundling heuristics from `writing-pull-requests`; external-contributor review practice (bundled five-feature PR, stale base, skipped gate) |
 | `committing-and-releasing-cleanly` | commit and release hygiene standards; `flowscope` dual-remote sync; existing release skills |
 | `adaptive-model-routing` | multi-tier model router benchmarks and subagent dispatch; token conservation benchmarks across pro, flash, flash_lite tiers |
-| `typesafe-ai` | vendored from TypeSafe AI's published skill (MIT; license kept at `skills/typesafe-ai/LICENSE`); live API docs at docs.typesafe.ai are the source of truth for request syntax and question types |
 
 ## Provenance notes
 
 - The engineering standards cited above were distilled into their transferable, substrate-agnostic core: numeric complexity budgets, dual-gate static checks, evidence-before-assertion, and portability lints.
 - A few third-party skill libraries were present in the source ecosystem (general process skills). They were used only to avoid duplication; no text was copied.
+- Vendor-specific companion pack `typesafe-ai` (vendored from TypeSafe AI's published skill, MIT license preserved at `companions/typesafe-ai/skills/typesafe-ai/LICENSE`) is housed under `companions/` and indexed in `companions.json` rather than the core general skill library.
 - Numbers quoted inside skills (e.g. 62 → 5 causes, 51 issues, 284k tokens) come from the source repos' own docs and are examples, not universal thresholds.

@@ -33,7 +33,11 @@ done
 
 # Pre-flight check
 if ! command -v gh >/dev/null 2>&1; then
-    echo "Error: GitHub CLI ('gh') is not installed. Install via: brew install gh (macOS) or see https://cli.github.com"
+    echo "Error: GitHub CLI ('gh') is not installed. Install via:"
+    echo "  macOS:   brew install gh"
+    echo "  Linux:   sudo apt install gh   (or: sudo dnf install gh)"
+    echo "  Windows: winget install --id GitHub.cli"
+    echo "  Docs:    https://cli.github.com"
     exit 1
 fi
 

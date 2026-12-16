@@ -79,6 +79,48 @@ class TestCompanionsFile(unittest.TestCase):
         bad["companions"][0]["detect"] = ["/etc/passwd"]
         self.assertTrue(any("detect" in e for e in self._check(bad)))
 
+    def test_bundled_local_companion_valid(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            pack = root / "companions" / "demo-pack" / "skills" / "demo-pack"
+            pack.mkdir(parents=True)
+            (pack / "SKILL.md").write_text("---\nname: demo-pack\ndescription: Use when testing.\n---\n", encoding="utf-8")
+            cfg = {
+                "schema": "swe-skills.companions/1",
+                "companions": [{
+                    "id": "demo-pack",
+                    "path": "companions/demo-pack/skills/demo-pack",
+                    "install": "scripts/install.sh --companion demo-pack",
+                    "detect": ["~/.claude/skills/demo-pack/SKILL.md"],
+                    "skills": ["demo-pack"],
+                    "triggers": ["demo-pack"],
+                    "summary": "demo bundled companion",
+                }],
+            }
+            (root / "companions.json").write_text(json.dumps(cfg), encoding="utf-8")
+            self.assertEqual(lint.check_companions(root), [])
+
+    def test_bundled_local_companion_rejects_traversal_and_missing_skill(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cfg = {
+                "schema": "swe-skills.companions/1",
+                "companions": [{
+                    "id": "bad-pack",
+                    "path": "companions/../escape",
+                    "install": "scripts/install.sh --companion bad-pack",
+                    "detect": ["~/.claude/skills/bad-pack/SKILL.md"],
+                    "skills": ["bad-pack"],
+                    "triggers": ["bad"],
+                    "summary": "bad",
+                }],
+            }
+            (root / "companions.json").write_text(json.dumps(cfg), encoding="utf-8")
+            self.assertTrue(any("path" in e for e in lint.check_companions(root)))
+            cfg["companions"][0]["path"] = "companions/missing-pack/skills/missing-pack"
+            (root / "companions.json").write_text(json.dumps(cfg), encoding="utf-8")
+            self.assertTrue(any("SKILL.md" in e for e in lint.check_companions(root)))
+
 
 class TestMatching(unittest.TestCase):
     c = DATA["companions"][0]
@@ -121,6 +163,13 @@ class TestInstallerCompanion(unittest.TestCase):
                            timeout=30)
         self.assertEqual(r.returncode, 0)
         self.assertIn("Not running it", r.stdout)
+
+    def test_non_tty_local_companion_prints_path_and_never_runs(self):
+        r, left = self._run("--companion", "typesafe-ai")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("companions/typesafe-ai/skills/typesafe-ai", r.stdout)
+        self.assertIn("Not running it", r.stdout)
+        self.assertEqual(left, [])
 
     def test_unknown_companion_fails(self):
         r, _ = self._run("--companion", "nope")

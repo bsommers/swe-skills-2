@@ -322,13 +322,15 @@ class GuardCase(unittest.TestCase):
 
     def test_chain_session_script_dry_run(self):
         cp = self.checkpoint(body="# Checkpoint\n**Status:** IN PROGRESS — needs resume\n")
-        r = subprocess.run(
-            ["bash", str(ROOT / "scripts" / "chain-session.sh"), "--agy", "--file", str(cp), "--dry-run"],
-            capture_output=True, text=True,
-        )
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("DRY: agy", r.stdout)
-        self.assertIn(str(cp), r.stdout)
+        canonical = ROOT / "skills" / "compacting-context-safely" / "scripts" / "chain-session.sh"
+        for target in (canonical, ROOT / "scripts" / "chain-session.sh"):
+            r = subprocess.run(
+                ["bash", str(target), "--agy", "--file", str(cp), "--dry-run"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("DRY: agy", r.stdout)
+            self.assertIn(str(cp), r.stdout)
 
 
 class LimitDetectionCase(unittest.TestCase):

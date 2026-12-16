@@ -12,11 +12,11 @@ A whole-repo review is five phases that end in one ranked, approvable plan. Find
 ## Setup (two commands)
 
 ```bash
-scripts/detect-harness.py            # which agent harness, subagents?, tier -> model names
-scripts/review-kickoff.py --goal "<one sentence>"   # creates docs/reviews/<date>/ with lens prompts
+${ROUTING_SKILL_DIR}/scripts/detect-harness.py      # which agent harness, subagents?, tier -> model names (`routing-work-across-harnesses`)
+${SKILL_DIR}/scripts/review-kickoff.py --goal "<one sentence>"   # creates docs/reviews/<date>/ with lens prompts
 ```
 
-Without the scripts, create `docs/reviews/<date>/` by hand: `baseline.md`, `prompts/NN-lens.md`, `results/`, `REVIEW.md`.
+Without the scripts, inspect the harness manually via `routing-work-across-harnesses` and create `docs/reviews/<date>/` by hand: `baseline.md`, `prompts/NN-lens.md`, `results/`, `REVIEW.md`.
 
 ## Phases
 

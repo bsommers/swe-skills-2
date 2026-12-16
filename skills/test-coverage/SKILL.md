@@ -11,9 +11,9 @@ Audits an existing test suite across **Windows, macOS, and Linux**, checks **tie
 
 ---
 
-## Agent Detection & Mode Tuning
+## Runtime & Tools
 
-Detect the active runtime environment. See `references/AGENT_TUNING.md` for tool selection and output conventions.
+Use your active harness's native file, search, and shell tools; see `routing-work-across-harnesses` for per-harness tool, argument, and subagent conventions. If no coverage tool is installed and installation is declined, fall back to `references/COVERAGE_TOOLS_MATRIX.md` and `${SKILL_DIR}/scripts/shell_function_reachability.sh`.
 
 ---
 
@@ -65,7 +65,7 @@ Run the language-specific tool across **Windows, macOS, and Linux** (`references
 - **Node/TS:** `vitest run --coverage` or `jest --coverage`
 - **Go:** `go test -coverprofile=coverage.out ./... && go tool cover -func=coverage.out`
 - **Rust:** `cargo llvm-cov --html` (cross-platform: Windows, macOS, Linux)
-- **Bash / bats-core:** Run `kcov` on Linux/macOS (`references/BASH_COVERAGE_NOTES.md`), and always run `scripts/shell_function_reachability.sh` (Linux, macOS, Windows Git Bash/WSL).
+- **Bash / bats-core:** Run `kcov` on Linux/macOS (`references/BASH_COVERAGE_NOTES.md`), and always run `${SKILL_DIR}/scripts/shell_function_reachability.sh` (manual fallback: `grep` defined shell functions against test files; works on Linux, macOS, Windows Git Bash/WSL).
 
 ---
 
@@ -89,7 +89,7 @@ Commit filled-in `templates/COVERAGE_REPORT_TEMPLATE.md` to the repo.
 3. **Diagnose Failing Tests:** When any tier fails, populate Section 5 of `templates/COVERAGE_REPORT_TEMPLATE.md`:
    - Cluster related failures by root mechanism (`clustering-failures-by-root-cause`).
    - Distinguish code bugs (default assumption, `debugging-across-layers`) from intentionally changed contracts (`designing-testable-seams`). Never weaken assertions or add sleeps (`engineering-for-determinism`).
-   - Provide the exact fix location and cherry-pick command (`scripts/verify.sh --only <stage> --match <test>`).
+   - Provide the exact fix location and cherry-pick command (e.g. `scripts/verify.sh --only <stage> --match <test>` or the project's test runner command).
 
 ---
 

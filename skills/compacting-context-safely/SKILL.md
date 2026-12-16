@@ -31,7 +31,7 @@ Compaction and clearing are lossy: unwritten conversation state is lost. **Write
 
 Enforce a **dual trigger** (hooks + natural-boundary self-checks; details in `references/cadence-and-hooks.md`):
 
-1. **Install hooks:** Check `python3 scripts/hooks/context_guard.py report`. If `missing`, run `install-hooks.py` (`--claude`, `--agy`, `--grok`/`--grok-user`, `--cursor`/`--cursor-user`, `--git`).
+1. **Install hooks (optional, requires a `swe-skills` checkout):** Check `python3 ${SWE_SKILLS_ROOT}/scripts/hooks/context_guard.py report`. If `missing`, run `${SWE_SKILLS_ROOT}/scripts/hooks/install-hooks.py` (`--claude`, `--agy`, `--grok`/`--grok-user`, `--cursor`/`--cursor-user`, `--git`). If hooks are unavailable (standalone skill install), rely on natural-boundary self-checks below.
 2. **Automated cadence:** Hooks nudge on turns/steps/window/idle thresholds in Claude, `agy`, and Agents Window. In Grok Build TUI (`UserPromptSubmit` discards allow stdout), rely on natural-boundary self-checks, `context_guard.py report`, and `/context` or `/session-info`.
 3. **Natural boundaries:** Refresh `docs/CHECKPOINT.md` and shrink after phases/commits/releases, domain switches (Planning → Build → Review), or 2+ dead ends.
 
@@ -52,9 +52,9 @@ Enforce a **dual trigger** (hooks + natural-boundary self-checks; details in `re
 
 - **Claude Code:**
   - `/compact keep: goal, user decisions, files changed, failing test X, next step; checkpoint at docs/CHECKPOINT.md`.
-  - `/clear` (or `scripts/chain-session.sh --claude`) with checkpoint on disk; `SessionStart` injects it.
-- **Antigravity (`agy`):** Never suggest `/compact`. Write `docs/CHECKPOINT.md` / `docs/HANDOFF.md`, then `/exit` (`Ctrl+D`), New Chat, spawn `self`, or run `scripts/chain-session.sh --agy`.
-- **Grok Build TUI (`grok` / `cursor-agent` 2.0+):** Write `docs/CHECKPOINT.md` first (`PreCompact` is observe-only; compaction skips `SessionStart`), then run `/compact` (same task), `/new` / `/clear` (`SessionStart` injects via `systemMessage`), or `scripts/chain-session.sh --grok`. Check usage with `/context` or `/session-info`.
+  - `/clear` (or `${SKILL_DIR}/scripts/chain-session.sh --claude`, or start a fresh CLI session manually) with checkpoint on disk; `SessionStart` injects it.
+- **Antigravity (`agy`):** Never suggest `/compact`. Write `docs/CHECKPOINT.md` / `docs/HANDOFF.md`, then `/exit` (`Ctrl+D`), New Chat, spawn `self`, or run `${SKILL_DIR}/scripts/chain-session.sh --agy`.
+- **Grok Build TUI (`grok` / `cursor-agent` 2.0+):** Write `docs/CHECKPOINT.md` first (`PreCompact` is observe-only; compaction skips `SessionStart`), then run `/compact` (same task), `/new` / `/clear` (`SessionStart` injects via `systemMessage`), or `${SKILL_DIR}/scripts/chain-session.sh --grok`. Check usage with `/context` or `/session-info`.
 - **Cursor Agents Window (desktop):** Never suggest `/compact`. Write `docs/CHECKPOINT.md`, then open **New Chat** (`sessionStart` injects it).
 - Give the **exact harness shrink action** when you cannot reset directly.
 

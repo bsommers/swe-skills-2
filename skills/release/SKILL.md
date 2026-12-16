@@ -9,9 +9,9 @@ An automated, intelligent release workflow skill that calculates Semantic Versio
 
 ---
 
-## Agent Detection & Mode Tuning
+## Runtime & Tools
 
-Detect the active runtime environment. See `references/AGENT_TUNING.md` for tool selection and output conventions.
+Use your active harness's native file, search, and shell tools; see `routing-work-across-harnesses` for per-harness tool, argument, and subagent conventions.
 
 ---
 
@@ -150,19 +150,19 @@ fi
 
 ## Step 6: Helper Script Execution
 
-For automated release execution, agents and users can run the companion script:
+For automated release execution, agents and users can run the bundled script (manual fallback: execute Steps 1–5 above directly via `git log`, `CHANGELOG.md`, `git tag -a`, and `git push`):
 The script asks before pushing when it has a terminal, and skips the push (printing the commands) when it does not. `--yes` pushes without asking, so an agent passes it only after the user has confirmed the push. Run `--dry-run` first.
 
 ```bash
 # Run automated release helper
-./skills/release/scripts/release.sh
+${SKILL_DIR}/scripts/release.sh
 
 # Or with specific bump override:
-./skills/release/scripts/release.sh --minor
-./skills/release/scripts/release.sh --patch
-./skills/release/scripts/release.sh --major
-./skills/release/scripts/release.sh --dry-run
-./skills/release/scripts/release.sh --yes    # push without prompting (after user confirmation)
+${SKILL_DIR}/scripts/release.sh --minor
+${SKILL_DIR}/scripts/release.sh --patch
+${SKILL_DIR}/scripts/release.sh --major
+${SKILL_DIR}/scripts/release.sh --dry-run
+${SKILL_DIR}/scripts/release.sh --yes    # push without prompting (after user confirmation)
 ```
 
 ---

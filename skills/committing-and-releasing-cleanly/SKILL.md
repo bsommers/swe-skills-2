@@ -19,9 +19,9 @@ Commits are the unit of review and rollback. Keep them **atomic, verified, and e
 
 ## Branch and PR
 
-- Default to git with GitHub as the remote; use `gh` for PRs, checks (`gh pr checks`), and releases.
+- Default to git with GitHub as the remote (`gh` for PRs, `gh pr checks`, and releases); on other hosts, use the repo's forge CLI (`glab`, `tea`).
 - Work on `feature/…`, `fix/…`, `refactor/…`; `main` stays green.
-- **Conserve GitHub Actions CI minutes (`running-local-ci`):** Run the full verification suite and any cross-OS VM checks locally (`using-local-tool-registry`) before pushing. Push once per verified milestone or PR; never push WIP or unverified commits unless explicitly overridden by the user.
+- **Conserve hosted CI minutes (`running-local-ci`):** Run the full verification suite and any cross-OS VM checks locally (`using-local-tool-registry`) before pushing. Push once per verified milestone or PR; never push WIP or unverified commits unless explicitly overridden by the user.
 - PR description: summary, why, how verified (commands + results), risks, follow-ups. For grouping issues into PRs and the full template, load `writing-pull-requests`.
 - Squash or merge per project convention; delete merged branches.
 
@@ -29,7 +29,7 @@ Commits are the unit of review and rollback. Keep them **atomic, verified, and e
 
 1. Pre-release gate: full suite, clean-clone run, security scan, docs check.
 2. Choose the semver bump from the change list: breaking → major, feature → minor, fix → patch.
-3. Update changelog and version; tag; publish (`gh release create <tag> --notes-file <changelog-excerpt>`).
+3. Update changelog and version; tag; publish (`gh release create <tag> --notes-file <changelog-excerpt>`, or forge equivalent).
 4. Multiple remotes (authoritative + org mirror): sync **both** with the project's sync script and verify.
 
 ## Ask before you act

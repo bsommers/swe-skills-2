@@ -126,17 +126,17 @@ The shortcut words live in one table, in [`skills/eng/SKILL.md`](skills/eng/SKIL
 
 ---
 
-## Skills (87)
+## Skills (86)
 
 | Group | Skills |
 |---|---|
 | <img src="docs/assets/icons/icon-entry.svg" width="20" height="20" align="absmiddle" alt="" /> **Entry** | `using-swe-skills` · `eng` · `getting-started` |
 | <img src="docs/assets/icons/icon-plan.svg" width="20" height="20" align="absmiddle" alt="" /> **Frame & plan** | `right-sizing-process` · `writing-intent-briefs` · `planning-with-contracts` · `designing-exhaustive-test-cases` · `sizing-limits-from-measurement` · `token-finops` · `choosing-tools-and-substrates` · `using-local-tool-registry` · `capturing-reusable-tooling` · `adaptive-model-routing` |
 | <img src="docs/assets/icons/icon-arch.svg" width="20" height="20" align="absmiddle" alt="" /> **Architecture** | `architecture-best-practices` · `machine-readable-architecture` · `designing-layered-pipelines` · `designing-plugin-contracts` · `designing-uniform-surfaces` · `designing-testable-seams` · `evolving-schemas-and-contracts` · `defending-architecture-decisions` · `managing-complexity-budgets` · `designing-data-pipelines` · `code-architecture-review` · `api-contract-audit` · `refactor-execute` |
-| <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **AI systems** | `building-unattended-agent-loops` · `grounding-ai-outputs` · `typesafe-ai` |
+| <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **AI systems** | `building-unattended-agent-loops` · `grounding-ai-outputs` |
 | <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **Build & security** | `scaffolding-new-projects` · `establishing-github-hygiene` · `curating-github-repos` · `building-small-cli-tools` · `building-installers-and-onboarding` · `building-code-generators` · `live-ui-feedback` · `parsing-untrusted-text-robustly` · `hardening-trust-boundaries` · `hardening-ci-workflows` · `running-local-ci` · `bounding-untrusted-resource-use` · `controlling-processes-safely` · `keeping-event-loops-responsive` · `security-best-practices` · `reviewing-code-security` · `auditing-egress-and-telemetry` · `auditing-privilege-and-writes` · `vetting-unfamiliar-repos` · `engineering-for-determinism` · `nix-environments` |
 | <img src="docs/assets/icons/icon-verify.svg" width="20" height="20" align="absmiddle" alt="" /> **Verify & measure** | `layered-verification-gates` · `driving-browsers-for-qa` · `hunting-silent-failures` · `hunting-cross-pipeline-desync` · `debugging-across-layers` · `clustering-failures-by-root-cause` · `building-trustworthy-benchmarks` · `making-verifiable-claims` · `test-coverage` · `dependency-audit` · `producing-sboms` |
-| <img src="docs/assets/icons/icon-sustain.svg" width="20" height="20" align="absmiddle" alt="" /> **Collaborate, docs & sustain** | `orchestrating-subagents` · `running-agents-in-cvm` · `running-multi-lens-audits` · `reviewing-repo-health` · `auditing-doc-alignment` · `planning-grade-a-uplift` · `routing-work-across-harnesses` · `supervising-autonomous-sessions` · `handing-off-sessions` · `compacting-context-safely` · `writing-agent-context-files` · `writing-user-guides` · `rendering-graphic-examples` · `showcasing-graphics-in-docs` · `designing-logos-and-icons` · `building-github-pages-sites` · `keeping-docs-in-sync` · `keeping-repos-portable` · `drafting-issue-reports` · `writing-pull-requests` · `pr-review` · `reviewing-pr-hygiene` · `github-issues-script` · `committing-and-releasing-cleanly` · `release` · `building-release-binaries` |
+| <img src="docs/assets/icons/icon-sustain.svg" width="20" height="20" align="absmiddle" alt="" /> **Collaborate, docs & sustain** | `orchestrating-subagents` · `running-agents-in-sandboxes` · `running-multi-lens-audits` · `reviewing-repo-health` · `auditing-doc-alignment` · `planning-grade-a-uplift` · `routing-work-across-harnesses` · `supervising-autonomous-sessions` · `handing-off-sessions` · `compacting-context-safely` · `writing-agent-context-files` · `writing-user-guides` · `rendering-graphic-examples` · `showcasing-graphics-in-docs` · `designing-logos-and-icons` · `building-github-pages-sites` · `keeping-docs-in-sync` · `keeping-repos-portable` · `drafting-issue-reports` · `writing-pull-requests` · `pr-review` · `reviewing-pr-hygiene` · `github-issues-script` · `committing-and-releasing-cleanly` · `release` · `building-release-binaries` |
 
 These complement general process skills (brainstorming, TDD, systematic debugging, code review) rather than replace them.
 
@@ -157,7 +157,7 @@ scripts/install.sh --all              # symlinks into all user-level locations
 | **Cursor** | `~/.cursor/skills/<skill>` (Cursor Agent Skills) | project-level: `scripts/install.sh --project <dir>` also adds `.cursor/rules/swe-skills.mdc` |
 | **Others** (Codex, Copilot CLI, Gemini CLI) | `~/.agents/skills/<skill>` | `scripts/install.sh --agents` |
 
-Optional companion packs (listed in `companions.json`, e.g. `security-skills`) are never installed automatically: `scripts/install.sh --companion security-skills` shows the pinned install command and runs it only after you type `y` on a terminal.
+Optional companion packs (listed in `companions.json`, e.g. `security-skills`, `typesafe-ai`) are never installed automatically: `scripts/install.sh --companion <id>` shows the pinned/bundled install command and runs it only after you type `y` on a terminal.
 
 Per project: `scripts/install.sh --project /path/to/repo` installs into `.claude/skills`, `.agents/skills`, `.cursor/skills` and adds the thin Cursor rule. Use `--copy` for standalone copies, `--uninstall` to remove, `--force` to replace same-named entries.
 
@@ -180,7 +180,8 @@ See [docs/HOOKS.md](docs/HOOKS.md), [How-To Recipe 5](docs/how-to.md#recipe-5-em
 ## Repository layout
 
 ```
-skills/<name>/SKILL.md        the 87 skills (single source of truth)
+skills/<name>/SKILL.md        the 86 skills (single source of truth)
+companions/                   optional vendor/companion skill packs (e.g. typesafe-ai)
 assets/logo.{svg,png}         square 512x512 plugin/brand icon (referenced by plugin.json)
 plugin.json                   Antigravity plugin manifest
 .claude-plugin/               Claude Code plugin + marketplace manifests
@@ -222,7 +223,7 @@ Authoring rules: description starts with "Use when…" and states triggers only 
 
 ## Status
 
-v0.20.0 (87 skills). Skills are evidence-derived and verified against multi-agent test scenarios; [docs/TESTING.md](docs/TESTING.md) lists the scenarios to run.
+v0.20.0 (86 skills). Skills are evidence-derived and verified against multi-agent test scenarios; [docs/TESTING.md](docs/TESTING.md) lists the scenarios to run.
 
 ---
 

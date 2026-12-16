@@ -60,7 +60,7 @@ depends: [other-repo, another]         # optional; names of repos this one waits
 3. Update the checkpoint as you go.
 4. **Chaining across sessions (`Checkpoint → shrink → Handoff → fresh session`):**
    - Write `docs/CHECKPOINT.md` with `**Status:** IN PROGRESS — needs resume`, apply the harness shrink (Claude `/compact keep: ...` then `/clear`; `agy` exit/New Chat; Grok Build TUI `/compact` or `/new`; Agents Window New Chat), write or refresh `docs/HANDOFF.md` with findings and the exact next command.
-   - `SessionStart` (`context_guard.py`) injects the newest checkpoint/handoff, or run `scripts/chain-session.sh` until `**Status:** COMPLETE`.
+   - `SessionStart` (`context_guard.py`) injects the newest checkpoint/handoff, or run `${COMPACT_SKILL_DIR}/scripts/chain-session.sh` (`compacting-context-safely`; manual fallback: launch a new CLI session pointing at `docs/HANDOFF.md`) until `**Status:** COMPLETE`.
 
 ## Journals
 

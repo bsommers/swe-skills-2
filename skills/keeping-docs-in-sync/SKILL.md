@@ -20,7 +20,7 @@ Docs, visual diagrams, and showcase pages drift silently and then mislead agents
    | Prerequisites, install, or bootstrap steps | `docs/GETTING_STARTED.md`, `README.md` `## Getting Started`, `docs/running.md` (`getting-started`) |
    | Behavior or workflow | `docs/how-to.md`, `docs/architecture.md`, `docs/purpose.md`, `CHANGELOG.md` |
    | Module boundary or subsystem | `docs/architecture.md`, rendered SVG/PNG diagrams (`rendering-graphic-examples`), agent context file (`writing-agent-context-files`) |
-   | Skill / capability added or removed | `using-swe-skills`, `eng`, `README.md`, `docs/purpose.md`, `docs/architecture.md`, `docs/running.md`, `docs/usermanual/`, `docs/index.html` (`building-github-pages-sites`), `scripts/render-graphics.py` |
+   | Skill / capability added or removed | `using-swe-skills`, `eng`, `README.md`, `docs/purpose.md`, `docs/architecture.md`, `docs/running.md`, `docs/usermanual/`, `docs/index.html` (`building-github-pages-sites`), project render script (e.g. `scripts/render-graphics.py`) |
    | Test/count/corpus size | Every file quoting the count — or regenerate from the source of truth |
 3. **Derive counts & re-render visuals.** Generate capability counts, test totals, and SVG/PNG visual badges (`rendering-graphic-examples`, `showcasing-graphics-in-docs`, `designing-logos-and-icons`) from scripts so banners and diagrams never lag behind the codebase.
 4. **Changelog per commit,** reverse-chronological: Added / Changed / Fixed, plus the verification you ran (command → result).
@@ -42,5 +42,5 @@ Current-version strings drift across badges, headers, manifests, `README.md`, an
 
 - "Docs later" — later never has the context.
 - Updating `README.md` while `docs/purpose.md`, `docs/architecture.md`, `docs/running.md`, or `docs/index.html` still quote stale skill counts or versions.
-- Forgetting to re-run `scripts/render-graphics.py` when counts or architecture tiers change.
+- Forgetting to re-run the project's diagram/graphics render script (e.g. `scripts/render-graphics.py`) when counts or architecture tiers change.
 - Claiming coverage or grades the last scan didn't show.

@@ -9,14 +9,9 @@ A multi-ecosystem package security and dependency auditor that scans for known C
 
 ---
 
-## Agent Detection & Mode Tuning
+## Runtime & Tools
 
-| Agent / Environment | Audit Mechanism |
-| :--- | :--- |
-| **Antigravity (`agy`)** | Runs ecosystem scanners via `run_command`, analyzes lockfiles with `view_file`, and generates interactive security reports (`write_to_file` with `ArtifactMetadata`). |
-| **Claude Code** | Parses `$ARGUMENTS` (e.g. `/dependency-audit`, `/dependency-audit --fix`), runs security CLI tools in Bash, and generates remediation scripts. |
-| **Cursor (Composer / Agent)** | Scans manifests (`package.json`, `requirements.txt`, `Cargo.toml`), helping update version bounds directly in editor. |
-| **Universal AI Agents** | Standard lockfile inspection and cross-referencing against OSV/NVD vulnerability databases. |
+Use your active harness's native file, search, and shell tools; see `routing-work-across-harnesses` for per-harness tool, argument, and subagent conventions.
 
 ---
 
