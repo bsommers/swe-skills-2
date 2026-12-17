@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `building-github-pages-sites`: HUD multi-skin theme selector pattern — `references/hud-style-selector.md` + portable `references/style-selector.js` (`data-skin`, FOUC guard, `localStorage`, `site-skin-change`); wired into the skill body, template, and TESTING pressure row.
+
 ### Changed
 - **Skill generalization & portability overhaul (Items 1–6):**
   - Co-located skill helper scripts (`doc-claims.py`, `detect-harness.py`, `review-kickoff.py`, `setup_repo_protections.sh`, `tool-registry.py`, `repo-index.py`, `chain-session.sh`) into their owning `skills/<name>/scripts/` directories with backwards-compatible forwarding shims in `scripts/`, `${SKILL_DIR}` / `${SWE_SKILLS_ROOT}` references with pure-manual fallbacks, and convention-framed `scripts/verify.sh` references.
