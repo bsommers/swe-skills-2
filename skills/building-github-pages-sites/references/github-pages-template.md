@@ -15,8 +15,11 @@ Because GitHub Pages serves `docs/` as the site root (`https://<owner>.github.io
 
 ## 2. CSS Futuristic Black + Light-Blue Neon Grid Background
 
+For multiple looks, put the same tokens under `html[data-skin="…"]` and mount the HUD selector (`hud-style-selector.md`, `style-selector.js`) in the header.
+
 ```css
-:root {
+:root,
+html[data-skin="neon"] {
   --bg-void: #050811;
   --bg-panel: rgba(11, 20, 40, 0.88);
   --neon-cyan: #00e5ff;
