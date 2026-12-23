@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Skill `preparing-full-releases` (`references/workstream-prompts.md`, `references/sensitivity-audit-checklist.md`) and `/eng prep-release`, `full-release` shortcuts orchestrating a 3-wave, 6-workstream parallel-subagent full-release campaign (codebase/boundary map, full-repo sensitivity/secrets/hardcoded-path remediation plan, comprehensive user manual and system/architecture rationale docs using `https://github.com/bsommers/diagrams-as-code`, changelog/roadmap/README link refresh, and full test-suite driver execution with linked `docs/TEST_RESULTS.md`); wired into `--profile ship`, docs (`87` skills), `docs/index.html`, and tests.
+
 ### Changed
+- Updated `rendering-graphic-examples`, `writing-user-guides`, `test-coverage`, `release`, and `keeping-repos-portable` to integrate `https://github.com/bsommers/diagrams-as-code` for user and architecture diagrams, architecture/rationale documentation, full-repo sensitivity/path sweeps, test-driver updates with `README.md`-linked `docs/TEST_RESULTS.md`, and handoff to `preparing-full-releases`.
 - **Skill generalization & portability overhaul (Items 1–6):**
   - Co-located skill helper scripts (`doc-claims.py`, `detect-harness.py`, `review-kickoff.py`, `setup_repo_protections.sh`, `tool-registry.py`, `repo-index.py`, `chain-session.sh`) into their owning `skills/<name>/scripts/` directories with backwards-compatible forwarding shims in `scripts/`, `${SKILL_DIR}` / `${SWE_SKILLS_ROOT}` references with pure-manual fallbacks, and convention-framed `scripts/verify.sh` references.
   - Moved single-vendor `typesafe-ai` out of core `skills/` (`87` → `86` core skills) into bundled optional companion pack `companions/typesafe-ai` (`companions.json`, `scripts/install.sh --companion typesafe-ai`, `scripts/lint-skills.py`).

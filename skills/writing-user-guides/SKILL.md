@@ -12,14 +12,14 @@ A README gives a quick orientation, but users and agents need a complete, synchr
 ## Core Rules
 
 1. **Maintain the complete documentation suite in `docs/` + root `README.md`.**
-   - **Root `README.md`:** Hero banner/logo (`designing-logos-and-icons`), concise purpose, visual showcase preview (`showcasing-graphics-in-docs`), `## Getting Started` quickstart commands, link to the accompanying GitHub Pages showcase (`building-github-pages-sites`), and navigation table to `docs/`.
+   - **Root `README.md`:** Hero banner/logo (`designing-logos-and-icons`), concise purpose, visual showcase preview (`showcasing-graphics-in-docs`), `## Getting Started` quickstart commands, link to the accompanying GitHub Pages showcase (`building-github-pages-sites`), and navigation table to `docs/`, `ROADMAP.md`, `CHANGELOG.md`, and `docs/TEST_RESULTS.md` (`preparing-full-releases`).
    - **`docs/README.md`:** Central navigational index and recommended reading order.
    - **`docs/GETTING_STARTED.md` (or `docs/usermanual/01-getting-started.md`):** Canonical post-clone onboarding document consumed by `getting-started`, linked directly from `README.md`.
    - **`docs/purpose.md`:** Problem statement, core tenets, threat model, and empirical provenance.
-   - **`docs/architecture.md`:** High-level layered architecture, subsystem deep-dives, lifecycle hooks, and visual models (`rendering-graphic-examples`).
+   - **`docs/architecture.md`:** High-level layered architecture, subsystem deep-dives, lifecycle hooks, design rationale / ADRs (`defending-architecture-decisions`), and visual models generated via `diagrams-as-code` (`https://github.com/bsommers/diagrams-as-code`, `rendering-graphic-examples`).
    - **`docs/running.md` (Using & Configuration):** Prerequisites, installation targets, profile-based surfacing, CLI reference, environment variables, and exit codes.
    - **`docs/how-to.md`:** Copy-pasteable operational recipes accompanied by rendered SVG/PNG workflow diagrams (`rendering-graphic-examples`).
-   - **`docs/usermanual/` (or `docs/user-guide/`):** Multi-chapter reference manual (`01-getting-started.md` through `07-troubleshooting-and-faq.md`) with `README.md` entry point and `[← Back to Project README](../../README.md)` backlink.
+   - **`docs/usermanual/` (or `docs/user-guide/`):** Multi-chapter reference manual (`01-getting-started.md` through `07-troubleshooting-and-faq.md`) with `README.md` entry point, `[← Back to Project README](../../README.md)` backlink, and diagrams built with `diagrams-as-code` (`https://github.com/bsommers/diagrams-as-code`).
 2. **Required structural sections across the guide:**
    - **Table of Contents:** Anchor links to every section or chapter.
    - **Getting Started & Bootstrap Workflow:** Emit the 5-part `getting-started` contract (`skills/getting-started/references/getting-started-doc-contract.md`): **Prerequisites** (with version-check commands), **Setup & Install** (`--local`, `--global`, `--prefix` or local venv/devShell), **Verify Installation** (expected green output), **First Run** (minimal working command), and **Next Steps & Troubleshooting** (`building-installers-and-onboarding`).

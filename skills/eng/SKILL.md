@@ -31,6 +31,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `coverage` | `hunting-silent-failures` |
 | `desync`, `parity` | `hunting-cross-pipeline-desync` |
 | `commit` | `committing-and-releasing-cleanly` |
+| `prep-release`, `full-release` | `preparing-full-releases` |
 | `pr` | `writing-pull-requests` |
 | `issues` | `drafting-issue-reports` |
 | `plan` | `planning-with-contracts` |
