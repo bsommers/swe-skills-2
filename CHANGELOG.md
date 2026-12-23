@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-22
+
 ### Added
 - Skill `preparing-full-releases` (`references/workstream-prompts.md`, `references/sensitivity-audit-checklist.md`) and `/eng prep-release`, `full-release` shortcuts orchestrating a 3-wave, 6-workstream parallel-subagent full-release campaign (codebase/boundary map, full-repo sensitivity/secrets/hardcoded-path remediation plan, comprehensive user manual and system/architecture rationale docs using `https://github.com/bsommers/diagrams-as-code`, changelog/roadmap/README link refresh, and full test-suite driver execution with linked `docs/TEST_RESULTS.md`); wired into `--profile ship`, docs (`87` skills), `docs/index.html`, and tests.
 
