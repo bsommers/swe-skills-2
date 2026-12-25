@@ -11,9 +11,10 @@ Code recipes and architecture prose are faster to verify when paired with render
 
 ## Core Rules
 
-1. **Deterministic project generator script (e.g. `scripts/render-graphics.py` or `.sh`, or manual SVG + rasterizer fallback).**
+1. **Deterministic project generator script (or `diagrams-as-code`).**
+   - For user documentation and system/architectural diagrams (including `preparing-full-releases` Workstreams 3 & 4), prefer **`diagrams-as-code`** (`https://github.com/bsommers/diagrams-as-code`) when available locally (`$SWE_SRC_ROOT` / `using-local-tool-registry`) or after user-confirmed clone/install.
+   - Otherwise, keep a single deterministic generator script (e.g. `scripts/render-graphics.py` or `.sh`, or manual SVG + rasterizer fallback) that emits `.svg` files into `docs/assets/` (and `docs/assets/examples/`) and rasterizes matching `.png` files.
    - Never hand-draw one-off binary images that cannot be updated when counts, flags, or module names change.
-   - Keep a single generator script that emits `.svg` files into `docs/assets/` (and `docs/assets/examples/`) and rasterizes matching `.png` files.
 2. **Dual-format output (`.svg` + `.png`).**
    - **SVG (`.svg`):** Primary format for Markdown, `README.md`, and web pages (`building-github-pages-sites`). Crisp at any DPI and diffable in git.
    - **PNG (`.png`):** Required alongside SVGs for OpenGraph social previews, PDF/LaTeX exports, and Markdown renderers that strip `<style>` or `<filter>` tags.

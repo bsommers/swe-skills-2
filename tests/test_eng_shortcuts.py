@@ -78,6 +78,23 @@ class TestSweShortcuts(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertIn("curating-github-repos", proc.stdout)
 
+    def test_preparing_full_releases_skill_shortcuts_and_ship_profile(self):
+        for rel in (
+            "skills/preparing-full-releases/SKILL.md",
+            "skills/preparing-full-releases/references/workstream-prompts.md",
+            "skills/preparing-full-releases/references/sensitivity-audit-checklist.md",
+        ):
+            self.assertTrue((ROOT / rel).is_file(), f"Missing {rel}")
+        eng_text = (ROOT / "skills/eng/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("| `prep-release`, `full-release` | `preparing-full-releases` |", eng_text)
+        with tempfile.TemporaryDirectory() as home:
+            proc = subprocess.run(
+                ["bash", str(ROOT / "scripts/install.sh"), "--profile", "ship", "--dry-run", "--agents"],
+                capture_output=True, text=True, env={"HOME": home, "PATH": "/usr/bin:/bin"},
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("preparing-full-releases", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

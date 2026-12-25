@@ -81,3 +81,12 @@ def assert_valid_svg_and_png(svg_path: Path, png_path: Path) -> None:
     data = png_path.read_bytes()
     assert data.startswith(PNG_MAGIC) and len(data) > 512, f"Invalid PNG: {png_path}"
 ```
+
+## 4. `diagrams-as-code` Integration (User & Architecture Diagrams)
+
+For user-manual and system/architecture diagrams (e.g., `preparing-full-releases` Workstreams 3 & 4), prefer [`https://github.com/bsommers/diagrams-as-code`](https://github.com/bsommers/diagrams-as-code):
+
+1. Check for a local checkout first via `using-local-tool-registry` or `$SWE_SRC_ROOT/diagrams-as-code` (do not hardcode home paths).
+2. If absent, ask the user before cloning or installing from `https://github.com/bsommers/diagrams-as-code`; fall back to a local deterministic Python/shell SVG+PNG generator script when offline or declined.
+3. Commit the diagram-as-code source definitions alongside generated `.svg` and `.png` outputs so diagrams stay diffable and reproducible.
+4. Run the same XML well-formedness and PNG header checks (Section 3) on every emitted asset.
