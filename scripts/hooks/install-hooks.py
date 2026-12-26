@@ -32,10 +32,11 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 GUARD = ROOT / "scripts" / "hooks" / "context_guard.py"
 ROUTER = ROOT / "scripts" / "hooks" / "model_router.py"
 GIT_GUARD = ROOT / "scripts" / "hooks" / "git_pre_commit.py"
-MARK = "context_guard.py"
-ROUTER_MARK = "model_router.py"
+# our entries are recognised by the full script path, never by file name alone
+MARK = str(GUARD)
+ROUTER_MARK = str(ROUTER)
 LOOP_GUARD = ROOT / "scripts" / "hooks" / "loop_guard.py"
-LOOP_MARK = "loop_guard.py"
+LOOP_MARK = str(LOOP_GUARD)
 CONTEXT_MARKS = (MARK, ROUTER_MARK)
 ALL_MARKS = (MARK, ROUTER_MARK, LOOP_MARK)
 AGY_HOOKS = ROOT / "hooks.json"
@@ -129,15 +130,20 @@ def loop_hooks(harness, runner="uv run --no-project"):
     return hooks
 
 
+def is_ours(hook, marks):
+    command = f"{hook.get('command', '')} "
+    return any(f" {form} " in command for m in marks for form in (m, shlex.quote(m)))
+
+
 def strip_cursor_ours(entries, marks=CONTEXT_MARKS):
-    return [e for e in (entries or []) if not any(m in str(e.get("command", "")) for m in marks)]
+    return [e for e in (entries or []) if not is_ours(e, marks)]
 
 
 def strip_ours(groups, marks=CONTEXT_MARKS):
     """Drop only the groups this installer added; leave the user's own hooks alone."""
     kept = []
     for g in groups:
-        hooks = [h for h in g.get("hooks", []) if not any(m in str(h.get("command", "")) for m in marks)]
+        hooks = [h for h in g.get("hooks", []) if not is_ours(h, marks)]
         if hooks:
             kept.append({**g, "hooks": hooks})
         elif not g.get("hooks"):

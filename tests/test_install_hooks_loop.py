@@ -16,7 +16,7 @@ FLAGS = {"--claude": ".claude/settings.json", "--codex": ".codex/hooks.json",
 FOREIGN = {"hooks": [{"type": "command", "command": "echo notify"}]}
 
 
-class LoopInstallerCase(unittest.TestCase):
+class InstallerBase(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -39,6 +39,8 @@ class LoopInstallerCase(unittest.TestCase):
     def count(self, rel, mark="loop_guard.py"):
         return (self.proj / rel).read_text(encoding="utf-8").count(mark)
 
+
+class LoopInstallerCase(InstallerBase):
     def test_add_idempotent_and_uninstall_per_harness(self):
         expected = {"--claude": 3, "--codex": 3, "--grok": 2, "--cursor": 2}
         for flag, rel in FLAGS.items():
@@ -129,6 +131,25 @@ class LoopInstallerCase(unittest.TestCase):
         self.assertEqual(sorted(self.load(rel)), ["context-guard"])
         self.install("--agy", "--uninstall", script=script)
         self.assertFalse((self.proj / rel).exists())
+
+
+class OwnEntryCase(InstallerBase):
+    def check(self, script, *args):
+        rel = FLAGS["--claude"]
+        path = self.proj / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        mine = {"hooks": [{"type": "command", "command": f"python3 /me/{script} stop"}]}
+        path.write_text(json.dumps({"hooks": {"Stop": [mine]}}), encoding="utf-8")
+        self.install(*args, "--claude")
+        self.assertEqual(self.load(rel)["hooks"]["Stop"][0], mine)
+        self.install(*args, "--claude", "--uninstall")
+        self.assertEqual(self.load(rel)["hooks"], {"Stop": [mine]})
+
+    def test_similar_loop_guard_name_survives(self):
+        self.check("agent_loop_guard.py", "--loop")
+
+    def test_similar_context_guard_name_survives(self):
+        self.check("my_context_guard.py")
 
 
 if __name__ == "__main__":
