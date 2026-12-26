@@ -14,9 +14,9 @@ A review-and-QA swarm is a fixed cast working one codebase at once: adversarial 
 1. **Baseline first.** Update, build, install and run the full gate before any agent starts, and record the result. Note which tiers of the gate hold no tests: an empty tier passes silently.
 2. **Write one shared brief** as a file every agent reads first (`references/shared-brief.md`): orientation, shared directory, finding format, write scopes, safety rules for running the product, where builds run, test rules, reporting. Role prompts stay short and point at it.
 3. **Create the shared directory** outside the repo: `roster` (one agent name per line), `findings/<agent>.md`, `inbox/<agent>.md`, `work/<agent>/`, `done/<agent>`.
-4. **Launch the roster in one batch**, within the agent cap, from the prompts in `references/role-prompts.md`.
+4. **Launch the roster in one batch**, within the agent cap, from the prompts in `references/role-prompts.md`. Start the coordinator first, and have each reviewer read its inbox once more before it creates its marker: a fast reviewer otherwise finishes before any cross-request reaches it.
 5. **Post your own results** (baseline, surprises, notices) to `findings/main.md`, which the coordinator reads.
-6. **Integrate when every marker exists.** Wire the new tests into the gate, rerun the whole gate on a clean copy, spot-check the top findings yourself, then report.
+6. **Integrate when every marker exists.** Wire the new tests into the gate (list its stages before and after), rerun the whole gate on a clean copy, then run the known-failing reproducers on their own, under a memory limit, and confirm that each still fails. Spot-check the top findings in the code yourself. Report counts taken from the logs and from that run, not from the agents' closing summaries.
 
 ## Roster
 
@@ -52,3 +52,5 @@ Scale down by merging lenses, never by dropping the baseline or the coordinator.
 - Hard-coding "wait for six agents" and then adding a seventh.
 - Every agent cold-building at once on one machine: stagger the builds or share a dependency cache.
 - Reporting agent summaries as fact without rerunning the gate with the new tests in it.
+- A brief that omits an earlier review, even one written the same day: agents rediscover it.
+- A size or count probe with no ceiling, which can exhaust the machine the whole cast is using.
