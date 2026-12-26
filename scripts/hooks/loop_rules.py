@@ -15,6 +15,7 @@ from pathlib import PurePosixPath
 _OPERATORS = "();<>|&"
 _SHELLS = ("sh", "bash", "zsh", "dash")
 _SHELL_LINE = re.compile(r"(?:^|[\s/|&(])(?:ba|z|da)?sh\b")
+_INTERPRETER_LINE = re.compile(r"(?:^|[\s/|&;(])(?:python[\d.]*|node|perl|ruby|(?:ba|z|da)?sh)(?=$|[\s|&;()<>])")
 _ASSIGNMENT = re.compile(r"^[A-Za-z_]\w*\+?=")
 _KEYWORDS = ("then", "do", "else", "elif", "if", "while", "until", "!", "{", "}")
 # wrapper (runs its trailing arguments) -> its options that take a separate value
@@ -34,10 +35,12 @@ _FORCE_WORDS = re.compile(r"--force|--mirror|--prune|--delete|filter-(?:branch|r
                           r"|(?<![\w-])-[A-Za-z]*[fd][A-Za-z]*(?![\w-])|(?<![^\s'\"])[+:]\w")
 _DATA_PROGRAMS = ("echo", "printf", "grep", "rg", "sed", "awk", "jq")
 _GH_TEXT = ("--title", "--body", "--notes", "-t", "-b")
+_GH_FIELDS = ("-f", "-F", "--field", "--raw-field")  # data for `gh api`
+_CODE_FLAGS = ("--command", "--eval", "--print", "--exec")
 # interpreter -> flags whose value is inline code
 _INLINE = {"python": "c", "perl": "eE", "ruby": "e", "node": "ep"}
 # path markers as whole names, and the owner-only verbs, for text that has no structure to read
-_MARKER = re.compile(r"(?<![\w.-])grant\.json(?![\w.-])|(?<![\w-])agent-loop(?![\w-])")
+_MARKER = re.compile(r"(?<![\w.-])grant\.json(?![\w.-])|(?<![\w-])agent-loop(?![\w.-])")
 _OWNER_WORDS = re.compile(r"\bloopctl(?:\.py)?\b")
 _OWNER_VERBS = re.compile(r"\b(?:grant|resume)\b")
 _READERS = ("cat", "head", "tail", "less", "wc", "ls", "stat", "file", "grep", "rg", "jq", "git")
@@ -51,6 +54,10 @@ Command = namedtuple("Command", "raw argv redirects wrapped text", defaults=("",
 
 
 # ----------------------------------------------------------------- reading
+
+class _Code(str):
+    """Text fed to an interpreter on stdin: judged as text, not tokenised."""
+
 
 def _flatten(text, i, closer, scripts):
     """(end index, one-line form of the script at `i`); inner scripts are appended to `scripts`."""
@@ -107,6 +114,8 @@ def _flatten(text, i, closer, scripts):
                     if (row.lstrip("\t") if tabs else row) == word:
                         break
                     body.append(row)
+                if _INTERPRETER_LINE.search(line):  # also judged as text, like -c code
+                    scripts.append(_Code("\n".join(body)))
                 if _SHELL_LINE.search(line):  # a heredoc fed to a shell is a script
                     scripts.append(_flatten("\n".join(body), 0, "", scripts)[1])
                 elif not quoted:
@@ -192,7 +201,7 @@ def _unwrap(argv):
             argv = _skip_options(argv[1:], _RUNNER_VALUES) if argv[:1] == ["run"] else argv
         elif re.fullmatch(r"python[\d.]*", name):
             rest = _skip_options(argv[1:], ("-X", "-W"))
-            if any(a in ("-c", "-m") for a in argv[1:len(argv) - len(rest)]):
+            if rest[:1] in ([], ["-"]) or any(a in ("-c", "-m") for a in argv[1:len(argv) - len(rest)]):
                 return argv, wrapped
             argv = rest
         else:
@@ -201,21 +210,43 @@ def _unwrap(argv):
 
 
 def _flag_value(args, letters):
-    """The argument after the first short-flag cluster ending in one of `letters`, or --command."""
-    for i, a in enumerate(args[:-1]):
-        if re.fullmatch(rf"-[A-Za-z]*[{letters}]", a) or a in ("--command", "--eval", "--print"):
+    """The value of a short-flag cluster ending in one of `letters`, or of a long code flag."""
+    for i, a in enumerate(args):
+        flag, equals, value = a.partition("=")
+        if flag in _CODE_FLAGS and equals:
+            return value
+        if (re.fullmatch(rf"-[A-Za-z]*[{letters}]", a) or a in _CODE_FLAGS) and i + 1 < len(args):
             return args[i + 1]
     return None
 
 
+def _interpreter(argv):
+    name = re.sub(r"[\d.]+$", "", base(argv[0])) if argv else ""
+    return name if name in _INLINE else None
+
+
 def inline_code(argv):
     """The code an interpreter is given on its command line, else None."""
-    name = re.sub(r"[\d.]+$", "", base(argv[0])) if argv else ""
-    return _flag_value(argv[1:], _INLINE[name]) if name in _INLINE else None
+    name = _interpreter(argv)
+    return _flag_value(argv[1:], _INLINE[name]) if name else None
 
 
-def _strings(argv, wrapped):
+def _git_strings(args):
+    rest = _skip_options(args, _GIT_VALUES)
+    if rest[:1] == ["rebase"]:
+        value = _flag_value(rest[1:], "x")
+        return [value] if value else []
+    if rest[:1] == ["submodule"] and "foreach" in rest:
+        return [" ".join(_skip_options(rest[rest.index("foreach") + 1:], ()))]
+    return []
+
+
+def _strings(argv, wrapped, raw=()):
     """The arguments this program runs as a command line."""
+    if wrapped:  # env --split-string=..., flock FILE --command=...
+        joined = [a.partition("=")[2] for a in raw if a.startswith(("--command=", "--split-string="))]
+        if joined:
+            return joined
     if not argv:
         return []
     name, args = base(argv[0]), argv[1:]
@@ -226,6 +257,8 @@ def _strings(argv, wrapped):
     if name in _SHELLS or name in ("su", "script"):
         value = _flag_value(args, "c")
         return [value] if value else []
+    if name == "git":
+        return _git_strings(args)
     if name == "eval":
         return [" ".join(args)]
     if name == "ssh":
@@ -258,7 +291,7 @@ def _data_free(raw, argv):
             skip = True
         elif name == "git" and (token.startswith("--message=") or re.match(r"-m.", token)):
             continue
-        elif name == "gh" and token.split("=")[0] in _GH_TEXT:
+        elif name == "gh" and token.split("=")[0] in _GH_TEXT + (_GH_FIELDS if argv[1:2] == ["api"] else ()):
             skip = "=" not in token
         elif token not in _strings(argv, raw != argv):
             kept.append(token)
@@ -271,7 +304,11 @@ def _inspect(raw, redirects, wrapped, depth, pipeline=()):
     yield Command(raw, argv, redirects, wrapped)
     if depth >= 4:
         return
-    strings = _strings(argv, wrapped)
+    strings = _strings(argv, wrapped, raw)
+    if _interpreter(argv) and all(a.startswith("-") for a in argv[1:]):  # it reads its code from stdin
+        fed_text = [" ".join(fed) for fed in pipeline] + [t for op, t in redirects if op == "<<<"]
+        if fed_text:
+            yield Command([], [], [], False, "\n".join(fed_text))
     if argv and base(argv[0]) in _SHELLS:  # what feeds a shell is a script
         for fed in pipeline:
             strings += [a for a in fed if re.search(r"\s", a)] + [" ".join(fed[1:])]
@@ -288,6 +325,9 @@ def _inspect(raw, redirects, wrapped, depth, pipeline=()):
 def commands(script_list, depth=0):
     """Yield a Command for everything the flattened scripts would run."""
     for script in script_list:
+        if isinstance(script, _Code):
+            yield Command([], [], [], False, str(script))
+            continue
         pipeline = []  # what feeds the current command
         for argv, redirects, piped in _simple_commands(script):
             yield from _inspect(argv, redirects, False, depth, pipeline)
@@ -310,10 +350,17 @@ def _push_destroys(args):
     return False
 
 
+def runs_arguments(argv):
+    """Whether later tokens may be a command: any program may be a launcher, data carriers aside."""
+    if not argv or argv[0].startswith(("+", "-", "@@")):  # a patch line, not a program
+        return False
+    return base(argv[0]) not in _DATA_PROGRAMS + ("loopctl", "loopctl.py")
+
+
 def destructive(argv, wrapped=False):
     """Whether this command is on the default never list.
 
-    Under a wrapper, whose options may take values unknown here, `git` may be any later token.
+    With `wrapped`, `git` may be any later token: launchers cannot all be listed.
     """
     for i, word in enumerate(argv if wrapped else argv[:1]):
         name, args = base(word), argv[i + 1:]
@@ -383,11 +430,20 @@ def self_granting(argv, wrapped=False):
 
 
 def find_removes(argv):
-    """A find that deletes or runs something, with a glob matching the owner's files."""
+    """A find that deletes or runs something and names one of the owner's files.
+
+    A wildcard counts only when it starts with literal text (`PAU*`); `*` or `*.json` pass.
+    """
     if not argv or base(argv[0]) != "find" \
             or not {"-delete", "-exec", "-execdir", "-ok", "-okdir"} & set(argv):
         return False
-    return any(fnmatch.fnmatchcase(name.lower(), base(t).lower()) for t in argv[1:] for name in BOTH)
+    for token in argv[1:]:
+        word = base(token)
+        for name in BOTH:
+            if name in token or (word[:1] not in "*?[" and re.search(r"[*?\[]", word)
+                                 and fnmatch.fnmatchcase(name.lower(), word.lower())):
+                return True
+    return False
 
 
 def writes(argv, redirects):

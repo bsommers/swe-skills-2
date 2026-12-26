@@ -206,7 +206,7 @@ def owner_reason(parsed, command, cwd, directory):
         code = rules.inline_code(c.argv) or c.text
         if code and (rules.owner_text(code) or rules.marked(code)):
             return TRIPWIRE_REASON
-        if rules.self_granting(c.argv, c.wrapped) or rules.find_removes(c.argv):
+        if rules.self_granting(c.argv, rules.runs_arguments(c.argv)) or rules.find_removes(c.argv):
             return OWNER_ONLY
         if any(protected(p, names, here, directory) for p, names in rules.writes(c.argv, c.redirects)):
             return OWNER_ONLY
@@ -242,7 +242,7 @@ def command_reason(command, cwd, directory):
         return UNPARSED_REASON if rules.looks_destructive(command) else None
     for c in parsed:
         code = rules.inline_code(c.argv) or c.text
-        if rules.destructive(c.argv, c.wrapped) or (code and rules.looks_destructive(code)):
+        if rules.destructive(c.argv, rules.runs_arguments(c.argv)) or (code and rules.looks_destructive(code)):
             return NEVER_REASON
     extra = grant.get("never_commands") or []  # the owner's own additions
     if any(re.search(pattern, script) for pattern in extra for script in scripts):

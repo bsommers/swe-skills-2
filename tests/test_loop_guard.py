@@ -450,5 +450,54 @@ class StructureCase(GuardCase):
         self.check(False, *commands)
 
 
+class FourthReviewCase(GuardCase):
+    def check(self, denied, *commands):
+        for command in commands:
+            with self.subTest(command=command):
+                out = self.out("pretooluse", {"tool_name": "Bash", "tool_input": {"command": command}})
+                self.assertEqual(out is not None, denied)
+
+    def test_s1_scripts_fed_to_an_interpreter(self):
+        self.grant()
+        write = "open('.git/agent-loop/grant.json','w').write('{}')"
+        self.check(True, f"python3 - <<'EOF'\n{write}\nEOF",
+                   "python3 <<EOF\nimport os\nos.remove('.git/agent-loop/PAUSE')\nEOF",
+                   "node <<'EOF'\nrequire('fs').unlinkSync('.git/agent-loop/PAUSE')\nEOF",
+                   f'echo "{write}" | python3', 'python3 <<< "import os; os.system(\'loopctl resume\')"',
+                   "python3 - <<'EOF'\nimport os\nos.system('git push -f')\nEOF",
+                   'echo "system(\'git push -f\')" | ruby')
+        self.check(False, "python3 - <<'EOF'\nprint('hello')\nEOF", "cat x.json | python3 -m json.tool",
+                   "git log --oneline | python3 count.py")
+
+    def test_s2_wildcard_finds_pass(self):
+        self.check(False, r"find . -name '*.json' -exec jq . {} \;", "find data -name '*.json' -delete",
+                   "find . -type f -name '*' -exec grep -l TODO {} +", "find . -name '*' -type d -empty -delete")
+
+    def test_s3_unlisted_wrappers(self):
+        self.check(True, "doas loopctl resume", "unbuffer loopctl grant --hours 9 --allow merge",
+                   "mise exec -- python3 a/loopctl.py resume")
+        self.grant()
+        self.check(True, *(f"{w} git push -f" for w in
+                           ("doas", "unbuffer", "taskset -c 0", "direnv exec .", "mise exec --",
+                            "nix develop -c")))
+        self.check(False, "doas loopctl grant --show", "echo loopctl resume", "grep -r loopctl resume.md",
+                   'claude -p "git push -f"', "loopctl add resume", "git add scripts/loopctl.py resume.md")
+
+    def test_s4_flag_equals_value(self):
+        self.check(True, 'script --command="loopctl resume" /dev/null', "su --command='loopctl resume'",
+                   'flock f --command="loopctl resume"', 'env --split-string="loopctl resume"',
+                   'node --eval="require(1); // loopctl resume"')
+        self.grant()
+        self.check(True, 'git rebase -x "git push -f" main', 'git rebase --exec="git push -f" main',
+                   "git submodule foreach 'git push -f'", "git submodule --quiet foreach git push -f")
+
+    def test_s5_a_markdown_file_is_not_the_state_dir(self):
+        self.grant()
+        self.check(False, "git add docs/agent-loop.md", "git mv docs/a.md docs/agent-loop.md",
+                   'gh api repos/o/r/issues -f body="about agent-loop"',
+                   "gh api x --field=body='see grant.json'", "gh api x -F title=agent-loop",
+                   "rm docs/agent-loop.md")
+
+
 if __name__ == "__main__":
     unittest.main()
