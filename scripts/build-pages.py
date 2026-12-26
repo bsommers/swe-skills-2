@@ -79,6 +79,8 @@ CATEGORY_MAP: dict[str, str] = {
     "test-coverage": "verify",
     "dependency-audit": "verify",
     "producing-sboms": "verify",
+    "writing-adversarial-qa-tests": "verify",
+    "gating-performance-regressions": "verify",
 }
 
 CATEGORY_META = {

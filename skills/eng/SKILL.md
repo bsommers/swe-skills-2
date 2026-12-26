@@ -24,6 +24,10 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 |---|---|
 | `start`, `quickstart`, `setup` | `getting-started` |
 | `review` | `running-multi-lens-audits` |
+| `swarm` | `running-review-and-qa-swarms` |
+| `coordinate` | `coordinating-agent-swarms` |
+| `breakit`, `qa` | `writing-adversarial-qa-tests` |
+| `perf` | `gating-performance-regressions` |
 | `health`, `grade` | `reviewing-repo-health` |
 | `docalign` | `auditing-doc-alignment` |
 | `uplift` | `planning-grade-a-uplift` |
