@@ -29,6 +29,8 @@ scripts/hooks/install-hooks.py --cursor-user         # user .cursor/hooks.json (
 scripts/hooks/install-hooks.py --git                 # .git/hooks/pre-commit
 ```
 
+Without `--project`, `--claude` writes `$CLAUDE_CONFIG_DIR/settings.json` when that variable is set.
+
 Add `--dry-run` to preview, `--uninstall` to remove. Hooks default to executing via `uv run` if `uv` is found on `PATH` (configurable via `--uv` or `--no-uv`). Installing is idempotent, backs up an existing
 `settings.json`, and leaves hooks you added yourself alone.
 
@@ -77,6 +79,29 @@ so installing the plugin never turns hooks on for someone who did not ask.
 ### Window auto-detect (all harnesses)
 
 Resolution order: explicit env (`SWE_SKILLS_CONTEXT_LIMIT` number) → payload `context_window_size` (and nested window aliases) → `model_params` (dict **or** Cursor `[{id,value}]` list) → model-id / `model_id` defaults → `[1m]`-style markers → default **200000**. When Cursor (or another harness) sends `context_usage_percent`, that value is preferred for % nudges over recomputing from tokens÷limit. Tier bumps when use exceeds limit use expanded steps (e.g. 200k → 256k → 272k → 300k → 500k → 1M) so reported percent never exceeds 100. Known examples: Composer ~200k; Grok ~256k (500k with max/long-context); GPT-5 ~272k (1M with Max); Claude Opus 4.7+/5.x ~300k (1M with Max); Anthropic `[1m]` markers → 1M.
+
+## Loop guard (opt-in, `--loop`)
+
+`loop_guard.py` serves `running-standing-order-loops`. It does nothing without a grant the owner wrote with `loopctl grant`.
+
+```bash
+scripts/hooks/install-hooks.py --loop --claude        # or --codex, --codex-user, --grok, --grok-user,
+scripts/hooks/install-hooks.py --loop --cursor        #    --cursor, --cursor-user, --agy (with --project DIR)
+scripts/hooks/install-hooks.py --loop --claude --uninstall   # removes only the loop-guard entries
+```
+
+| Handler | Behavior |
+|---|---|
+| `stop` | Under an active grant with unblocked work, asks the harness to continue. Allows the stop when the budget is used up, after 3 stops without a change in tasks, decisions or HEAD, or when everything left is blocked or waiting (runs `notify` once per set of open decisions). |
+| `sessionstart` | Injects grant status, allow and never lists, next tasks and open decisions. Silent without a grant. |
+| `pretooluse` | Claude Code and Codex: denies `never_commands` while the grant is active, and always denies `loopctl grant`/`resume`, writes to `grant.json` and removal of `PAUSE`. |
+| `report` | Not a hook: one status line. |
+
+`--loop` adds only loop-guard entries, appended after hooks you already have. A plain `--uninstall` removes both context-guard and loop-guard entries.
+
+**The `pretooluse` check is a speed bump, not a sandbox.** It matches command text and can be bypassed by a script or an alias. Enforce limits with host permissions and branch protection.
+
+Errors exit 0 silently; set `SWE_SKILLS_LOOP_DEBUG=1` to see them. Per-harness support and what is unverified: `skills/running-standing-order-loops/references/loop-protocol.md`. Codex runs a new hook only after you trust it with `/hooks`.
 
 ## Configure
 

@@ -64,6 +64,8 @@ Enforce a **dual trigger** (hooks + natural-boundary self-checks; details in `re
 2. Rerun the baseline check.
 3. Restate goal and next step in one line; **ask** if any user decision is missing rather than guessing.
 
+A written standing grant is the one authorization that survives a reset (`running-standing-order-loops`).
+
 ## Common mistakes
 
 - Recommending `/compact` in `agy` or Cursor Agents Window, or assuming Grok Build TUI `PreCompact` blocks compaction / `SessionStart` runs after `/compact`.

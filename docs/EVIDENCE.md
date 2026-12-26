@@ -91,6 +91,7 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `planning-grade-a-uplift` | same request; the A+ question needs a rubric tied to the project's goals, not a generic checklist |
 | `routing-work-across-harnesses` | user request (2026-11) to run the same skills in Claude, agy, pi, opencode and Cursor / Grok Build; Grok Build 2.0.15 CLI, hooks, skills, and slash commands verified empirically on 2026-12-12 |
 | `supervising-autonomous-sessions` | bounded autonomous operation rules (variable-gear autonomy, halt-after-3-retries, boundary isolation, evidence rule) |
+| `running-standing-order-loops` | a measured long session where the agent sat idle most of the elapsed time waiting for replies that were nearly all "continue" or yes to its own recommendation, and chat approvals had to be retyped after each compaction; harness hook contracts from official docs and local `--help` (2026-12-26), not tested live |
 | `handing-off-sessions` | `airflow` Phase 4.1 checkpoint; `ai-model-learning` full-system rebuild spec; session journaling and incidental tooling standards; `uitoolbox` REBUILD |
 | `compacting-context-safely` | `ai-model-learning` measured token failures; `airflow` checkpoint notes; recurring loss of user corrections and repeated dead ends after context compaction |
 | `writing-agent-context-files` | `airflow` CLAUDE.md (commands/architecture/pitfalls), `synth` and `flowscope` context files, `.cursorrules`/`AGENTS.md`/`GEMINI.md` in the same repos |

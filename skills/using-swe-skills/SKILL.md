@@ -78,6 +78,7 @@ Unsure? `right-sizing-process`.
 | check docs/plans vs code and each other | `auditing-doc-alignment` |
 | one workflow across harnesses | `routing-work-across-harnesses` |
 | run unattended for hours | `supervising-autonomous-sessions` |
+| keep going without "continue"; standing grant | `running-standing-order-loops` |
 | pause, resume, hand off | `handing-off-sessions` |
 | context full; compact or clear | `compacting-context-safely` |
 | write CLAUDE.md/AGENTS.md/rules | `writing-agent-context-files` |

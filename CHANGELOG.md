@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Standing-order loops (91 → 92 skills):
+  - Skill `running-standing-order-loops` (`references/loop-protocol.md`): an owner-written grant, a task and decision ledger, and rules for working until only owner decisions or waits remain.
+  - `scripts/loopctl.py` (ledger, gates, `may`, owner-only `grant`) and `loop-drive.sh` (headless outer loop).
+  - `scripts/hooks/loop_guard.py` (stop, session start, pre-tool deny) and `install-hooks.py --loop`, `--codex`, `--codex-user`; `--claude` now honours `CLAUDE_CONFIG_DIR`. See `docs/HOOKS.md`, "Loop guard". Harness contracts are from documentation, not tested live.
 - Review-and-QA swarm roles (87 → 91 skills), generalized from an eight-agent run (three reviewers, four QA engineers, one coordinator):
   - Skill `running-review-and-qa-swarms` (`references/shared-brief.md`, `references/role-prompts.md`): baseline first, one shared brief, a roster with disjoint write scopes, nobody fixes product code mid-run, and the orchestrator reruns the gate with the new tests before reporting. `/eng swarm`.
   - Skill `coordinating-agent-swarms`: a coordinator that reads per-agent logs in cycles, merges duplicates, steers through inbox files and writes the improvement plan and findings register. `/eng coordinate`.
