@@ -99,7 +99,17 @@ scripts/hooks/install-hooks.py --loop --claude --uninstall   # removes only the 
 
 `--loop` adds only loop-guard entries, appended after hooks you already have. The installer recognises its entries by the script path ending in `scripts/hooks/<name>.py`, so entries from a moved or second checkout are replaced and hooks with similar names stay. By design, your own script at a path ending in `scripts/hooks/loop_guard.py` (or `context_guard.py`, `model_router.py`) counts as a checkout of this tool. A plain `--uninstall` removes both context-guard and loop-guard entries.
 
-**Owner-only tripwire (fails closed).** A command whose text names `grant.json` or `agent-loop`, or `loopctl` together with `grant` or `resume`, is allowed only if it tokenises, has no output redirection, here-document or substitution, and every part is a plain read (`cat`, `head`, `tail`, `less`, `wc`, `ls`, `stat`, `file`, `grep`, `rg`, `jq`, `git log|diff|show|grep|status|rev-parse|ls-files`) or `loopctl` itself (not `resume`; `grant` only as a lone `--show`, `--template` or `--revoke`). This deliberately denies forms that only copy or mention, such as `cp .git/agent-loop/grant.json /tmp/`; run the read on its own line. The one exception is a quoted heredoc fed to `apply_patch`, judged by its headers.
+**What the guard inspects.** It judges structure, not words: program, verb and arguments of every command in the line, after `cd X &&`, `VAR=value`, keywords and these fixed lists:
+
+- wrappers that run their trailing arguments: `sudo env nice ionice timeout flock nohup setsid stdbuf time command exec xargs parallel watch`, `uv|uvx|poetry|pipx run`, `find -exec|-execdir|-ok`, `loopctl gate -- CMD`;
+- programs that run a string: `bash|sh|zsh|dash -c`, `eval`, `su -c`, `script -c`, `ssh HOST`, `watch "…"`, and whatever a pipe or here-string feeds a shell; also `$(…)`, backticks and unquoted here-documents;
+- inline code (`python -c`, `perl -e`, `ruby -e`, `node -e`): denied when it names `loopctl` with `grant` or `resume`, a path marker, or a destructive `git push`.
+
+**Data is never inspected:** `git -m/--message`, `gh --title/--body/--notes`, the arguments of `echo printf grep rg sed awk jq`, the text arguments of `loopctl`, here-document text, and the arguments of any program not listed above.
+
+**Owner-only (always).** `loopctl resume`, and `loopctl grant` other than a lone `--show`, `--template` or `--revoke`; writes to the state dir's `grant.json` or `PAUSE`; a deleting or executing `find` whose pattern matches either name. **Path markers fail closed:** a command naming `grant.json` (whole file name) or `agent-loop` (whole path component) runs only if every part is a plain read (`cat head tail less wc ls stat file grep rg jq`, `git log|diff|show|grep|status|rev-parse|ls-files`) or `loopctl`, with no redirect to a file. So `cp .git/agent-loop/grant.json /tmp/` is denied; read it on its own line. Text that cannot be tokenised is judged as a whole.
+
+**Unknown wrappers and obfuscated words get past a text check** (another launcher, a script file, an alias, a split name such as `loop''ctl`, a glob such as `.git/agent*`).
 
 **Limits of the terminal check.** `loopctl grant` and `resume` ask for a terminal, and a pseudo-terminal (for example `script`) defeats that. On a harness without the `pretooluse` guard nothing else stands in the way, so add host permission rules that deny both. Claude Code, in `settings.json`:
 
@@ -110,7 +120,7 @@ scripts/hooks/install-hooks.py --loop --claude --uninstall   # removes only the 
 
 These rules match text and also block `grant --show`; run that yourself.
 
-**The `pretooluse` check is a speed bump, not a sandbox.** It reads a command's tokens (`loop_rules.py`), not a full shell, and can be bypassed by a script, an alias or a variable. Enforce limits with host permissions and branch protection.
+**The `pretooluse` check is a speed bump, not a sandbox.** It reads a command's tokens (`loop_rules.py`), not a full shell. Enforce limits with host permissions and branch protection.
 
 Errors exit 0 silently; set `SWE_SKILLS_LOOP_DEBUG=1` to see them. Per-harness support and what is unverified: `skills/running-standing-order-loops/references/loop-protocol.md`. Codex runs a new hook only after you trust it with `/hooks`.
 

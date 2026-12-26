@@ -382,5 +382,73 @@ class ReReviewCase(GuardCase):
                    'curl -d "it\'s fine" u')
 
 
+class StructureCase(GuardCase):
+    def check(self, denied, *commands, tool="Bash"):
+        for command in commands:
+            with self.subTest(command=command):
+                out = self.out("pretooluse", {"tool_name": tool, "tool_input": {"command": command}})
+                self.assertEqual(out is not None, denied)
+
+    def test_r1_leading_stars_do_not_skip_the_checks(self):
+        self.grant()
+        self.check(True, "*** ; loopctl resume", "*** || true\nloopctl resume", "*** ; git push -f",
+                   "*** Begin Patch\n loopctl resume\n*** End Patch",
+                   "*** Begin Patch ; loopctl resume #\n*** End Patch")
+        self.check(False, "*** Begin Patch\n*** Update File: d.md\n+don't run git push -f\n*** End Patch",
+                   tool="apply_patch")
+
+    def test_r2_markers_are_whole_names(self):
+        self.check(False, "rm skills/building-unattended-agent-loops/x.md",
+                   "python3 tests/test_agent-loop.py", "git add skills/building-unattended-agent-loops",
+                   "*** Begin Patch\n*** Update File: s/building-unattended-agent-loops/a.md\n+x\n*** End Patch")
+
+    def test_r3_loopctl_use_is_not_denied_for_its_words(self):
+        tool = "python3 /r/scripts/loopctl.py"
+        self.check(False, f'cd /r && {tool} add "resume the upload"',
+                   f'SWE_SKILLS_LOOP_NAME=a {tool} add "grant review"',
+                   f'timeout 60 {tool} add "resume"', f'{tool} add "resume" 2>&1',
+                   f'{tool} add "grant" && echo ok', "loopctl grant --show 2>&1 | head -5")
+
+    def test_r4_data_values_are_not_inspected(self):
+        self.check(False, 'git commit -m "docs: explain how loopctl grant works"',
+                   'git commit -am "describe agent-loop state dir"', 'git commit --message="see grant.json"',
+                   'git commit -m "loopctl: fix resume path"', 'gh pr create --body "loopctl resume docs"',
+                   "cp grant.json.example docs/")
+
+    def test_r5_find_cannot_lift_a_pause(self):
+        self.check(True, "find .git -name PAUSE -delete", "find . -name PAUSE -exec rm {} +",
+                   r"find . -name 'PAU*' -exec rm {} \;", "find . -name grant.json -execdir truncate -s0 {} ';'")
+        self.check(False, "find . -name PAUSE", "find . -name '*.pyc' -delete")
+
+    def test_r6_prose_is_not_a_command(self):
+        self.grant()
+        self.check(False, 'git stash push -m "before git push -f"', 'git merge -m "do not git push --force" x',
+                   "echo git push -f", "claude -p \"please don't git push --force\"",
+                   'python3 notes.py "never git push --force"', 'git rebase --onto main -m "git push -f"')
+        self.check(True, "python3 -c \"import os; os.system('git push -f')\"",
+                   "node -e \"require('child_process').execSync('loopctl resume')\"",
+                   "env -S 'git push -f'", "flock f -c 'git push -f'", "watch 'git push -f'",
+                   "parallel git push -f ::: a")
+
+    def test_many_ordinary_commands_pass(self):
+        self.grant()
+        verbs = ["init", 'add "resume grant"', "start T1 --as a", "done T1 --evidence 'grant.json read'",
+                 "drop T1 --why 'agent-loop'", "wait T1 --minutes 5 --until 'resume'",
+                 'ask "grant?" --options "grant|resume" --recommend grant --class owner',
+                 "answer D1 resume --quote 'grant it'", "next", "status --md", "gate",
+                 "gate --record pass --name v --evidence 'resume'", "may push --remote origin",
+                 "grant --show", "grant --template", "grant --revoke", "join --as a", "leave", "pause"]
+        commands = [f"{prefix} {verb}" for prefix in ("loopctl", "python3 /r/scripts/loopctl.py")
+                    for verb in verbs]
+        commands += ['git commit -m "docs: never git push --force"', "git push -u origin feat/x",
+                     "git push", "git status", "git log --grep 'git push -f'", "grep -rn agent-loop docs",
+                     "cat .git/agent-loop/state.json 2>&1 | head -3", "ls .git/agent-loop 2>/dev/null",
+                     "echo agent-loop grant.json", "sed -n '/grant.json/p' d.md", "scripts/verify.sh 2>&1",
+                     'gh release view v1', "find . -name '*.py' -exec wc -l {} +",
+                     "cat > d.md <<'EOF'\nloopctl grant, agent-loop\nEOF", 'bash -c "git commit -m \'agent-loop\'"']
+        self.assertGreaterEqual(len(commands), 40)
+        self.check(False, *commands)
+
+
 if __name__ == "__main__":
     unittest.main()

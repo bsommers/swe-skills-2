@@ -190,43 +190,62 @@ def never_applies(cwd, directory, grant):
 
 
 def patch_reason(text, cwd, directory):
-    if any("agent-loop/" in p or protected(p, rules.BOTH, cwd, directory) for p in rules.patch_files(text)):
+    if any(rules.marked(p) or protected(p, rules.BOTH, cwd, directory) for p in rules.patch_files(text)):
         return OWNER_ONLY
     return None
 
 
+UNPARSED_REASON = "the command cannot be tokenised and mentions git with a force word; ask the owner"
+SHELL_TOOLS = ("bash", "shell", "run_shell_command", "run_command", "run_terminal_cmd")
+
+
+def owner_reason(parsed, command, cwd, directory):
+    """Why the command is the owner's alone, else None."""
+    here = cwd
+    for c in parsed:
+        code = rules.inline_code(c.argv) or c.text
+        if code and (rules.owner_text(code) or rules.marked(code)):
+            return TRIPWIRE_REASON
+        if rules.self_granting(c.argv, c.wrapped) or rules.find_removes(c.argv):
+            return OWNER_ONLY
+        if any(protected(p, names, here, directory) for p, names in rules.writes(c.argv, c.redirects)):
+            return OWNER_ONLY
+        name = rules.base(c.argv[0]) if c.argv else ""
+        if name == "cd" and len(c.argv) > 1:
+            here = str(Path(here) / os.path.expandvars(os.path.expanduser(c.argv[1])))
+        elif name == "apply_patch" and patch_reason(command, here, directory):
+            return OWNER_ONLY
+    # fail closed: beside the grant file or the state dir, only plain reads run
+    if any(map(rules.names_marker, parsed)) and not all(map(rules.plain_read, parsed)):
+        return TRIPWIRE_REASON
+    return None
+
+
 def command_reason(command, cwd, directory):
-    if command.lstrip().startswith("*** "):  # a patch: only its file headers count
-        return patch_reason(command, cwd, directory)
-    patch = rules.patch_heredoc(command)
-    if patch is not None:
-        return patch_reason(patch, cwd, directory)
-    if rules.sensitive(command) and not rules.owner_safe(command):
-        return TRIPWIRE_REASON  # fail closed: listing wrappers one by one cannot win
     try:
         scripts = rules.flatten(command)
         parsed = list(rules.commands(scripts))
     except (ValueError, RecursionError):
-        grant = loopctl.load_grant(directory)
-        if rules.looks_destructive(command) and never_applies(cwd, directory, grant):
-            return "the command cannot be tokenised and mentions git with a force word; ask the owner"
-        return None
-    here, never = cwd, False
-    for argv, redirects in parsed:
-        if rules.self_granting(argv) or any(protected(p, names, here, directory)
-                                            for p, names in rules.writes(argv, redirects)):
-            return OWNER_ONLY
-        name = rules.base(argv[0]) if argv else ""
-        if name == "cd" and len(argv) > 1:
-            here = str(Path(here) / os.path.expandvars(os.path.expanduser(argv[1])))
-        elif name == "apply_patch" and patch_reason(command, here, directory):
-            return OWNER_ONLY
-        never = never or rules.destructive(argv)
+        scripts, parsed = [], None
+    reason = owner_reason(parsed, command, cwd, directory) if parsed is not None else None
+    # ANSI-C quoting is beyond this tokeniser, so such text is also judged as a whole
+    if not reason and (parsed is None or "$'" in command):
+        text = command.replace("\\\n", "")
+        if rules.owner_text(text) or rules.marked(text):
+            reason = TRIPWIRE_REASON
+    if reason:
+        return reason
     grant = loopctl.load_grant(directory)
     if not never_applies(cwd, directory, grant):
         return None
+    if parsed is None:
+        return UNPARSED_REASON if rules.looks_destructive(command) else None
+    for c in parsed:
+        code = rules.inline_code(c.argv) or c.text
+        if rules.destructive(c.argv, c.wrapped) or (code and rules.looks_destructive(code)):
+            return NEVER_REASON
     extra = grant.get("never_commands") or []  # the owner's own additions
-    if never or any(re.search(pattern, script) for pattern in extra for script in scripts):
+    if any(re.search(pattern, script) for pattern in extra for script in scripts):
         return NEVER_REASON
     return None
 
@@ -243,6 +262,7 @@ def deny_reason(payload):
         if target.name in rules.BOTH and target.parent == directory.resolve():
             return f"{target.name} belongs to the owner; agents may not write it"
     command = tool_input.get("command")
+    tool = str(payload.get("tool_name") or "").lower()
     if isinstance(command, list):
         words = [str(c) for c in command]
         if words[:1] == ["apply_patch"]:
@@ -251,6 +271,14 @@ def deny_reason(payload):
         command = words[2] if shell else shlex.join(words)
     if not isinstance(command, str):
         return None
+    if "apply_patch" in tool:  # a patch: only its file headers count
+        return patch_reason(command, cwd, directory)
+    lines = command.strip().split("\n")
+    if lines[0].strip() == "*** Begin Patch" and lines[-1].strip() == "*** End Patch":
+        # a shell would run a patch's lines, so only another tool's patch skips the shell checks
+        reason = patch_reason(command, cwd, directory)
+        if reason or tool not in SHELL_TOOLS:
+            return reason
     return command_reason(command, cwd, directory)
 
 

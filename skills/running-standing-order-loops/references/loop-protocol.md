@@ -25,7 +25,7 @@ State directory, shared by all worktrees of a repository: `$SWE_SKILLS_LOOP_DIR`
  "notify": "", "gate": "scripts/verify.sh"}
 ```
 
-`loopctl grant --template` prints it. The guard always applies its built-in never rules (forced, mirroring, pruning or deleting `git push`, `+refspec`, `gh release create|delete`, `gh repo delete`, `git filter-branch|filter-repo`), judged on the command's tokens; `never_commands` is the owner's extra list of regexes, empty by default. `--branches`, `--remotes` and `--base` take comma-separated globs. `grant --revoke` and `pause` need no terminal, because narrowing is always allowed. `notify` is a shell command run once per distinct set of open decisions when the loop blocks on them. A new grant resets the continue and stall counters.
+`loopctl grant --template` prints it. The guard always applies its built-in never rules (forced, mirroring, pruning or deleting `git push`, `+refspec`, `gh release create|delete`, `gh repo delete`, `git filter-branch|filter-repo`), judged on program, verb and arguments (data such as commit messages is not read; unknown wrappers and obfuscated words get past: see `docs/HOOKS.md`); `never_commands` is the owner's extra list of regexes, empty by default. `--branches`, `--remotes` and `--base` take comma-separated globs. `grant --revoke` and `pause` need no terminal, because narrowing is always allowed. `notify` is a shell command run once per distinct set of open decisions when the loop blocks on them. A new grant resets the continue and stall counters.
 
 Status is `none`, `expired`, `paused` or `active`.
 
