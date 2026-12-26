@@ -242,7 +242,7 @@ class MayCase(LoopCase):
         push = ("may", "push", "--remote", "origin")
         out = self.ok("gate", "--name", "v", "--", sys.executable, "-c", "print('fine')")
         self.assertRegex(out, r"^GATE v PASS \w{12} fine$")
-        self.assertIn("gate v passed", self.ok(*push))
+        self.assertIn("gate v ran and passed", self.ok(*push))
         self.ok("may", "pr-edit")
         self.commit("two")
         self.refused("no gate", "push", "--remote", "origin")
@@ -253,7 +253,35 @@ class MayCase(LoopCase):
         self.refused("dirty tree", "push", "--remote", "origin")
         (self.repo / "junk").unlink()
         self.ok("gate", "--name", "v", "--record", "pass", "--evidence", "elsewhere")
-        self.ok(*push)
+        self.assertIn("recorded as passed (not run here)", self.ok(*push))
+
+    def test_grant_gate_must_be_run_not_recorded(self):
+        check = f"{sys.executable} -c pass"
+        self.grant("--gate", check)
+        push = ("push", "--remote", "origin")
+        self.ok("gate", "--name", "v", "--record", "pass", "--evidence", "elsewhere")
+        self.refused("needs its own gate", *push)
+        self.ok("gate", "--", sys.executable, "-c", "print(1)")
+        self.refused("needs its own gate", *push)
+        self.assertRegex(self.ok("gate"), r"PASS")
+        self.ok("may", *push)
+        self.commit("two")
+        self.refused("no gate", *push)
+
+    def test_gate_without_command_or_grant_gate_is_an_error(self):
+        self.grant()
+        self.assertEqual(self.run_cli("gate")[0], 1)
+
+    def test_join_leave_and_answer_quote(self):
+        self.assertIn("joined", self.ok("join", "--as", "a1"))
+        self.assertEqual([m["by"] for m in self.state()["members"]], ["a1"])
+        self.ok("join", "--as", "a2")
+        self.assertEqual([m["by"] for m in self.state()["members"]], ["a2"])
+        self.ok("leave")
+        self.assertEqual(self.state()["members"], [])
+        self.ok("ask", "q", "--options", "a|b", "--recommend", "a", "--class", "owner")
+        self.ok("answer", "D1", "b", "--quote", "use b")
+        self.assertEqual(self.state()["decisions"][0]["quote"], "use b")
 
 
 if __name__ == "__main__":

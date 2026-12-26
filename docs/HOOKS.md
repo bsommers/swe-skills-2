@@ -92,8 +92,8 @@ scripts/hooks/install-hooks.py --loop --claude --uninstall   # removes only the 
 
 | Handler | Behavior |
 |---|---|
-| `stop` | Under an active grant with unblocked work, asks the harness to continue. Allows the stop when the budget is used up, after 3 stops without a change in tasks, decisions or HEAD, or when everything left is blocked or waiting (runs `notify` once per set of open decisions). |
-| `sessionstart` | Injects grant status, allow and never lists, next tasks and open decisions. Silent without a grant. |
+| `stop` | In a worktree that joined the loop (`loopctl join`), under an active grant with unblocked work, asks the harness to continue. Other sessions in the same repository are left alone. Allows the stop when the budget is used up, after 3 stops without a change in tasks, decisions, HEAD or the work tree, or when everything left is blocked or waiting (runs `notify` once per set of open decisions). |
+| `sessionstart` | For a member worktree, injects grant status, allow and never lists, next tasks and open decisions. Silent without a grant. |
 | `pretooluse` | Claude Code and Codex: denies `never_commands` while the grant is active, and always denies `loopctl grant`/`resume`, writes to `grant.json` and removal of `PAUSE`. |
 | `report` | Not a hook: one status line. |
 

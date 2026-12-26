@@ -21,6 +21,7 @@ class GuardCase(LoopCase):
         super().setUp()
         for key in [k for k in os.environ if k.startswith(HARNESS_ENV)]:
             del os.environ[key]
+        self.ok("join")  # the hooks act only on a worktree that joined the loop
 
     def hook(self, name, payload=None, env=None):
         payload = {"cwd": str(self.repo), **(payload or {})}
@@ -115,6 +116,36 @@ class StopCase(GuardCase):
         self.grant()
         (self.d / "state.json").write_text("{nope")
         self.assertEqual(self.hook("stop", CLAUDE).stdout, "")
+
+
+class MembershipCase(GuardCase):
+    def test_a_session_that_never_joined_is_left_alone(self):
+        self.grant()
+        self.ok("add", "a")
+        self.assertIsNotNone(self.out("stop", CLAUDE))
+        self.ok("leave")
+        self.assertIsNone(self.out("stop", CLAUDE))
+        self.assertEqual(self.hook("sessionstart", {"hook_event_name": "SessionStart"}).stdout, "")
+        self.assertEqual(self.state()["counters"]["continues_total"], 1)
+
+    def test_start_joins_and_another_worktree_does_not(self):
+        self.ok("leave")
+        self.grant()
+        self.ok("add", "a")
+        other = self.repo.parent / "other"
+        self.git("worktree", "add", "-q", str(other), "-b", "feat/y")
+        self.ok("start", "T1")
+        self.assertIsNotNone(self.out("stop", CLAUDE))
+        self.assertIsNone(self.out("stop", {**CLAUDE, "cwd": str(other)}))
+
+    def test_work_tree_change_counts_as_progress(self):
+        self.grant()
+        self.ok("add", "a")
+        results = []
+        for n in range(5):
+            (self.repo / f"wip{n}").write_text("x")
+            results.append(self.out("stop", CLAUDE) is not None)
+        self.assertEqual(results, [True] * 5)
 
 
 class SessionStartCase(GuardCase):

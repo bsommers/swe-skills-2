@@ -22,20 +22,23 @@ State directory, shared by all worktrees of a repository: `$SWE_SKILLS_LOOP_DIR`
  "never": ["force-push", "release", "publish", "delete-remote-branch", "history-rewrite"],
  "never_commands": ["<regex matched against a shell command>"],
  "budget": {"max_continues": 200, "max_stalled": 3},
- "notify": ""}
+ "notify": "", "gate": "scripts/verify.sh"}
 ```
 
 `loopctl grant --template` prints it with the default `never_commands` (force push, `+refspec`, remote branch deletion, `gh release create|delete`, `gh repo delete`, `git filter-branch|filter-repo`). `--branches`, `--remotes` and `--base` take comma-separated globs. `grant --revoke` and `pause` need no terminal, because narrowing is always allowed. `notify` is a shell command run once per distinct set of open decisions when the loop blocks on them. A new grant resets the continue and stall counters.
 
 Status is `none`, `expired`, `paused` or `active`.
 
+`gate` (optional, `grant --gate CMD`) names the one check that counts. With it, `loopctl gate` without a command runs that check, and `may` accepts only a run of exactly that command on HEAD: a recorded gate or another command is refused. Without it, any passing gate record counts and the printed clause says whether it ran here or was only recorded.
+
 `may` refuses when the grant is not active, the action is in `never` or missing from `allow`, a branch, remote or base does not match (the current branch is used when `--branch` is omitted; `--remote` and `--base` must be given when the clause limits them), or `requires_gate` is set and the newest gate record for HEAD is missing, failed or ran on a dirty tree. `gate --record` trusts the caller: record only what really ran.
 
 ## State model
 
 - Task: `id`, `title`, `status` (`todo|doing|waiting|done|dropped`), `blocked_by` (decision ids), `claim` (`by`, `at`, `tree`), `wake_at`, `evidence`, `created`, `closed`.
-- Decision: `id`, `question`, `options`, `recommend`, `klass`, `status` (`open|taken|answered`), `answer`, `by` (`owner|default`), `at`.
-- Gate: `name`, `sha`, `clean`, `exit`, `last_line`, `at`.
+- Decision: `id`, `question`, `options`, `recommend`, `klass`, `status` (`open|taken|answered`), `answer`, `by` (`owner|default`), `at`, `quote` (the owner's words, from `answer --quote`).
+- Gate: `name`, `sha`, `clean`, `exit`, `last_line`, `at`, `source` (`run|recorded`), `command`.
+- Member: `tree`, `by`, `at`. A worktree joins with `loopctl join` (or its first `start`) and leaves with `loopctl leave`. The stop and session-start hooks act only on a member worktree, so other sessions in the same repository are left alone.
 
 A task is unblocked when every decision in `blocked_by` is `taken` or `answered`. A claim older than `SWE_SKILLS_LOOP_LEASE_MINUTES` (default 120) is ignored. A waiting task becomes runnable once `wake_at` passes. The agent name is `--as`, else `$SWE_SKILLS_LOOP_NAME`; without a name, a `doing` task claimed in the current worktree counts as yours.
 

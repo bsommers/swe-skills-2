@@ -43,7 +43,7 @@ def load_module(name, path):
     return module
 
 
-loopctl = load_module("loopctl_for_guard", LOOPCTL)
+loopctl = None  # loaded in main(), inside its error guard
 
 
 def payload_cwd(payload):
@@ -101,10 +101,14 @@ def cmd_stop(payload):
     if payload.get("reason") not in (None, "end_turn") or payload.get("status") in ("aborted", "error"):
         return 0
     budget = grant.get("budget") or {}
-    head = loopctl.git(cwd, "rev-parse", "HEAD")
+    tree = loopctl.worktree(cwd)
+    # Progress is a new commit, a change in the work tree, or a change in the ledger.
+    head = f"{loopctl.git(cwd, 'rev-parse', 'HEAD')}:{loopctl.git(cwd, 'status', '--porcelain')}"
     notify, text = None, None
     with loopctl.transaction(directory) as state:
-        code, task, _ = loopctl.compute_next(state, loopctl.default_name(), loopctl.worktree(cwd))
+        if not loopctl.is_member(state, tree):
+            return 0  # a session that never joined the loop is left alone
+        code, task, _ = loopctl.compute_next(state, loopctl.default_name(), tree)
         counters = state["counters"]
         if code != loopctl.EXIT_TASK:
             pending = ",".join(sorted(d["id"] for d in loopctl.open_decisions(state)))
@@ -151,9 +155,11 @@ def summary(directory, grant):
 
 
 def cmd_sessionstart(payload):
-    directory = loopctl.state_dir(payload_cwd(payload))
+    cwd = payload_cwd(payload)
+    directory = loopctl.state_dir(cwd)
     grant = loopctl.load_grant(directory)
-    if not grant:
+    state = loopctl.load_state(directory)
+    if not grant or not state or not loopctl.is_member(state, loopctl.worktree(cwd)):
         return 0
     text = summary(directory, grant)
     if "turn_id" in payload:  # Codex: documented fields only
@@ -229,7 +235,9 @@ def main(argv):
     if len(argv) != 2 or argv[1] not in HANDLERS:
         sys.stderr.write(f"usage: {Path(argv[0]).name} {{{'|'.join(HANDLERS)}}}  (hook JSON on stdin)\n")
         return 2
+    global loopctl
     try:
+        loopctl = loopctl or load_module("loopctl_for_guard", LOOPCTL)
         raw = sys.stdin.read() if not sys.stdin.isatty() else ""
         payload = json.loads(raw) if raw.strip() else {}
         if not isinstance(payload, dict):

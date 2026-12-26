@@ -12,6 +12,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -41,6 +42,7 @@ RULES = [
     "then work on what it does not block.",
     "Run `loopctl gate` on the exact HEAD you will push or merge.",
     "Take work with `loopctl start ID --as NAME`; close it with `loopctl done ID --evidence ...`.",
+    "Merge only the commit the gate saw (for example `gh pr merge --match-head-commit <sha>`).",
     "End the turn only when `loopctl next` exits 3, 4 or 6; close with `loopctl status --md`.",
 ]
 
@@ -113,7 +115,7 @@ def write_atomic(path, data):
 
 
 def empty_state():
-    return {"version": 1, "tasks": [], "decisions": [], "gates": [],
+    return {"version": 1, "tasks": [], "decisions": [], "gates": [], "members": [],
             "counters": {"continues_total": 0, "stalled": 0, "marker": ""}, "notified": ""}
 
 
@@ -164,7 +166,7 @@ def grant_status(d, grant=None):
 
 
 def grant_template(hours=8, allow=ACTIONS, branches=None, remotes=None, base=None,
-                   take_recommended=True, note="owner's own words", notify=""):
+                   take_recommended=True, note="owner's own words", notify="", gate=""):
     clauses = {
         "push": {"branches": branches or ["feat/*", "fix/*", "docs/*"],
                  "remotes": remotes or ["origin"], "requires_gate": True},
@@ -177,7 +179,7 @@ def grant_template(hours=8, allow=ACTIONS, branches=None, remotes=None, base=Non
             "note": note, "allow": {a: clauses[a] for a in allow},
             "take_recommended": take_recommended, "never": list(NEVER),
             "never_commands": list(NEVER_COMMANDS),
-            "budget": {"max_continues": 200, "max_stalled": 3}, "notify": notify}
+            "budget": {"max_continues": 200, "max_stalled": 3}, "notify": notify, "gate": gate}
 
 
 def may(d, cwd, action, branch=None, remote=None, base=None):
@@ -214,7 +216,11 @@ def may(d, cwd, action, branch=None, remote=None, base=None):
             return False, f"newest gate {last.get('name')} for HEAD failed"
         if not last.get("clean"):
             return False, f"gate {last.get('name')} ran on a dirty tree"
-        proof = f"; gate {last.get('name')} passed at {sha[:12]}"
+        wanted = grant.get("gate")
+        if wanted and (last.get("source") != "run" or last.get("command") != wanted):
+            return False, f"the grant needs its own gate to run on HEAD: `loopctl gate` runs `{wanted}`"
+        how = "ran and passed" if last.get("source") == "run" else "was recorded as passed (not run here)"
+        proof = f"; gate {last.get('name')} {how} at {sha[:12]}"
     detail = json.dumps(clause, sort_keys=True)
     return True, f"grant allows {action} {detail} until {grant.get('expires_at')}{proof}"
 
@@ -282,6 +288,16 @@ def compute_next(state, name=None, tree=None):
     if ready:  # everything runnable is claimed by another agent
         return EXIT_WAITING, None, None
     return EXIT_BLOCKED, None, None
+
+
+def is_member(state, tree):
+    """Whether worktree `tree` joined the loop. Only members are kept going by the stop hook."""
+    return any(m.get("tree") == tree for m in state.get("members") or [])
+
+
+def enrol(state, tree, name):
+    state["members"] = [m for m in state.get("members") or [] if m.get("tree") != tree]
+    state["members"].append({"tree": tree, "by": name, "at": iso(now())})
 
 
 def open_decisions(state):
@@ -408,7 +424,22 @@ def cmd_start(a, d):
         if is_blocked(task, resolved(state)):
             raise LoopError(f"{a.id} is blocked on a decision")
         task.update(status="doing", wake_at=None, claim={"by": name, "at": iso(now()), "tree": tree})
+        enrol(state, tree, name)
     print(f"{a.id} doing by {name}")
+
+
+def cmd_join(a, d):
+    name, tree = a.name or default_name() or "agent", worktree()
+    with transaction(d) as state:
+        enrol(state, tree, name)
+    print(f"joined: {tree} as {name}")
+
+
+def cmd_leave(a, d):
+    tree = worktree()
+    with transaction(d) as state:
+        state["members"] = [m for m in state.get("members") or [] if m.get("tree") != tree]
+    print(f"left: {tree}")
 
 
 def close_task(d, ident, status, evidence):
@@ -463,7 +494,7 @@ def cmd_answer(a, d):
         dec = find(state["decisions"], a.id)
         if dec["status"] not in ("open", "taken"):
             raise LoopError(f"{a.id} is already {dec['status']}")
-        dec.update(status="answered", answer=a.value, by=a.by, at=iso(now()))
+        dec.update(status="answered", answer=a.value, by=a.by, at=iso(now()), quote=a.quote or "")
     print(f"{a.id} answered: {a.value}")
 
 
@@ -510,13 +541,18 @@ def cmd_gate(a, d):
         raise LoopError("gate needs a git commit")
     clean = git(cwd, "status", "--porcelain") == ""
     command = a.command[1:] if a.command[:1] == ["--"] else a.command
+    source, text = "run", ""
     if a.record:
         if command or not a.evidence or not a.name:
             raise LoopError("--record needs --name and --evidence, and no command")
-        name, code, output = a.name, 0 if a.record == "pass" else 1, a.evidence
+        name, code, output, source = a.name, 0 if a.record == "pass" else 1, a.evidence, "recorded"
     else:
+        if not command:  # the gate the owner named in the grant
+            text = (load_grant(d) or {}).get("gate") or ""
+            command = shlex.split(text)
         if not command:
-            raise LoopError("give a command after --, or use --record")
+            raise LoopError("give a command after --, use --record, or have the owner grant with --gate")
+        text = text or shlex.join(command)
         name = a.name or Path(command[0]).name
         try:
             r = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -528,7 +564,8 @@ def cmd_gate(a, d):
     last = (lines[-1] if lines else "")[:300]
     with transaction(d) as state:
         state["gates"] = state["gates"][-99:] + [
-            {"name": name, "sha": sha, "clean": clean, "exit": code, "last_line": last, "at": iso(now())}]
+            {"name": name, "sha": sha, "clean": clean, "exit": code, "last_line": last, "at": iso(now()),
+             "source": source, "command": text}]
     dirty = "" if clean else " (dirty tree)"
     print(f"GATE {name} {'PASS' if code == 0 else 'FAIL'} {sha[:12]}{dirty} {last}".rstrip())
     return 0 if code == 0 else EXIT_REFUSED
@@ -577,7 +614,8 @@ def cmd_grant(a, d):
     if unknown:
         raise LoopError(f"unknown action: {', '.join(unknown)}")
     grant = grant_template(a.hours, allow, split_list(a.branches), split_list(a.remotes),
-                           split_list(a.base), a.take_recommended, a.note or "", a.notify or "")
+                           split_list(a.base), a.take_recommended, a.note or "", a.notify or "",
+                           a.gate or "")
     print(json.dumps(grant, indent=2))
     if not confirm_owner("grant"):
         return EXIT_USAGE
@@ -639,6 +677,7 @@ def build_parser():
     p.add_argument("id")
     p.add_argument("value")
     p.add_argument("--by", choices=("owner",), default="owner")
+    p.add_argument("--quote", help="the owner's own words, verbatim")
     p = add("next", cmd_next, "next unblocked task (exit 0, 3 blocked, 4 done, 6 waiting)")
     p.add_argument("--as", dest="name")
     p.add_argument("--prompt", action="store_true")
@@ -667,10 +706,14 @@ def build_parser():
     p.add_argument("--take-recommended", action="store_true")
     p.add_argument("--note")
     p.add_argument("--notify")
+    p.add_argument("--gate", help="the one check command that counts, e.g. scripts/verify.sh")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--show", action="store_true")
     g.add_argument("--revoke", action="store_true")
     g.add_argument("--template", action="store_true")
+    p = add("join", cmd_join, "put this worktree's session in the loop")
+    p.add_argument("--as", dest="name")
+    add("leave", cmd_leave, "take this worktree out of the loop")
     add("pause", cmd_pause, "stop the loop")
     add("resume", cmd_resume, "owner only: lift a pause")
     return ap

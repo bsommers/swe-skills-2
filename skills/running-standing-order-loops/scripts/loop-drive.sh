@@ -62,6 +62,7 @@ s = json.load(sys.stdin)
 print(s["work"], s["grant"], s["marker"], s["wake_in_seconds"] if s["wake_in_seconds"] is not None else "-")')
 }
 
+if [ "$dry" = 0 ]; then python3 "$LOOPCTL" join >/dev/null; fi  # the stop hook keeps only members going
 runs=0 same=0 last=""
 while true; do
   read_status
