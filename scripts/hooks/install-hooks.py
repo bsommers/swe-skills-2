@@ -32,11 +32,11 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 GUARD = ROOT / "scripts" / "hooks" / "context_guard.py"
 ROUTER = ROOT / "scripts" / "hooks" / "model_router.py"
 GIT_GUARD = ROOT / "scripts" / "hooks" / "git_pre_commit.py"
-# our entries are recognised by the full script path, never by file name alone
-MARK = str(GUARD)
-ROUTER_MARK = str(ROUTER)
+# our entries are recognised by path suffix (any checkout), never by file name alone
+MARK = "/scripts/hooks/context_guard.py"
+ROUTER_MARK = "/scripts/hooks/model_router.py"
 LOOP_GUARD = ROOT / "scripts" / "hooks" / "loop_guard.py"
-LOOP_MARK = str(LOOP_GUARD)
+LOOP_MARK = "/scripts/hooks/loop_guard.py"
 CONTEXT_MARKS = (MARK, ROUTER_MARK)
 ALL_MARKS = (MARK, ROUTER_MARK, LOOP_MARK)
 AGY_HOOKS = ROOT / "hooks.json"
@@ -131,8 +131,12 @@ def loop_hooks(harness, runner="uv run --no-project"):
 
 
 def is_ours(hook, marks):
-    command = f"{hook.get('command', '')} "
-    return any(f" {form} " in command for m in marks for form in (m, shlex.quote(m)))
+    command = str(hook.get("command", ""))
+    try:
+        words = shlex.split(command)
+    except ValueError:
+        words = command.split()
+    return any(word.endswith(marks) for word in words)
 
 
 def strip_cursor_ours(entries, marks=CONTEXT_MARKS):

@@ -148,6 +148,25 @@ class OwnEntryCase(InstallerBase):
     def test_similar_loop_guard_name_survives(self):
         self.check("agent_loop_guard.py", "--loop")
 
+    def test_entries_from_another_checkout_are_replaced(self):
+        rel = FLAGS["--claude"]
+        path = self.proj / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        old = [{"hooks": [{"type": "command", "command": f"python3 {cmd}"}]} for cmd in
+               ("/old/scripts/hooks/loop_guard.py stop", "'/old co/scripts/hooks/loop_guard.py' stop",
+                "/old/scripts/hooks/context_guard.py nudge", "/old/scripts/hooks/model_router.py pretooluse")]
+        for args in (("--loop",), ()):
+            with self.subTest(args=args):
+                path.write_text(json.dumps({"hooks": {"Stop": old[:2], "UserPromptSubmit": old[2:]}}),
+                                encoding="utf-8")
+                self.install(*args, "--claude")
+                stale = [c for c in ("loop_guard",) if args] or ["context_guard", "model_router"]
+                text = path.read_text(encoding="utf-8")
+                for name in stale:
+                    self.assertNotRegex(text, f"/old[^\"]*{name}")
+                self.install("--claude", "--uninstall")
+                self.assertEqual(self.load(rel), {})
+
     def test_similar_context_guard_name_survives(self):
         self.check("my_context_guard.py")
 

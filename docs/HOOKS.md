@@ -97,7 +97,7 @@ scripts/hooks/install-hooks.py --loop --claude --uninstall   # removes only the 
 | `pretooluse` | Claude Code and Codex: in a member worktree with an active grant, denies the never rules (and the grant's own `never_commands`). Always denies `loopctl grant`/`resume`, writes to the state dir's `grant.json` or `PAUSE`, and removal of `PAUSE`; for patches only the file headers count. |
 | `report` | Not a hook: one status line. |
 
-`--loop` adds only loop-guard entries, appended after hooks you already have. The installer recognises its entries by the full script path, so hooks with similar names stay (entries written from another checkout are not recognised either). A plain `--uninstall` removes both context-guard and loop-guard entries.
+`--loop` adds only loop-guard entries, appended after hooks you already have. The installer recognises its entries by the script path ending in `scripts/hooks/<name>.py`, so entries from a moved or second checkout are replaced and hooks with similar names stay. A plain `--uninstall` removes both context-guard and loop-guard entries.
 
 **The `pretooluse` check is a speed bump, not a sandbox.** It reads a command's tokens (`loop_rules.py`), not a full shell, and can be bypassed by a script, an alias or a variable. Enforce limits with host permissions and branch protection.
 
