@@ -94,10 +94,21 @@ scripts/hooks/install-hooks.py --loop --claude --uninstall   # removes only the 
 |---|---|
 | `stop` | In a worktree that joined the loop (`loopctl join`), under an active grant with unblocked work, asks the harness to continue. Other sessions in the same repository are left alone. Allows the stop when the budget is used up, after 3 stops of that worktree without a change in tasks, decisions, HEAD or file contents, or when everything left is blocked or waiting (runs `notify` once per set of open decisions). |
 | `sessionstart` | For a member worktree, injects grant status, allow and never lists, next tasks and open decisions. Silent without a grant. |
-| `pretooluse` | Claude Code and Codex: in a member worktree with an active grant, denies the never rules (and the grant's own `never_commands`). Always denies `loopctl grant`/`resume`, writes to the state dir's `grant.json` or `PAUSE`, and removal of `PAUSE`; for patches only the file headers count. |
+| `pretooluse` | Claude Code and Codex: in a member worktree with an active grant, denies the never rules (and the grant's own `never_commands`). Always applies the owner-only tripwire below. For patches only the file headers count; a header under `agent-loop/` is denied. |
 | `report` | Not a hook: one status line. |
 
-`--loop` adds only loop-guard entries, appended after hooks you already have. The installer recognises its entries by the script path ending in `scripts/hooks/<name>.py`, so entries from a moved or second checkout are replaced and hooks with similar names stay. A plain `--uninstall` removes both context-guard and loop-guard entries.
+`--loop` adds only loop-guard entries, appended after hooks you already have. The installer recognises its entries by the script path ending in `scripts/hooks/<name>.py`, so entries from a moved or second checkout are replaced and hooks with similar names stay. By design, your own script at a path ending in `scripts/hooks/loop_guard.py` (or `context_guard.py`, `model_router.py`) counts as a checkout of this tool. A plain `--uninstall` removes both context-guard and loop-guard entries.
+
+**Owner-only tripwire (fails closed).** A command whose text names `grant.json` or `agent-loop`, or `loopctl` together with `grant` or `resume`, is allowed only if it tokenises, has no output redirection, here-document or substitution, and every part is a plain read (`cat`, `head`, `tail`, `less`, `wc`, `ls`, `stat`, `file`, `grep`, `rg`, `jq`, `git log|diff|show|grep|status|rev-parse|ls-files`) or `loopctl` itself (not `resume`; `grant` only as a lone `--show`, `--template` or `--revoke`). This deliberately denies forms that only copy or mention, such as `cp .git/agent-loop/grant.json /tmp/`; run the read on its own line. The one exception is a quoted heredoc fed to `apply_patch`, judged by its headers.
+
+**Limits of the terminal check.** `loopctl grant` and `resume` ask for a terminal, and a pseudo-terminal (for example `script`) defeats that. On a harness without the `pretooluse` guard nothing else stands in the way, so add host permission rules that deny both. Claude Code, in `settings.json`:
+
+```json
+{"permissions": {"deny": ["Bash(loopctl grant:*)", "Bash(loopctl resume:*)",
+                          "Bash(*loopctl.py grant*)", "Bash(*loopctl.py resume*)", "Bash(script:*)"]}}
+```
+
+These rules match text and also block `grant --show`; run that yourself.
 
 **The `pretooluse` check is a speed bump, not a sandbox.** It reads a command's tokens (`loop_rules.py`), not a full shell, and can be bypassed by a script, an alias or a variable. Enforce limits with host permissions and branch protection.
 

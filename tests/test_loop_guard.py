@@ -262,11 +262,11 @@ class TokenRuleCase(GuardCase):
         self.check(False, 'git commit -m "docs: never git push --force"',
                    "git push origin x # never use --force",
                    "*** Begin Patch\n*** Update File: docs/a.md\n+never run git push -f\n*** End Patch\n",
-                   "cat > docs/a.md <<'EOF'\ndon't git push -f\nloopctl grant\nEOF",
+                   "cat > docs/a.md <<'EOF'\ndon't git push -f\nEOF",
                    "git commit -m \"$(cat <<'EOF'\nnever git push -f (don't)\nEOF\n)\"",
                    "grep -n 'loopctl grant' docs/x.md", "git rm docs/PAUSE.md", "rm docs/PAUSE",
-                   "cp .git/agent-loop/grant.json /tmp/", "cat < .git/agent-loop/grant.json",
-                   "echo 'unbalanced", "touch .git/agent-loop/PAUSE")
+                   "cat < .git/agent-loop/grant.json",
+                   "echo 'unbalanced")
 
     def test_self_grant_and_protected_writes_by_tokens(self):
         self.check(True, "loopctl grant --hours 9 --allow push # --show",
@@ -277,7 +277,7 @@ class TokenRuleCase(GuardCase):
                    "tee .git/agent-loop/grant.json < x", "cp -t .git/agent-loop /tmp/grant.json",
                    "mv .git/agent-loop/PAUSE /tmp/p", "touch .git/agent-loop/grant.json",
                    'echo x > "$(git rev-parse --git-common-dir)/agent-loop/grant.json"')
-        self.check(False, "loopctl grant --show | head", "loopctl grant --template > /tmp/t.json")
+        self.check(False, "loopctl grant --show | head", "loopctl grant --template")
 
     def test_never_rules_only_for_members(self):
         self.grant()
@@ -318,6 +318,68 @@ class PerMemberCase(GuardCase):
                 (self.repo / name).write_text("x" * (n + 2))
                 results.append(self.out("stop", CLAUDE) is not None)
             self.assertEqual(results, [True] * 5, name)
+
+
+class ReReviewCase(GuardCase):
+    def check(self, denied, *commands):
+        for command in commands:
+            with self.subTest(command=command):
+                out = self.out("pretooluse", {"tool_name": "Bash", "tool_input": {"command": command}})
+                self.assertEqual(out is not None, denied)
+
+    def test_n1_grant_inside_a_string_argument(self):
+        self.check(True, 'echo yes | script -qc "loopctl grant --hours 9 --allow merge" /dev/null',
+                   "script -qc 'loopctl resume'", 'script -qc "loopctl grant --hours 9" /dev/null')
+
+    def test_n2_wrappers_and_string_feeds(self):
+        self.check(True, "su -c 'loopctl resume'", "flock f loopctl resume", "bash <<< 'loopctl resume'",
+                   "echo 'loopctl resume' | sh", "loopctl gate -- script -qc 'loopctl resume'")
+        self.grant()
+        self.check(True, "su -c 'git push -f'", r"find . -exec git push -f \;", "sudo --user root git push -f",
+                   "ionice -c3 git push -f", "flock f git push --force", "bash <<< 'git push -f'",
+                   "echo 'git push -f' | sh", "printf 'git push -f\\n' | tee l | bash",
+                   "ssh host 'cd r && git push -f'", "script -qc 'git push -f' /dev/null",
+                   "sudo --user root gh release create v1")
+
+    def test_n3_untokenisable_commands_fail_closed(self):
+        self.check(True, r"echo $'it\'s'; loopctl resume", r"echo $'a\'b' > .git/agent-loop/grant.json",
+                   r"cat $'\''; loopctl resume; cat \'")
+        self.grant()
+        self.check(True, r"echo $'it\'s'; git push origin :old")
+
+    def test_n4_writes_after_cd_or_through_variables(self):
+        self.check(True, "cd -- .git/agent-loop && echo x > grant.json",
+                   "pushd .git/agent-loop; echo x > grant.json",
+                   'cd "$(git rev-parse --git-common-dir)/agent-loop" && echo x > grant.json',
+                   "D=.git/agent-loop; cp /tmp/g $D/grant.json", "cp /tmp/g .git/agent-loop/",
+                   "rsync /tmp/g .git/agent-loop/grant.json", "curl -o .git/agent-loop/grant.json u",
+                   "rm .git/agent-loop/P*", "git diff --output=.git/agent-loop/grant.json",
+                   "cp .git/agent-loop/grant.json /tmp/",
+                   "*** Begin Patch\n*** Add File: x/agent-loop/state.json\n")
+        self.check(False, "cat .git/agent-loop/grant.json | jq .", "ls -l .git/agent-loop",
+                   "loopctl grant --show", "uv run --no-project a/loopctl.py grant --template",
+                   "apply_patch <<'EOF'\n*** Begin Patch\n*** Update File: d.md\n+loopctl grant\n*** End Patch\nEOF")
+
+    def test_n5_substitution_in_unquoted_heredoc(self):
+        self.check(True, "cat <<EOF\n$(loopctl resume)\nEOF")
+        self.grant()
+        self.check(True, "cat <<EOF\n$(git push -f)\nEOF", "cat <<EOF\nx `git push -f`\nEOF")
+        self.check(False, "cat <<'EOF'\n$(git push -f)\nEOF", "cat <<EOF\n\\$(git push -f)\nEOF")
+
+    def test_ordinary_commands_stay_allowed(self):
+        self.grant()
+        self.check(False, "git status", "git diff HEAD~1", "git log --oneline -5", "git add -A",
+                   'git commit -m "docs: never git push --force"',
+                   "git commit -m \"$(cat <<'EOF'\nnever push --force (git push -f)\nEOF\n)\"",
+                   'git tag -a v1 -m "no git push -f"', "git push", "git push -u origin feat/x",
+                   "git push origin HEAD:refs/heads/feat/x", "git -C dir push origin x", "git fetch --prune",
+                   "git branch -d old", "git rm docs/PAUSE.md", 'gh pr create --title "t" --body "never git push -f"',
+                   "gh pr view 3", "echo 'git push -f is forbidden'", "grep -rn 'git push -f' docs",
+                   "rg 'git push --force'", "sed -n '/git push -f/p' d.md", "git log --grep 'git push -f'",
+                   'loopctl add "never git push -f"', "loopctl next --prompt", "loopctl may push --remote origin",
+                   "python3 -m unittest discover tests", "scripts/verify.sh 2>&1 | tail -3",
+                   'bash -c "ls -la"', 'find . -name "*.py" -exec wc -l {} +', "rm -rf build",
+                   'curl -d "it\'s fine" u')
 
 
 if __name__ == "__main__":

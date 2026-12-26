@@ -167,6 +167,8 @@ def cmd_sessionstart(payload):
 # -------------------------------------------------------------- pretooluse
 
 OWNER_ONLY = "only the owner can grant, resume, or change grant.json and PAUSE"
+TRIPWIRE_REASON = ("this touches the grant or loop state: only plain reads are allowed, so run the read on "
+                   "its own line (for example `loopctl grant --show`). Only the owner can grant or resume")
 NEVER_REASON = "the standing-order grant never allows this command; ask the owner"
 
 
@@ -188,7 +190,7 @@ def never_applies(cwd, directory, grant):
 
 
 def patch_reason(text, cwd, directory):
-    if any(protected(p, rules.BOTH, cwd, directory) for p in rules.patch_files(text)):
+    if any("agent-loop/" in p or protected(p, rules.BOTH, cwd, directory) for p in rules.patch_files(text)):
         return OWNER_ONLY
     return None
 
@@ -196,6 +198,11 @@ def patch_reason(text, cwd, directory):
 def command_reason(command, cwd, directory):
     if command.lstrip().startswith("*** "):  # a patch: only its file headers count
         return patch_reason(command, cwd, directory)
+    patch = rules.patch_heredoc(command)
+    if patch is not None:
+        return patch_reason(patch, cwd, directory)
+    if rules.sensitive(command) and not rules.owner_safe(command):
+        return TRIPWIRE_REASON  # fail closed: listing wrappers one by one cannot win
     try:
         scripts = rules.flatten(command)
         parsed = list(rules.commands(scripts))
@@ -240,7 +247,8 @@ def deny_reason(payload):
         words = [str(c) for c in command]
         if words[:1] == ["apply_patch"]:
             return patch_reason("\n".join(words[1:]), cwd, directory)
-        command = shlex.join(words)
+        shell = len(words) == 3 and rules.base(words[0]) in ("sh", "bash", "zsh") and words[1] in ("-c", "-lc")
+        command = words[2] if shell else shlex.join(words)
     if not isinstance(command, str):
         return None
     return command_reason(command, cwd, directory)
