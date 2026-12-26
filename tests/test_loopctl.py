@@ -284,5 +284,68 @@ class MayCase(LoopCase):
         self.assertEqual(self.state()["decisions"][0]["quote"], "use b")
 
 
+class ReviewCase(LoopCase):
+    PUSH = ("may", "push", "--remote", "origin")
+
+    def refused(self, reason, *args):
+        code, out, _ = self.run_cli(*args)
+        self.assertEqual(code, 1, out)
+        self.assertIn(reason, out)
+
+    def test_push_checks_the_gate_of_the_pushed_branch(self):
+        self.grant()
+        self.git("checkout", "-q", "-b", "feat/bad")
+        self.commit("ungated")
+        self.git("checkout", "-q", "-b", "main", "feat/x")
+        self.ok("gate", "--name", "v", "--", "true")
+        self.refused("no gate", *self.PUSH, "--branch", "feat/bad")
+        self.refused("cannot resolve", *self.PUSH, "--branch", "feat/none")
+        self.assertIn("at ", self.ok(*self.PUSH, "--branch", "feat/x"))
+
+    def test_merge_sha(self):
+        self.grant()
+        old = loopctl.git(self.repo, "rev-parse", "HEAD")
+        self.ok("gate", "--name", "v", "--", "true")
+        self.commit("two")
+        merge = ("may", "merge", "--base", "main")
+        self.refused("no gate", *merge)
+        self.assertIn(old[:12], self.ok(*merge, "--sha", old))
+        self.refused("cannot resolve", *merge, "--sha", "f" * 40)
+
+    def test_gate_always_runs_at_the_top_level(self):
+        (self.repo / "scripts").mkdir()
+        (self.repo / ".gitignore").write_text("sub/\n")
+        for root, code in ((self.repo, 1), (self.repo / "sub", 0)):
+            script = root / "scripts" / "verify.sh"
+            script.parent.mkdir(parents=True, exist_ok=True)
+            script.write_text(f"#!/bin/sh\nexit {code}\n")
+            script.chmod(0o755)
+        self.git("add", ".gitignore", "scripts")
+        self.git("commit", "-q", "-m", "gate")
+        self.grant("--gate", "scripts/verify.sh")
+        os.chdir(self.repo / "sub")
+        self.assertEqual(self.run_cli("gate")[0], 1)
+        self.assertEqual(self.state()["gates"][-1]["cwd"], str(self.repo))
+        self.refused("failed", *self.PUSH)
+
+    def test_gate_from_elsewhere_does_not_satisfy_the_grant_gate(self):
+        self.grant("--gate", "true")
+        self.ok("gate")
+        state = self.state()
+        state["gates"][-1]["cwd"] = str(self.repo / "sub")
+        (self.d / "state.json").write_text(json.dumps(state))
+        self.refused("needs its own gate", *self.PUSH)
+
+    def test_only_plain_names(self):
+        self.grant()
+        self.ok("gate", "--name", "v", "--", "true")
+        for flag, value in (("--branch", "feat/x:main"), ("--branch", "feat/x..y"), ("--branch", "+feat/x"),
+                            ("--remote", "origin x"), ("--base", "main:x")):
+            with self.subTest(value=value):
+                args = ("may", "merge", "--base", value) if flag == "--base" else \
+                    (*self.PUSH, f"{flag}={value}")
+                self.refused("not a plain name", *args)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -24,7 +24,7 @@ Keep the owner's authority and the work list **outside the chat**: a grant only 
 3. A reversible decision with a recommended option: take it, record it with `loopctl ask --class reversible`, keep going. Irreversible, publishing, security posture, money, product direction, other people's work: `--class owner`, then keep working on everything it does not block.
 4. End a turn only when `loopctl next` exits 3 (blocked), 4 (nothing left) or 6 (waiting). Close with `loopctl status --md`: numbered decisions, recommended option first, so the owner can answer "1 yes, 2 b" in one line.
 5. Record the owner's answer with `loopctl answer ID VALUE --quote "their words"`.
-6. Gates are tied to a commit: run `loopctl gate` on the exact HEAD that will be pushed, and merge only that commit (`gh pr merge --match-head-commit <sha>`).
+6. Gates are tied to a commit: run `loopctl gate` on the commit that will be pushed, and merge only that commit (`loopctl may merge --sha <sha> ...`, `gh pr merge --match-head-commit <sha>`).
 7. One agent per worktree; take work with `loopctl start ID --as NAME` so parallel agents do not collide.
 8. Checkpoint as usual (`compacting-context-safely`). Grant and ledger survive a reset; other chat approvals do not.
 

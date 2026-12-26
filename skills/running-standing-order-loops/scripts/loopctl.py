@@ -12,6 +12,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -23,6 +24,7 @@ EXIT_TASK, EXIT_REFUSED, EXIT_USAGE, EXIT_BLOCKED, EXIT_DONE, EXIT_WAITING = 0, 
 ACTIONS = ("push", "pr-open", "pr-edit", "merge")
 OPEN_STATUSES = ("todo", "doing", "waiting")
 NEVER = ["force-push", "release", "publish", "delete-remote-branch", "history-rewrite"]
+PLAIN_NAME = re.compile(r"(?![-+])(?!.*\.\.)[A-Za-z0-9._/-]+")
 RULES = [
     "Before any outward step run `loopctl may <action>`: exit 0 means go and cite the clause; exit 1 means ask.",
     "Never write, widen or renew a grant, and never resume a pause. Only the owner can.",
@@ -171,7 +173,7 @@ def grant_template(hours=8, allow=ACTIONS, branches=None, remotes=None, base=Non
             "budget": {"max_continues": 200, "max_stalled": 3}, "notify": notify, "gate": gate}
 
 
-def may(d, cwd, action, branch=None, remote=None, base=None):
+def may(d, cwd, action, branch=None, remote=None, base=None, sha=None):
     """(allowed, one-line clause or reason)."""
     grant = load_grant(d)
     status = grant_status(d, grant)
@@ -182,10 +184,17 @@ def may(d, cwd, action, branch=None, remote=None, base=None):
     clause = (grant.get("allow") or {}).get(action)
     if clause is None:
         return False, f"{action} is not allowed by the grant"
-    if clause.get("branches") and not branch:
+    ref = f"{sha}^{{commit}}" if sha else "HEAD"
+    if branch and action != "merge" and not sha:
+        ref = f"refs/heads/{branch}"
+    if not branch and (action == "push" or clause.get("branches")):
         branch = git(cwd, "rev-parse", "--abbrev-ref", "HEAD")
+    if action == "push":
+        ref = f"refs/heads/{branch}"
     for label, key, value in (("branch", "branches", branch), ("remote", "remotes", remote),
                               ("base", "base", base)):
+        if value is not None and not PLAIN_NAME.fullmatch(value):
+            return False, f"{label} {value} is not a plain name"
         globs = clause.get(key)
         if not globs:
             continue
@@ -193,23 +202,29 @@ def may(d, cwd, action, branch=None, remote=None, base=None):
             return False, f"pass --{label}; the grant limits it to {','.join(globs)}"
         if not any(fnmatch.fnmatchcase(value, g) for g in globs):
             return False, f"{label} {value} does not match {','.join(globs)}"
-    proof = ""
+    commit = git(cwd, "rev-parse", "--verify", "--quiet", "--end-of-options", ref)
+    if not commit and (sha or clause.get("requires_gate")):
+        return False, f"cannot resolve {ref} to a commit"
+    proof = f"; commit {commit}" if action == "merge" and commit else ""
     if clause.get("requires_gate"):
-        sha = git(cwd, "rev-parse", "HEAD")
         state = load_state(d) or empty_state()
-        records = [g for g in state["gates"] if g.get("sha") == sha]
-        if not sha or not records:
-            return False, "no gate recorded for the current HEAD"
+        records = [g for g in state["gates"] if g.get("sha") == commit]
+        at = f"{ref} at {commit[:12]}"
+        if not records:
+            return False, f"no gate recorded for {at}"
         last = records[-1]
         if last.get("exit") != 0:
-            return False, f"newest gate {last.get('name')} for HEAD failed"
+            return False, f"newest gate {last.get('name')} for {at} failed"
         if not last.get("clean"):
             return False, f"gate {last.get('name')} ran on a dirty tree"
         wanted = grant.get("gate")
-        if wanted and (last.get("source") != "run" or last.get("command") != wanted):
-            return False, f"the grant needs its own gate to run on HEAD: `loopctl gate` runs `{wanted}`"
+        if wanted and (last.get("source") != "run" or last.get("command") != wanted
+                       or last.get("cwd") != worktree(cwd)):
+            return False, (f"the grant needs its own gate to run on {at}: "
+                           f"`loopctl gate` in this worktree runs `{wanted}`")
         how = "ran and passed" if last.get("source") == "run" else "was recorded as passed (not run here)"
-        proof = f"; gate {last.get('name')} {how} at {sha[:12]}"
+        proof = f"; gate {last.get('name')} {how} at {commit[:12]}"
+        proof += f"; commit {commit}" if action == "merge" else ""
     detail = json.dumps(clause, sort_keys=True)
     return True, f"grant allows {action} {detail} until {grant.get('expires_at')}{proof}"
 
@@ -524,8 +539,8 @@ def cmd_status(a, d):
 
 
 def cmd_gate(a, d):
-    cwd = os.getcwd()
-    sha = git(cwd, "rev-parse", "HEAD")
+    cwd = git(os.getcwd(), "rev-parse", "--show-toplevel")
+    sha = cwd and git(cwd, "rev-parse", "HEAD")
     if not sha:
         raise LoopError("gate needs a git commit")
     clean = git(cwd, "status", "--porcelain") == ""
@@ -544,7 +559,7 @@ def cmd_gate(a, d):
         text = text or shlex.join(command)
         name = a.name or Path(command[0]).name
         try:
-            r = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            r = subprocess.run(command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                text=True, errors="replace")
             code, output = r.returncode, r.stdout
         except OSError as exc:
@@ -554,14 +569,14 @@ def cmd_gate(a, d):
     with transaction(d) as state:
         state["gates"] = state["gates"][-99:] + [
             {"name": name, "sha": sha, "clean": clean, "exit": code, "last_line": last, "at": iso(now()),
-             "source": source, "command": text}]
+             "source": source, "command": text, "cwd": cwd}]
     dirty = "" if clean else " (dirty tree)"
     print(f"GATE {name} {'PASS' if code == 0 else 'FAIL'} {sha[:12]}{dirty} {last}".rstrip())
     return 0 if code == 0 else EXIT_REFUSED
 
 
 def cmd_may(a, d):
-    ok, why = may(d, os.getcwd(), a.action, a.branch, a.remote, a.base)
+    ok, why = may(d, os.getcwd(), a.action, a.branch, a.remote, a.base, a.sha)
     print(why if ok else f"no: {why}; ask the owner")
     return 0 if ok else EXIT_REFUSED
 
@@ -686,6 +701,7 @@ def build_parser():
     p.add_argument("--branch")
     p.add_argument("--remote")
     p.add_argument("--base")
+    p.add_argument("--sha", help="the commit to merge (default HEAD)")
     p = add("grant", cmd_grant, "owner only: grant authority")
     p.add_argument("--hours", type=float)
     p.add_argument("--allow", help=",".join(ACTIONS))
