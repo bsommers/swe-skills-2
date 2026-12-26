@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Review-and-QA swarm roles (87 → 91 skills), generalized from an eight-agent run (three reviewers, four QA engineers, one coordinator):
+  - Skill `running-review-and-qa-swarms` (`references/shared-brief.md`, `references/role-prompts.md`): baseline first, one shared brief, a roster with disjoint write scopes, nobody fixes product code mid-run, and the orchestrator reruns the gate with the new tests before reporting. `/eng swarm`.
+  - Skill `coordinating-agent-swarms`: a coordinator that reads per-agent logs in cycles, merges duplicates, steers through inbox files and writes the improvement plan and findings register. `/eng coordinate`.
+  - Skill `writing-adversarial-qa-tests`: QA on code that already ships; correct assertions kept as known-failing reproducers tied to finding IDs; black-box fixture rules. `/eng breakit`, `/eng qa`.
+  - Skill `gating-performance-regressions`: a perf tier as a tripwire (recorded baseline, budgets with a written derivation, scaling ratios, one scale knob). `/eng perf`.
+  - `running-multi-lens-audits`: new `references/adversarial-lenses.md` (security, runtime and contract lens lists, a finding format with separate severity and confidence) and an "Adversarial lenses" section (check the fixes earlier reviews claim; end with what was found sound).
+  - `orchestrating-subagents`: rules 15 to 17 (one shared brief for a cast, file channels with log, inbox and done marker, roster plus time budget).
+  - Cross-references from `designing-exhaustive-test-cases` and `building-trustworthy-benchmarks`; all four skills added to the `review` install profile, the router, the README table, `docs/EVIDENCE.md`, `docs/TESTING.md` and the user manual catalog.
+
+### Changed
+- `docs/running.md`: the `review` profile row now matches what `scripts/install.sh --profile review` selects (34 skills; it listed 21 while the installer selected 30 before this change).
+
 ## [0.21.0] - 2026-12-22
 
 ### Added

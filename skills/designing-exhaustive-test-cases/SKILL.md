@@ -47,3 +47,5 @@ Map each planned test case to its target tier in `tests/<tier>/` (or runner mark
 - **Orphaned test files:** Writing tests in ad-hoc scripts outside `tests/<tier>/` that `scripts/verify.sh` (or your test runner) and CI never run post-build.
 - **Testing mocks instead of seams:** Asserting mock calls instead of asserting outcomes against an in-memory fake (`designing-testable-seams`).
 - **Broad error assertions:** Checking `assert raises(Exception)` instead of asserting the specific typed error, code, and message.
+
+Attacking code that already ships, instead of planning cases before a build: `writing-adversarial-qa-tests`. Budgets for the `perf` tier: `gating-performance-regressions`.

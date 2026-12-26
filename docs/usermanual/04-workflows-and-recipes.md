@@ -109,6 +109,7 @@ Before cutting a major release or merging a massive pull request.
 
 ### Skills Used
 - [`running-multi-lens-audits`](../../skills/running-multi-lens-audits/SKILL.md)
+- [`running-review-and-qa-swarms`](../../skills/running-review-and-qa-swarms/SKILL.md) (when the audit also adds tests and runs reviewers, QA and a coordinator at once)
 - [`dependency-audit`](../../skills/dependency-audit/SKILL.md)
 - [`api-contract-audit`](../../skills/api-contract-audit/SKILL.md)
 - [`making-verifiable-claims`](../../skills/making-verifiable-claims/SKILL.md)
