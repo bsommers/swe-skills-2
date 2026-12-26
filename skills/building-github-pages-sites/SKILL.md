@@ -17,6 +17,7 @@ An accompanying GitHub Pages site turns a repository's documentation, architectu
 2. **Cohesive visual design (`showcasing-graphics-in-docs` & `designing-logos-and-icons`).**
    - Default to a **futuristic obsidian-black background (`#050811`) with a light-blue neon cyber grid (`#00e5ff` / `#38bdf8`)** unless the user specifies another theme.
    - Include CSS grid background overlays, glowing HUD cards, high-contrast typography, responsive mobile/desktop breakpoints, and `prefers-reduced-motion` support.
+   - **HUD theme / skin selector (when the hub has more than one look):** monospace `// LABEL` tabs that set `html[data-skin]`, persist via `localStorage`, FOUC-guard in `<head>`, and optional `site-skin-change` for demos. Ship `references/style-selector.js` → `docs/assets/js/style-selector.js`; follow `references/hud-style-selector.md`. Align skin ids with any in-app theme map so playground and Pages stay in sync.
 3. **Required site sections:**
    - **Hero Header:** Brand logo (`assets/logo.svg`), concise value proposition, live version & capability counters, quick-install copy button, and direct links to the GitHub repo and User Manual.
    - **Visual Architecture & Graphic Examples Showcase:** Interactive gallery displaying the rendered SVG/PNG diagrams (`rendering-graphic-examples`) with zoom/preview and explanations.
@@ -36,6 +37,7 @@ An accompanying GitHub Pages site turns a repository's documentation, architectu
 
 - Complete HTML5/CSS/JS neon-grid GitHub Pages template and link-checker snippet: `references/github-pages-template.md`
 - Markdown viewer coverage contract, build, host markup, CSS and smoke test: `references/markdown-viewer.md`. The source is `references/md-viewer.ts`, and the test document is `references/md-fidelity-fixture.md`.
+- Multi-skin HUD tabs: `references/hud-style-selector.md` and portable `references/style-selector.js`.
 
 ## Common Mistakes
 
@@ -44,3 +46,4 @@ An accompanying GitHub Pages site turns a repository's documentation, architectu
 - **Static wall of text:** Copying `README.md` verbatim without interactive search, category filters, or visual showcase cards.
 - **Raw-only docs hub:** The hub links `.md` files with no in-page renderer and no View raw or Download control. GitHub Pages is not a Markdown viewer by itself.
 - **"Plain marked" viewer:** Plain `marked` plus DOMPurify leaves Mermaid blocks as code, alerts as blockquotes and `$$` as literal text. It also breaks images in subfolder docs. Use the full pipeline in `md-viewer.ts`.
+- **Chrome-only skins:** Changing `data-skin` without matching CSS variables, or using a different `localStorage` key on hub vs playground on the same origin, so demos and Pages diverge.

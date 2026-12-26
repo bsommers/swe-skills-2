@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `running-multi-lens-audits`: new `references/adversarial-lenses.md` (security, runtime and contract lens lists, a finding format with separate severity and confidence) and an "Adversarial lenses" section (check the fixes earlier reviews claim; end with what was found sound).
   - `orchestrating-subagents`: rules 15 to 17 (one shared brief for a cast, file channels with log, inbox and done marker, roster plus time budget).
   - Cross-references from `designing-exhaustive-test-cases` and `building-trustworthy-benchmarks`; all four skills added to the `review` install profile, the router, the README table, `docs/EVIDENCE.md`, `docs/TESTING.md` and the user manual catalog.
+- `building-github-pages-sites`: HUD multi-skin theme selector pattern — `references/hud-style-selector.md` + portable `references/style-selector.js` (`data-skin`, FOUC guard, `localStorage`, `site-skin-change`); wired into the skill body, template, and TESTING pressure row.
 
 ### Changed
 - `docs/running.md`: the `review` profile row now matches what `scripts/install.sh --profile review` selects (34 skills; it listed 21 while the installer selected 30 before this change).
