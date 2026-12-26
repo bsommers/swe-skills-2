@@ -23,17 +23,6 @@ EXIT_TASK, EXIT_REFUSED, EXIT_USAGE, EXIT_BLOCKED, EXIT_DONE, EXIT_WAITING = 0, 
 ACTIONS = ("push", "pr-open", "pr-edit", "merge")
 OPEN_STATUSES = ("todo", "doing", "waiting")
 NEVER = ["force-push", "release", "publish", "delete-remote-branch", "history-rewrite"]
-_PUSH = r"\bgit(?:\s+-[Cc]\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+push\b[^;&|\n]*"
-NEVER_COMMANDS = [
-    _PUSH + r"\s--force(?:-with-lease)?(?![\w])",
-    _PUSH + r"\s-[A-Za-z]*f[A-Za-z]*(?=\s|$)",
-    _PUSH + r"\s['\"]?\+[\w./:-]",
-    _PUSH + r"\s(?:--delete|-d)(?=\s|$)",
-    _PUSH + r"\s['\"]?:[\w./-]",
-    r"\bgh\s+release\s+(?:create|delete)\b",
-    r"\bgh\s+repo\s+delete\b",
-    r"\bgit\b[^;&|\n]*\sfilter-(?:branch|repo)\b",
-]
 RULES = [
     "Before any outward step run `loopctl may <action>`: exit 0 means go and cite the clause; exit 1 means ask.",
     "Never write, widen or renew a grant, and never resume a pause. Only the owner can.",
@@ -178,7 +167,7 @@ def grant_template(hours=8, allow=ACTIONS, branches=None, remotes=None, base=Non
     return {"version": 1, "granted_at": iso(start), "expires_at": iso(start + dt.timedelta(hours=hours)),
             "note": note, "allow": {a: clauses[a] for a in allow},
             "take_recommended": take_recommended, "never": list(NEVER),
-            "never_commands": list(NEVER_COMMANDS),
+            "never_commands": [],
             "budget": {"max_continues": 200, "max_stalled": 3}, "notify": notify, "gate": gate}
 
 

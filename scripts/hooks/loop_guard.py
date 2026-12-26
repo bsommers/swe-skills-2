@@ -15,26 +15,17 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+RULES = HERE / "loop_rules.py"
 LOOPCTL = HERE.parent.parent / "skills" / "running-standing-order-loops" / "scripts" / "loopctl.py"
 NOTIFY_TIMEOUT = 10
 DURABLE = ("This grant is the owner's durable authorization and stays valid across compaction until it "
            "expires; chat approvals outside it are still expired.")
-
-_SEGMENT = re.compile(r"[;&|\n()`]")
-_LOOPCTL_CALL = re.compile(r"(?:^|[\s/\"'=])loopctl(?:\.py)?[\"']?(?:\s+|$)(.*)")
-_PROTECTED_WRITES = [re.compile(p) for p in (
-    r">\s*[\"']?[^\s;&|<>]*grant\.json",
-    r"\b(?:tee|cp|mv|install|ln|dd|truncate|touch)\b[^;&|\n]*grant\.json",
-    r"\bsed\s+(?:-\w+\s+)*-i[^;&|\n]*grant\.json",
-    r"\b(?:rm|mv|unlink)\b[^;&|\n]*\bPAUSE\b",
-    r"\*\*\* (?:Add|Update|Delete) File: [^\n]*(?:grant\.json|PAUSE)\s*$",
-)]
-
 
 def load_module(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -43,7 +34,7 @@ def load_module(name, path):
     return module
 
 
-loopctl = None  # loaded in main(), inside its error guard
+loopctl = rules = None  # loaded in main(), inside its error guard
 
 
 def payload_cwd(payload):
@@ -173,18 +164,62 @@ def cmd_sessionstart(payload):
 
 # -------------------------------------------------------------- pretooluse
 
-def self_granting(command):
-    for segment in _SEGMENT.split(command):
-        match = _LOOPCTL_CALL.search(segment)
-        if not match:
-            continue
-        words = [w.strip("\"'") for w in match.group(1).split()]
-        verb = next((w for w in words if not w.startswith("-")), None)
-        if verb == "resume":
-            return True
-        if verb == "grant" and not {"--show", "--template", "--revoke"} & set(words):
-            return True
-    return False
+OWNER_ONLY = "only the owner can grant, resume, or change grant.json and PAUSE"
+NEVER_REASON = "the standing-order grant never allows this command; ask the owner"
+
+
+def protected(path, names, cwd, directory):
+    """Whether `path` is one of `names` inside the real state dir."""
+    path = os.path.expandvars(os.path.expanduser(path))
+    if "$" in path:  # cannot be resolved here; judge by what it spells
+        return Path(path).name in names and ("agent-loop" in path or "LOOP_DIR" in path)
+    target = (Path(cwd) / path).resolve()
+    return target.name in names and target.parent == directory.resolve()
+
+
+def never_applies(cwd, directory, grant):
+    """The never list binds only a member worktree under an active grant."""
+    if loopctl.grant_status(directory, grant) != "active":
+        return False
+    state = loopctl.load_state(directory)
+    return bool(state) and loopctl.is_member(state, loopctl.worktree(cwd))
+
+
+def patch_reason(text, cwd, directory):
+    if any(protected(p, rules.BOTH, cwd, directory) for p in rules.patch_files(text)):
+        return OWNER_ONLY
+    return None
+
+
+def command_reason(command, cwd, directory):
+    if command.lstrip().startswith("*** "):  # a patch: only its file headers count
+        return patch_reason(command, cwd, directory)
+    try:
+        scripts = rules.flatten(command)
+        parsed = list(rules.commands(scripts))
+    except (ValueError, RecursionError):
+        grant = loopctl.load_grant(directory)
+        if rules.looks_destructive(command) and never_applies(cwd, directory, grant):
+            return "the command cannot be tokenised and mentions git with a force word; ask the owner"
+        return None
+    here, never = cwd, False
+    for argv, redirects in parsed:
+        if rules.self_granting(argv) or any(protected(p, names, here, directory)
+                                            for p, names in rules.writes(argv, redirects)):
+            return OWNER_ONLY
+        name = rules.base(argv[0]) if argv else ""
+        if name == "cd" and len(argv) > 1:
+            here = str(Path(here) / os.path.expandvars(os.path.expanduser(argv[1])))
+        elif name == "apply_patch" and patch_reason(command, here, directory):
+            return OWNER_ONLY
+        never = never or rules.destructive(argv)
+    grant = loopctl.load_grant(directory)
+    if not never_applies(cwd, directory, grant):
+        return None
+    extra = grant.get("never_commands") or []  # the owner's own additions
+    if never or any(re.search(pattern, script) for pattern in extra for script in scripts):
+        return NEVER_REASON
+    return None
 
 
 def deny_reason(payload):
@@ -196,21 +231,17 @@ def deny_reason(payload):
     path = tool_input.get("file_path")
     if isinstance(path, str) and path:
         target = (Path(cwd) / path).resolve()
-        if target.name in ("grant.json", "PAUSE") and target.parent == directory.resolve():
+        if target.name in rules.BOTH and target.parent == directory.resolve():
             return f"{target.name} belongs to the owner; agents may not write it"
     command = tool_input.get("command")
     if isinstance(command, list):
-        command = " ".join(str(c) for c in command)
+        words = [str(c) for c in command]
+        if words[:1] == ["apply_patch"]:
+            return patch_reason("\n".join(words[1:]), cwd, directory)
+        command = shlex.join(words)
     if not isinstance(command, str):
         return None
-    if self_granting(command) or any(p.search(command) for p in _PROTECTED_WRITES):
-        return "only the owner can grant, resume, or change grant.json and PAUSE"
-    grant = loopctl.load_grant(directory)
-    if loopctl.grant_status(directory, grant) == "active":
-        for pattern in grant.get("never_commands") or loopctl.NEVER_COMMANDS:
-            if re.search(pattern, command):
-                return "the standing-order grant never allows this command; ask the owner"
-    return None
+    return command_reason(command, cwd, directory)
 
 
 def cmd_pretooluse(payload):
@@ -235,8 +266,9 @@ def main(argv):
     if len(argv) != 2 or argv[1] not in HANDLERS:
         sys.stderr.write(f"usage: {Path(argv[0]).name} {{{'|'.join(HANDLERS)}}}  (hook JSON on stdin)\n")
         return 2
-    global loopctl
+    global loopctl, rules
     try:
+        rules = rules or load_module("loop_rules_for_guard", RULES)
         loopctl = loopctl or load_module("loopctl_for_guard", LOOPCTL)
         raw = sys.stdin.read() if not sys.stdin.isatty() else ""
         payload = json.loads(raw) if raw.strip() else {}

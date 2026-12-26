@@ -94,12 +94,12 @@ scripts/hooks/install-hooks.py --loop --claude --uninstall   # removes only the 
 |---|---|
 | `stop` | In a worktree that joined the loop (`loopctl join`), under an active grant with unblocked work, asks the harness to continue. Other sessions in the same repository are left alone. Allows the stop when the budget is used up, after 3 stops without a change in tasks, decisions, HEAD or the work tree, or when everything left is blocked or waiting (runs `notify` once per set of open decisions). |
 | `sessionstart` | For a member worktree, injects grant status, allow and never lists, next tasks and open decisions. Silent without a grant. |
-| `pretooluse` | Claude Code and Codex: denies `never_commands` while the grant is active, and always denies `loopctl grant`/`resume`, writes to `grant.json` and removal of `PAUSE`. |
+| `pretooluse` | Claude Code and Codex: in a member worktree with an active grant, denies the never rules (and the grant's own `never_commands`). Always denies `loopctl grant`/`resume`, writes to the state dir's `grant.json` or `PAUSE`, and removal of `PAUSE`; for patches only the file headers count. |
 | `report` | Not a hook: one status line. |
 
 `--loop` adds only loop-guard entries, appended after hooks you already have. A plain `--uninstall` removes both context-guard and loop-guard entries.
 
-**The `pretooluse` check is a speed bump, not a sandbox.** It matches command text and can be bypassed by a script or an alias. Enforce limits with host permissions and branch protection.
+**The `pretooluse` check is a speed bump, not a sandbox.** It reads a command's tokens (`loop_rules.py`), not a full shell, and can be bypassed by a script, an alias or a variable. Enforce limits with host permissions and branch protection.
 
 Errors exit 0 silently; set `SWE_SKILLS_LOOP_DEBUG=1` to see them. Per-harness support and what is unverified: `skills/running-standing-order-loops/references/loop-protocol.md`. Codex runs a new hook only after you trust it with `/hooks`.
 

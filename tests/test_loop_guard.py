@@ -2,12 +2,11 @@
 """Tests for the loop-guard hook handlers (scripts/hooks/loop_guard.py)."""
 import json
 import os
-import re
 import subprocess
 import sys
 import unittest
 
-from tests.test_loopctl import ROOT, LoopCase, loopctl
+from tests.test_loopctl import ROOT, LoopCase
 
 GUARD = ROOT / "scripts" / "hooks" / "loop_guard.py"
 HARNESS_ENV = ("CURSOR_", "GROK_", "SWE_HARNESS")
@@ -189,13 +188,10 @@ class PreToolUseCase(GuardCase):
             ("git filter-repo --path x", "git log --grep filter"),
         ]
         self.grant()
-        covered = set()
         for hit, miss in cases:
             with self.subTest(hit=hit):
                 self.assertTrue(self.denied(command=hit))
                 self.assertFalse(self.denied(command=miss))
-                covered |= {p for p in loopctl.NEVER_COMMANDS if re.search(p, hit)}
-        self.assertEqual(covered, set(loopctl.NEVER_COMMANDS))
 
     def test_never_commands_need_active_grant(self):
         self.assertFalse(self.denied(command="git push --force"))
@@ -226,6 +222,76 @@ class ReportCase(GuardCase):
         self.assertEqual(len(line.splitlines()), 1)
         self.assertIn("grant none", line)
         self.assertIn("todo 1", line)
+
+
+class TokenRuleCase(GuardCase):
+    def denied(self, command, cwd=None):
+        payload = {"tool_name": "Bash", "tool_input": {"command": command}}
+        if cwd:
+            payload["cwd"] = str(cwd)
+        return self.out("pretooluse", payload) is not None
+
+    def check(self, denied, *commands):
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(self.denied(command), denied)
+
+    def test_patch_headers_on_protected_files(self):
+        for verb in ("Add", "Update", "Delete"):
+            for name in ("grant.json", "PAUSE"):
+                self.check(True, f"*** Begin Patch\n*** {verb} File: .git/agent-loop/{name}\n+x\n*** End Patch\n")
+
+    def test_destructive_push_forms(self):
+        self.grant()
+        self.check(True, "git push --mirror origin", "git push --prune origin 'refs/heads/*'",
+                   "git push origin x \\\n  --force", 'git -c user.name="A B" push -f',
+                   'git -C "/a b/c" push -f', 'git push "--force" origin x', "sudo git push -f",
+                   "A=1 env git push -f", 'bash -c "git push -f"', 'echo "$(git push -f)"',
+                   "true && git push -uf origin x", "git push -f origin 'x",
+                   "git -C sub filter-branch --all", "/usr/bin/git push origin --del old")
+
+    def test_allowed_push_forms(self):
+        self.grant()
+        self.check(False, "git push", "git push -u origin feat/x", "git push origin HEAD:refs/heads/feat/x",
+                   "git push --follow-tags", "git push origin feat/f-d", "git push --set-upstream origin x",
+                   "git push origin tag v1", "git -C dir push origin x", "git push --dry-run",
+                   "git push -n origin x", "git push origin x 2>&1 | tail -f log")
+
+    def test_ordinary_work_is_not_blocked(self):
+        self.grant()
+        self.check(False, 'git commit -m "docs: never git push --force"',
+                   "git push origin x # never use --force",
+                   "*** Begin Patch\n*** Update File: docs/a.md\n+never run git push -f\n*** End Patch\n",
+                   "cat > docs/a.md <<'EOF'\ndon't git push -f\nloopctl grant\nEOF",
+                   "git commit -m \"$(cat <<'EOF'\nnever git push -f (don't)\nEOF\n)\"",
+                   "grep -n 'loopctl grant' docs/x.md", "git rm docs/PAUSE.md", "rm docs/PAUSE",
+                   "cp .git/agent-loop/grant.json /tmp/", "cat < .git/agent-loop/grant.json",
+                   "echo 'unbalanced", "touch .git/agent-loop/PAUSE")
+
+    def test_self_grant_and_protected_writes_by_tokens(self):
+        self.check(True, "loopctl grant --hours 9 --allow push # --show",
+                   "loopctl grant --note --show", "loopctl grant --show --hours=9",
+                   "uv run --no-project x/loopctl.py resume", "python3 -u loopctl.py grant",
+                   "echo x>.git/agent-loop/grant.json", "cd .git/agent-loop && rm PAUSE",
+                   "sed -i s/a/b/ .git/agent-loop/grant.json", "dd if=x of=.git/agent-loop/grant.json",
+                   "tee .git/agent-loop/grant.json < x", "cp -t .git/agent-loop /tmp/grant.json",
+                   "mv .git/agent-loop/PAUSE /tmp/p", "touch .git/agent-loop/grant.json",
+                   'echo x > "$(git rev-parse --git-common-dir)/agent-loop/grant.json"')
+        self.check(False, "loopctl grant --show | head", "loopctl grant --template > /tmp/t.json")
+
+    def test_never_rules_only_for_members(self):
+        self.grant()
+        self.ok("leave")
+        self.check(False, "git push -f", "gh release create v1")
+        self.check(True, "loopctl resume")
+
+    def test_owner_never_commands_are_extra(self):
+        self.grant()
+        grant = json.loads((self.d / "grant.json").read_text())
+        self.assertEqual(grant["never_commands"], [])
+        grant["never_commands"] = [r"\bterraform\s+destroy\b"]
+        (self.d / "grant.json").write_text(json.dumps(grant))
+        self.check(True, "terraform destroy", "git push -f")
 
 
 if __name__ == "__main__":
