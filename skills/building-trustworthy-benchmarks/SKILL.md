@@ -50,4 +50,4 @@ A benchmark is a measuring instrument; its errors become everyone's conclusions.
 - Publishing recall for a cell of 3 samples.
 - Ignoring whether the LLM under test has seen the answer markers.
 
-Multi-lens audit procedure: `running-multi-lens-audits`. Reporting: `making-verifiable-claims`.
+Multi-lens audit procedure: `running-multi-lens-audits`. Reporting: `making-verifiable-claims`. A perf tier inside a verification gate (a tripwire with generous budgets, not numbers for publication): `gating-performance-regressions`.

@@ -35,6 +35,9 @@ Subagents buy parallelism and fresh context; they cost tokens and can conflict. 
 12. **Scripted gate over subagent loops.** If the repo has a silent-on-success gate script (`layered-verification-gates`), put it in every task's verify step and have the agent report only its one-line result; read `fail.txt` only on FAIL. A script costs zero tokens; a subagent running tests does not.
 13. **Subagent log isolation.** Keep the main orchestrator on the primary reasoning model for architecture and code synthesis. Offload iterative compile/test/lint loops to an isolated fast-tier subagent (`flash` or `haiku`) so multi-step build logs never pollute main session history. The subagent returns only status and the verified diff.
 14. **Sandboxed autonomous subagents.** When host tool-permission prompts slow unattended multi-step work, run the subagent inside an isolated container/VM sandbox (`running-agents-in-sandboxes`): pick an available runner (Docker, Podman, devcontainer, VM, or optional wrapper via `using-local-tool-registry`), export changes cleanly, and verify on the host before committing.
+15. **One shared brief for a cast.** When several agents share rules (write scopes, safety, finding format, where builds run), write them once in a file every agent reads first, and keep each prompt to that agent's role and full task. Rules retyped into every prompt drift apart.
+16. **File channels for parallel agents.** In a shared directory outside the repo, give each agent an append-only log it writes as it works, an inbox for steering, and an empty done marker it creates last. Work survives an agent that stops early, and you watch sizes and markers, not transcripts (`coordinating-agent-swarms`).
+17. **Roster and time budget.** Name the agents in a roster file and wait on the roster, never on a count, so a late joiner is not missed. Give every agent a time budget with the write-up inside it. A whole review-and-test cast: `running-review-and-qa-swarms`.
 
 ## Dispatch template
 
@@ -56,3 +59,4 @@ Report: status · files changed · verify output · blockers (≤10 lines)
 - Vague "improve X" tasks that produce sprawling diffs.
 - Accepting "all tests pass" without seeing the output.
 - Using subagent review as a rubber stamp by including the executor's justification.
+- Waiting for "all six agents" after a seventh was added.

@@ -78,6 +78,31 @@ class TestSweShortcuts(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertIn("curating-github-repos", proc.stdout)
 
+    def test_review_and_qa_swarm_skills_shortcuts_and_review_profile(self):
+        skills = {
+            "running-review-and-qa-swarms": "| `swarm` | `running-review-and-qa-swarms` |",
+            "coordinating-agent-swarms": "| `coordinate` | `coordinating-agent-swarms` |",
+            "writing-adversarial-qa-tests": "| `breakit`, `qa` | `writing-adversarial-qa-tests` |",
+            "gating-performance-regressions": "| `perf` | `gating-performance-regressions` |",
+        }
+        for rel in (
+            "skills/running-review-and-qa-swarms/references/shared-brief.md",
+            "skills/running-review-and-qa-swarms/references/role-prompts.md",
+            "skills/running-multi-lens-audits/references/adversarial-lenses.md",
+        ):
+            self.assertTrue((ROOT / rel).is_file(), f"Missing {rel}")
+        eng_text = (ROOT / "skills/eng/SKILL.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as home:
+            proc = subprocess.run(
+                ["bash", str(ROOT / "scripts/install.sh"), "--profile", "review", "--dry-run", "--agents"],
+                capture_output=True, text=True, env={"HOME": home, "PATH": "/usr/bin:/bin"},
+            )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        for name, shortcut_row in skills.items():
+            self.assertTrue((ROOT / "skills" / name / "SKILL.md").is_file(), f"Missing skill {name}")
+            self.assertIn(shortcut_row, eng_text)
+            self.assertIn(name, proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

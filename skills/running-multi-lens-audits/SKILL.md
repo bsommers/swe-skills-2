@@ -43,6 +43,16 @@ One reviewer sees one angle. Partition the audit by **lens** (orthogonal questio
 - Every finding carries evidence; "looks wrong" is not a finding.
 - Audit findings about the *auditor's own tooling* count too.
 
+## Adversarial lenses
+
+When a lens means "try to break it" (security, runtime behaviour, contracts between surfaces), take its focus list and finding format from `references/adversarial-lenses.md`, and hold every reviewer to three things:
+
+- **Severity and confidence are separate fields.** `confirmed` means reproduced or proven from the code path; everything else is `likely` or `speculative`.
+- **Earlier reviews are input, not truth.** Known issues are not re-reported as new; each fix they claim is checked in the code, and a regression or half-finished fix is reported as such.
+- **End with what was examined and found sound**, and what was not reached. A list holding only defects cannot be told apart from a review that looked at little.
+
+Reviewers running beside QA agents and a coordinator: `running-review-and-qa-swarms`.
+
 ## Example outcome
 
 A four-lens audit of a benchmark suite filed 51 issues (12 defects, 23 stats, 11 roadmap, 4 quick-fixes, 1 docs). Remediating them in tier order left 453 passing tests and zero label drift across 21 corpora.

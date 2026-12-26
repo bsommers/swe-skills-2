@@ -64,13 +64,16 @@ Unsure? `right-sizing-process`.
 | decide what "done" means | `layered-verification-gates` |
 | browser QA plan with recorded evidence | `driving-browsers-for-qa` |
 | untested code hides bugs | `hunting-silent-failures` |
+| QA shipped code: tests that try to break it | `writing-adversarial-qa-tests` |
 | preview/export/wire/cache desync or parity drift | `hunting-cross-pipeline-desync` |
 | failure ignores fixes | `debugging-across-layers` |
 | face dozens of failures | `clustering-failures-by-root-cause` |
 | build or trust a benchmark | `building-trustworthy-benchmarks` |
+| perf tier, latency/memory budgets in a gate | `gating-performance-regressions` |
 | report a number or status | `making-verifiable-claims` |
 | delegate to subagents | `orchestrating-subagents` |
 | audit in depth | `running-multi-lens-audits` |
+| review + test a codebase with a parallel agent cast | `running-review-and-qa-swarms`, `coordinating-agent-swarms` |
 | review repo, grade, A+ milestones | `reviewing-repo-health`, `planning-grade-a-uplift` |
 | check docs/plans vs code and each other | `auditing-doc-alignment` |
 | one workflow across harnesses | `routing-work-across-harnesses` |
