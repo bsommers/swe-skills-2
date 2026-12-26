@@ -204,12 +204,13 @@ def may(d, cwd, action, branch=None, remote=None, base=None, sha=None):
     clause = (grant.get("allow") or {}).get(action)
     if clause is None:
         return False, f"{action} is not allowed by the grant"
-    ref = f"{sha}^{{commit}}" if sha else "HEAD"
-    if branch and action != "merge" and not sha:
-        ref = f"refs/heads/{branch}"
-    if not branch and (action == "push" or clause.get("branches")):
+    given = branch
+    if not branch and (action == "push" or clause.get("branches") or (sha and action != "merge")):
         branch = git(cwd, "rev-parse", "--abbrev-ref", "HEAD")
-    if action == "push":
+    ref = "HEAD"
+    if action == "merge":
+        ref = f"{sha}^{{commit}}" if sha else ref
+    elif given or sha or action == "push":  # the gate must be on the tip of what goes out
         ref = f"refs/heads/{branch}"
     for label, key, value in (("branch", "branches", branch), ("remote", "remotes", remote),
                               ("base", "base", base)):
@@ -225,6 +226,9 @@ def may(d, cwd, action, branch=None, remote=None, base=None, sha=None):
     commit = git(cwd, "rev-parse", "--verify", "--quiet", "--end-of-options", ref)
     if not commit and (sha or clause.get("requires_gate")):
         return False, f"cannot resolve {ref} to a commit"
+    if sha and action != "merge" and git(cwd, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                                         f"{sha}^{{commit}}") != commit:
+        return False, f"--sha {sha} is not the tip of {ref}"
     proof = f"; commit {commit}" if action == "merge" and commit else ""
     if clause.get("requires_gate"):
         state = load_state(d) or empty_state()
@@ -733,7 +737,7 @@ def build_parser():
     p.add_argument("--branch")
     p.add_argument("--remote")
     p.add_argument("--base")
-    p.add_argument("--sha", help="the commit to merge (default HEAD)")
+    p.add_argument("--sha", help="the commit to merge (default HEAD); else must be the branch tip")
     p = add("grant", cmd_grant, "owner only: grant authority")
     p.add_argument("--hours", type=float)
     p.add_argument("--allow", help=",".join(ACTIONS))

@@ -359,5 +359,22 @@ class ReviewCase(LoopCase):
         self.assertEqual(self.run_cli("next", "--as", "agent@repo")[0], 6)
 
 
+class BranchTipCase(LoopCase):
+    def test_n6_sha_must_be_the_tip_of_the_branch(self):
+        self.grant()
+        old = loopctl.git(self.repo, "rev-parse", "HEAD")
+        self.ok("gate", "--name", "v", "--", "true")
+        self.git("checkout", "-q", "-b", "feat/bad")
+        self.commit("ungated")
+        for args in (("pr-open",), ("push", "--remote", "origin")):
+            with self.subTest(args=args):
+                code, out, _ = self.run_cli("may", *args, "--branch", "feat/bad", "--sha", old)
+                self.assertEqual(code, 1, out)
+                self.assertIn("not the tip", out)
+                self.assertEqual(self.run_cli("may", *args, "--sha", old)[0], 1)
+        self.ok("may", "merge", "--base", "main", "--sha", old)
+        self.ok("may", "pr-open", "--branch", "feat/x", "--sha", old)
+
+
 if __name__ == "__main__":
     unittest.main()
