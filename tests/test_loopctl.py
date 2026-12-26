@@ -346,6 +346,18 @@ class ReviewCase(LoopCase):
                     (*self.PUSH, f"{flag}={value}")
                 self.refused("not a plain name", *args)
 
+    def test_fresh_claim_needs_same_name_and_tree(self):
+        self.ok("add", "a")
+        self.ok("start", "T1")
+        self.assertEqual(self.state()["tasks"][0]["claim"]["by"], "agent@repo")
+        other = self.repo.parent / "other"
+        self.git("worktree", "add", "-q", str(other), "-b", "feat/y")
+        os.chdir(other)
+        self.assertEqual(self.run_cli("start", "T1")[0], 1)
+        self.assertEqual(self.run_cli("start", "T1", "--as", "agent@repo")[0], 1)
+        self.assertEqual(self.run_cli("next")[0], 6)
+        self.assertEqual(self.run_cli("next", "--as", "agent@repo")[0], 6)
+
 
 if __name__ == "__main__":
     unittest.main()

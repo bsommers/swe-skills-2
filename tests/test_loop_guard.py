@@ -294,5 +294,31 @@ class TokenRuleCase(GuardCase):
         self.check(True, "terraform destroy", "git push -f")
 
 
+class PerMemberCase(GuardCase):
+    def test_idle_members_do_not_reset_each_other(self):
+        self.grant()
+        other = self.repo.parent / "other"
+        self.git("worktree", "add", "-q", str(other), "-b", "feat/y")
+        self.git("-C", str(other), "commit", "-q", "--allow-empty", "-m", "elsewhere")
+        self.ok("add", "a")
+        self.ok("add", "b")
+        self.ok("start", "T1")
+        os.chdir(other)
+        self.ok("start", "T2")
+        results = [self.out("stop", {**CLAUDE, "cwd": str(tree)}) is not None
+                   for _ in range(5) for tree in (self.repo, other)]
+        self.assertEqual(results, [True] * 6 + [False] * 4)
+
+    def test_further_edits_count_as_progress(self):
+        self.grant()
+        self.ok("add", "a")
+        for name in ("f", "untracked"):
+            results = []
+            for n in range(5):
+                (self.repo / name).write_text("x" * (n + 2))
+                results.append(self.out("stop", CLAUDE) is not None)
+            self.assertEqual(results, [True] * 5, name)
+
+
 if __name__ == "__main__":
     unittest.main()

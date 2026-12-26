@@ -63,7 +63,8 @@ def parse_iso(text):
 def git(cwd, *args):
     """Stripped stdout of a git command, or None when it fails."""
     try:
-        r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=10)
+        r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, errors="replace",
+                           timeout=10)
     except (OSError, subprocess.SubprocessError):
         return None
     return r.stdout.strip() if r.returncode == 0 else None
@@ -87,6 +88,25 @@ def default_name():
     return os.environ.get("SWE_SKILLS_LOOP_NAME") or None
 
 
+def agent_name(explicit, tree):
+    return explicit or default_name() or f"agent@{Path(tree).name}"
+
+
+def work_snapshot(cwd, d):
+    """A digest of HEAD and the work tree, so that editing an already modified file counts too."""
+    top = worktree(cwd)
+    seen = [git(top, "rev-parse", "HEAD"), git(top, "status", "--porcelain"),
+            git(top, "diff", "--no-ext-diff", "HEAD")]
+    for name in (git(top, "ls-files", "--others", "--exclude-standard", "-z") or "").split("\0"):
+        path = Path(top) / name
+        if not name or d in path.parents:  # the loop's own files are not progress
+            continue
+        with contextlib.suppress(OSError):
+            info = path.lstat()
+            seen.append([name, info.st_size, info.st_mtime_ns])
+    return hashlib.sha256(json.dumps(seen).encode()).hexdigest()
+
+
 def ensure_dir(d):
     d.mkdir(parents=True, exist_ok=True, mode=0o700)
     os.chmod(d, 0o700)
@@ -107,7 +127,7 @@ def write_atomic(path, data):
 
 def empty_state():
     return {"version": 1, "tasks": [], "decisions": [], "gates": [], "members": [],
-            "counters": {"continues_total": 0, "stalled": 0, "marker": ""}, "notified": ""}
+            "counters": {"continues_total": 0}, "notified": ""}
 
 
 def load_state(d):
@@ -269,6 +289,11 @@ def sleeping(task, at):
     return task["status"] == "waiting" and wake is not None and wake > at
 
 
+def _same_agent(claim, name, tree):
+    """A claim is one's own only when both the name and the worktree match."""
+    return claim.get("by") == name and (tree is None or claim.get("tree") == tree)
+
+
 def compute_next(state, name=None, tree=None):
     """(exit code, task or None, wake_at or None) for the agent `name` in worktree `tree`."""
     at, done_ids = now(), resolved(state)
@@ -278,12 +303,12 @@ def compute_next(state, name=None, tree=None):
     ready = [t for t in live if not is_blocked(t, done_ids) and not sleeping(t, at)]
     for task in ready:
         claim = task.get("claim") or {}
-        mine = claim.get("by") == name if name else (tree is not None and claim.get("tree") == tree)
+        mine = _same_agent(claim, name, tree) if name else (tree is not None and claim.get("tree") == tree)
         if task["status"] == "doing" and mine:
             return EXIT_TASK, task, None
     for task in ready:
         claim = fresh_claim(task, at)
-        if not claim or (name and claim.get("by") == name):
+        if not claim or (name and _same_agent(claim, name, tree)):
             return EXIT_TASK, task, None
     wakes = sorted((t for t in live if sleeping(t, at) and not is_blocked(t, done_ids)),
                    key=lambda t: parse_iso(t["wake_at"]))
@@ -300,8 +325,10 @@ def is_member(state, tree):
 
 
 def enrol(state, tree, name):
-    state["members"] = [m for m in state.get("members") or [] if m.get("tree") != tree]
-    state["members"].append({"tree": tree, "by": name, "at": iso(now())})
+    members = state.get("members") or []
+    old = next((m for m in members if m.get("tree") == tree), {})  # keeps its stall count
+    state["members"] = [m for m in members if m.get("tree") != tree]
+    state["members"].append({**old, "tree": tree, "by": name, "at": iso(now())})
 
 
 def open_decisions(state):
@@ -417,14 +444,15 @@ def cmd_add(a, d):
 
 
 def cmd_start(a, d):
-    name, tree = a.name or default_name() or "agent", worktree()
+    tree = worktree()
+    name = agent_name(a.name, tree)
     with transaction(d) as state:
         task = find(state["tasks"], a.id)
         claim = fresh_claim(task)
         if task["status"] not in OPEN_STATUSES:
             raise LoopError(f"{a.id} is {task['status']}")
-        if claim and claim["by"] != name:
-            raise LoopError(f"{a.id} is claimed by {claim['by']}")
+        if claim and not _same_agent(claim, name, tree):
+            raise LoopError(f"{a.id} is claimed by {claim['by']} in {claim.get('tree')}")
         if is_blocked(task, resolved(state)):
             raise LoopError(f"{a.id} is blocked on a decision")
         task.update(status="doing", wake_at=None, claim={"by": name, "at": iso(now()), "tree": tree})
@@ -433,7 +461,8 @@ def cmd_start(a, d):
 
 
 def cmd_join(a, d):
-    name, tree = a.name or default_name() or "agent", worktree()
+    tree = worktree()
+    name = agent_name(a.name, tree)
     with transaction(d) as state:
         enrol(state, tree, name)
     print(f"joined: {tree} as {name}")
@@ -625,6 +654,9 @@ def cmd_grant(a, d):
         return EXIT_USAGE
     with transaction(d) as state:  # a new grant starts a new budget
         state["counters"] = empty_state()["counters"]
+        for member in state["members"]:
+            member.pop("stalled", None)
+            member.pop("marker", None)
         write_atomic(d / "grant.json", grant)
     paused = " (still paused; run resume)" if (d / "PAUSE").exists() else ""
     print(f"granted until {grant['expires_at']}{paused}")

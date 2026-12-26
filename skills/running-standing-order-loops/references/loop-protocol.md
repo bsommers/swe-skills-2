@@ -40,7 +40,7 @@ Status is `none`, `expired`, `paused` or `active`.
 - Gate: `name`, `sha`, `clean`, `exit`, `last_line`, `at`, `source` (`run|recorded`), `command`, `cwd`.
 - Member: `tree`, `by`, `at`. A worktree joins with `loopctl join` (or its first `start`) and leaves with `loopctl leave`. The stop and session-start hooks act only on a member worktree, so other sessions in the same repository are left alone.
 
-A task is unblocked when every decision in `blocked_by` is `taken` or `answered`. A claim older than `SWE_SKILLS_LOOP_LEASE_MINUTES` (default 120) is ignored. A waiting task becomes runnable once `wake_at` passes. The agent name is `--as`, else `$SWE_SKILLS_LOOP_NAME`; without a name, a `doing` task claimed in the current worktree counts as yours.
+A task is unblocked when every decision in `blocked_by` is `taken` or `answered`. A claim older than `SWE_SKILLS_LOOP_LEASE_MINUTES` (default 120) is ignored. A waiting task becomes runnable once `wake_at` passes. The agent name is `--as`, else `$SWE_SKILLS_LOOP_NAME`, else `agent@<worktree directory name>` when claiming or joining. A fresh claim is yours only when name and worktree both match; `next` without a name counts a `doing` task claimed in the current worktree as yours. Each member keeps its own stall count (`stalled`, `marker`); the continue budget is shared.
 
 `loopctl next` exit codes: 0 task, 3 blocked on the owner, 4 nothing left, 6 waiting (or all remaining work is claimed by others).
 

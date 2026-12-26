@@ -94,7 +94,7 @@ def cmd_stop(payload):
     budget = grant.get("budget") or {}
     tree = loopctl.worktree(cwd)
     # Progress is a new commit, a change in the work tree, or a change in the ledger.
-    head = f"{loopctl.git(cwd, 'rev-parse', 'HEAD')}:{loopctl.git(cwd, 'status', '--porcelain')}"
+    head = loopctl.work_snapshot(cwd, directory)
     notify, text = None, None
     with loopctl.transaction(directory) as state:
         if not loopctl.is_member(state, tree):
@@ -112,10 +112,12 @@ def cmd_stop(payload):
         elif counters["continues_total"] >= budget.get("max_continues", 200):
             print("loop-guard: continue budget used up; allowing the stop", file=sys.stderr)
         else:
+            # per member, so idle agents do not reset each other's stall count
+            member = next(m for m in state["members"] if m.get("tree") == tree)
             mark = loopctl.marker(state, head)
-            counters["stalled"] = counters["stalled"] + 1 if mark == counters["marker"] else 0
-            counters["marker"] = mark
-            if counters["stalled"] < budget.get("max_stalled", 3):
+            member["stalled"] = member.get("stalled", 0) + 1 if mark == member.get("marker") else 0
+            member["marker"] = mark
+            if member["stalled"] < budget.get("max_stalled", 3):
                 counters["continues_total"] += 1
                 text = continue_text(state, task, grant)
             else:
