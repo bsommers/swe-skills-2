@@ -74,7 +74,7 @@ Run the language-specific tool across **Windows, macOS, and Linux** (`references
 Produce:
 1. **Terminal summary & structured logs:** Display summary; write per-stage logs (`log`, `fail.txt`), `summary.tsv`, `report.md`, and `junit.xml` in `target/verify/` (`layered-verification-gates`).
 2. **Coverage artifacts:** Machine-readable (lcov/cobertura/JSON) for CI gating and HTML for human inspection (gitignored).
-3. **Composability check:** Verify runner supports `--quick`, `--tier <tier>`, `--only <stage>`, `--match <pattern>`, `--failed`.
+3. **Composability check:** Update test-suite drivers missing tiers or `--quick`, `--tier`, `--only`, `--match`, `--failed`; publish `docs/TEST_RESULTS.md`.
 Commit filled-in `templates/COVERAGE_REPORT_TEMPLATE.md` to the repo.
 
 ---
@@ -105,7 +105,7 @@ Apply whenever the target includes Bash/shell code (details in `references/SHELL
 
 ## Step 7: Save Report & Offer CI Wiring
 
-1. Write filled-in `templates/COVERAGE_REPORT_TEMPLATE.md` to `docs/TEST_COVERAGE.md` (preferred), `.planning/research/TEST_COVERAGE_<date>.md`, or `TEST_COVERAGE.md`. Diff against prior reports to highlight deltas.
+1. Write filled-in `templates/COVERAGE_REPORT_TEMPLATE.md` to `docs/TEST_COVERAGE.md` (preferred), `.planning/research/TEST_COVERAGE_<date>.md`, or `TEST_COVERAGE.md`. Diff against prior reports and link `docs/TEST_RESULTS.md` / `docs/TEST_COVERAGE.md` from `README.md` and other docs (`preparing-full-releases`).
 2. Propose CI job running composable tiers + coverage, threshold gate ("never drop below baseline"), and `shell_function_reachability.sh` for Bash repos.
 
 ---

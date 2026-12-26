@@ -174,3 +174,4 @@ ${SKILL_DIR}/scripts/release.sh --yes    # push without prompting (after user co
 3. **Verify clean builds/tests** before tagging if a test suite is present.
 4. **Gracefully handle missing remotes** without aborting local tag creation.
 5. **Hand off binaries** to `building-release-binaries` once the tag is pushed, if the project ships per-platform executables.
+6. **Full release readiness:** Run `preparing-full-releases` first for mapping, sensitivity/path audits, docs, roadmap, README links, and full test results.

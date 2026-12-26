@@ -97,6 +97,7 @@ Unsure? `right-sizing-process`.
 | bugs or findings as issues | `drafting-issue-reports` |
 | turn issues or branch into PR | `writing-pull-requests` |
 | commit, push, tag | `committing-and-releasing-cleanly` |
+| full release prep: map, audit, docs, tests | `preparing-full-releases` |
 | SemVer, changelog, publish release | `release` |
 | build, package, upload binaries | `building-release-binaries` |
 

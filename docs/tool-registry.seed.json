@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "description": "Portable seed catalog of local engineering, VM, sandbox, and CI tools in ~/src.",
-  "tool_count": 23,
+  "tool_count": 29,
   "tools": [
     {
       "name": "cvm",
@@ -15,6 +15,14 @@
         "test",
         "ci",
         "release"
+      ],
+      "capabilities": [
+        "sandbox",
+        "kvm",
+        "docker",
+        "podman",
+        "snapshot",
+        "mcp"
       ],
       "platforms": [
         "linux",
@@ -412,10 +420,19 @@
     {
       "name": "bilterm",
       "path": "~/src/ai/bilterm",
+      "remote": "github.com/bsommers/bilterm",
       "category": "cli-automation",
       "lifecycle_phases": [
         "execute",
         "test"
+      ],
+      "capabilities": [
+        "terminal",
+        "multiplexer",
+        "playbook",
+        "pty",
+        "mcp",
+        "rpc"
       ],
       "platforms": [
         "linux",
@@ -697,12 +714,19 @@
     {
       "name": "darkos",
       "path": "~/darkos",
+      "remote": "github.com/bsommers/darkos",
       "category": "cli-automation",
       "lifecycle_phases": [
         "plan",
         "build",
         "test",
         "release"
+      ],
+      "capabilities": [
+        "spec-to-ship",
+        "orchestrator",
+        "compliance",
+        "ontology"
       ],
       "platforms": [
         "linux"
@@ -723,6 +747,208 @@
         "orchestrator",
         "compliance",
         "ontology"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "mad",
+      "path": "~/src/ai/mad",
+      "remote": "github.com/bsommers/mad",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "plan",
+        "build",
+        "execute"
+      ],
+      "capabilities": [
+        "multi-agent",
+        "dispatch",
+        "orchestration"
+      ],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "summary": "Multi-agent dispatcher CLI for coordinated agent execution.",
+      "entrypoints": [
+        "mad --help"
+      ],
+      "tags": [
+        "mad",
+        "agents",
+        "dispatch",
+        "orchestration"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "mads",
+      "path": "~/src/ai/mads",
+      "remote": "github.com/bsommers/mads",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "plan",
+        "build",
+        "execute"
+      ],
+      "capabilities": [
+        "multi-agent",
+        "swarm",
+        "orchestration"
+      ],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "summary": "Multi-agent swarm runner and supervisor.",
+      "entrypoints": [
+        "mads --help"
+      ],
+      "tags": [
+        "mads",
+        "agents",
+        "swarm",
+        "orchestration"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "aibterm",
+      "path": "~/src/ai/aibterm",
+      "remote": "github.com/bsommers/aibterm",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "execute",
+        "test"
+      ],
+      "capabilities": [
+        "terminal",
+        "pty",
+        "agents"
+      ],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "summary": "AI-oriented terminal multiplexer and session runner.",
+      "entrypoints": [
+        "cd ~/src/ai/aibterm"
+      ],
+      "tags": [
+        "aibterm",
+        "terminal",
+        "pty",
+        "agents"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "iwq-umbrella",
+      "path": "~/src/software_dev/idea_work_queue/iwq-umbrella",
+      "remote": "github.com/bsommers/iwq-umbrella",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "plan",
+        "build",
+        "test",
+        "release"
+      ],
+      "capabilities": [
+        "architecture",
+        "contracts",
+        "schemas",
+        "openapi"
+      ],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "summary": "Umbrella architecture, OpenAPI 0.2.0 contracts, JSON schemas, and cross-repo verification for the Idea Work Queue system.",
+      "entrypoints": [
+        "~/src/software_dev/idea_work_queue/iwq-umbrella/scripts/verify.sh"
+      ],
+      "tags": [
+        "iwq",
+        "idea-work-queue",
+        "umbrella",
+        "contracts",
+        "openapi"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "iwq",
+      "path": "~/src/software_dev/idea_work_queue/iwq",
+      "remote": "github.com/bsommers/iwq",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "plan",
+        "build",
+        "execute",
+        "test",
+        "release"
+      ],
+      "capabilities": [
+        "work-queue",
+        "sqlite-wal",
+        "temporal",
+        "lineage",
+        "mcp",
+        "http"
+      ],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "summary": "Idea Work Queue daemon, CLI, TUI, GUI, MCP server, and lineage projector (stdlib SQLite WAL + optional Temporal backend).",
+      "entrypoints": [
+        "iwq serve --bind 127.0.0.1:8796",
+        "iwq-mcp --stdio",
+        "iwq doctor"
+      ],
+      "tags": [
+        "iwq",
+        "queue",
+        "mcp",
+        "temporal",
+        "lineage",
+        "sqlite"
+      ],
+      "source": "curated"
+    },
+    {
+      "name": "iwq-dispatcher",
+      "path": "~/src/software_dev/idea_work_queue/dispatcher",
+      "remote": "github.com/bsommers/iwq-dispatcher",
+      "category": "cli-automation",
+      "lifecycle_phases": [
+        "plan",
+        "build",
+        "execute",
+        "test"
+      ],
+      "capabilities": [
+        "dispatcher",
+        "worker-pool",
+        "bilterm-rpc",
+        "playbook"
+      ],
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "summary": "Supervised worker pool and bilterm playbook dispatcher for Idea Work Queue jobs.",
+      "entrypoints": [
+        "iwq-dispatch doctor",
+        "iwq-dispatch once --dry-run",
+        "iwq-dispatch daemon --concurrency 2"
+      ],
+      "tags": [
+        "iwq",
+        "dispatcher",
+        "worker",
+        "bilterm",
+        "playbook"
       ],
       "source": "curated"
     },

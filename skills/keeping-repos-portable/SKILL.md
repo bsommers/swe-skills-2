@@ -40,7 +40,7 @@ grep -rnE '(/home/[A-Za-z0-9_-]+|/Users/[A-Za-z0-9_-]+|[A-Z]:\\\\Users)' \
   --exclude-dir={.git,node_modules,.venv,dist,build,target,__pycache__} \
   --exclude='*.lock' . && exit 1 || true
 ```
-Also run a **clean-clone** test in a container or temp dir.
+Also run a **clean-clone** test in a container or temp dir. For full pre-release sweeps across every tracked file (hardcoded paths, secrets, sensitive content, and remediation plan), use `preparing-full-releases`.
 
 ## Common mistakes
 

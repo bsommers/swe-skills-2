@@ -52,7 +52,7 @@ scripts/install.sh --claude --profile review
 | **`build`** | 29 | ~1,280 tokens | Greenfields, scaffolding, CLI tools, drivers | `core` + `architecture-best-practices`, `machine-readable-architecture`, `live-ui-feedback`, `building-small-cli-tools`, `building-code-generators`, `building-installers-and-onboarding`, `designing-plugin-contracts`, `designing-testable-seams`, `designing-uniform-surfaces`, `engineering-for-determinism`, `scaffolding-new-projects`, `establishing-github-hygiene`, `curating-github-repos`, `debugging-across-layers`, `driving-browsers-for-qa` |
 | **`review`** | 21 | ~960 tokens | PR audits, security review, QA | `core` + `security-best-practices`, `pr-review`, `driving-browsers-for-qa`, `code-architecture-review`, `dependency-audit`, `api-contract-audit`, `test-coverage`, `running-multi-lens-audits`, `hunting-silent-failures`, `establishing-github-hygiene` |
 | **`ship`** | 22 | ~1,000 tokens | Releases, binaries, SBOMs, docs, graphics & GitHub Pages | `core` + `release`, `building-release-binaries`, `producing-sboms`, `writing-pull-requests`, `keeping-docs-in-sync`, `writing-user-guides`, `curating-github-repos`, `rendering-graphic-examples`, `showcasing-graphics-in-docs`, `designing-logos-and-icons`, `building-github-pages-sites`, `github-issues-script` |
-| **`all`** | 86 | ~3,560 tokens | Full comprehensive library | All 86 skills in `skills/` |
+| **`all`** | 87 | ~3,560 tokens | Full comprehensive library | All 87 skills in `skills/` |
 
 ---
 
@@ -78,7 +78,7 @@ python3 scripts/hooks/install-hooks.py --git
 
 | Command | Purpose |
 |---|---|
-| `python3 scripts/lint-skills.py --words` | Validates frontmatter, word count limits, cross-references, generalization rules, and naming across all 86 skills. |
+| `python3 scripts/lint-skills.py --words` | Validates frontmatter, word count limits, cross-references, generalization rules, and naming across all 87 skills. |
 | `python3 scripts/tool-registry.py search "<query>"` | Searches or updates (`update`, `recommend`, `show`, `list`) the centralized local tool & VM registry across `~/src`. |
 | `python3 scripts/repo-index.py search "<query>"` | Lists/searches a configurable GitHub owner index plus local `$SWE_SRC_ROOT` siblings (`capturing-reusable-tooling`). |
 | `python3 scripts/render-graphics.py` | Deterministically generates all 15 `.svg` + 15 `.png` neon-grid logos, icons, and example visuals. |
