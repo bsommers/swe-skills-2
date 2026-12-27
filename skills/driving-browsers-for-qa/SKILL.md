@@ -9,6 +9,8 @@ description: Use when automating a web app's manual QA plan or UI checklist with
 
 A manual QA plan becomes repeatable evidence when each step is a test that asserts a real outcome and leaves a video, screenshot and report behind. The driver is a QA tool, so it must not disturb the app it checks.
 
+With no written plan, start with `sweeping-web-uis`.
+
 ## Tool choice
 
 Default to **Playwright**: auto-waiting, one-install runner, built-in video, trace and HTML report, `channel: 'chrome'`. Use Selenium/WebDriver when a grid, a non-Chromium vendor driver, or an existing suite is mandated; WebDriver BiDi when a standards-based cross-browser protocol is required; Puppeteer for a Chrome-only script with no runner needs. Details: `references/tool-choice.md`.

@@ -49,6 +49,17 @@ class TestLintSkills(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout)
             self.assertNotIn("WARN", proc.stdout)
 
+    def test_installed_node_packages_are_not_linted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make_tree(root)
+            scripts = root / "skills" / "alpha-skill" / "scripts"
+            (scripts / "node_modules" / "dep").mkdir(parents=True)
+            (scripts / "node_modules" / "dep" / "index.js").write_text("// TODO", encoding="utf-8")
+            self.assertEqual(self._lint(root).returncode, 0)
+            (scripts / "own.js").write_text("// TODO", encoding="utf-8")
+            self.assertNotEqual(self._lint(root).returncode, 0)
+
     def test_over_soft_limit_warns_but_passes(self):
         with tempfile.TemporaryDirectory() as tmp:
             self._make_tree(Path(tmp), alpha_words=SOFT + 1)

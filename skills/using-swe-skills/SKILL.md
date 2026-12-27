@@ -30,6 +30,7 @@ Unsure? `right-sizing-process`.
 | pick language, library, runtime | `choosing-tools-and-substrates` |
 | discover local tools, VMs, and analyzers | `using-local-tool-registry` |
 | save plan/build helpers; repo index; siblings | `capturing-reusable-tooling` |
+| test an iterative tool or skill change against matched cases | `testing-workflow-improvements` |
 | subagent or unattended run in sandbox | `running-agents-in-sandboxes` |
 | structure multi-stage system | `designing-layered-pipelines` |
 | swappable backends/drivers | `designing-plugin-contracts` |
@@ -63,6 +64,10 @@ Unsure? `right-sizing-process`.
 | reproducible dev envs or Nix flakes | `nix-environments` |
 | decide what "done" means | `layered-verification-gates` |
 | browser QA plan with recorded evidence | `driving-browsers-for-qa` |
+| check a whole web UI, no test plan | `sweeping-web-uis` |
+| build a content forge or factory | `building-software-forges` |
+| turn a session into rules or a skill | `abstracting-lessons-from-sessions` |
+| check a front end's dist/ before it ships | `checking-web-builds` |
 | untested code hides bugs | `hunting-silent-failures` |
 | QA shipped code: tests that try to break it | `writing-adversarial-qa-tests` |
 | preview/export/wire/cache desync or parity drift | `hunting-cross-pipeline-desync` |
@@ -77,8 +82,7 @@ Unsure? `right-sizing-process`.
 | review repo, grade, A+ milestones | `reviewing-repo-health`, `planning-grade-a-uplift` |
 | check docs/plans vs code and each other | `auditing-doc-alignment` |
 | one workflow across harnesses | `routing-work-across-harnesses` |
-| run unattended for hours | `supervising-autonomous-sessions` |
-| keep going without "continue"; standing grant | `running-standing-order-loops` |
+| run unattended for hours; no "continue" prompts | `supervising-autonomous-sessions`, `running-standing-order-loops` |
 | pause, resume, hand off | `handing-off-sessions` |
 | context full; compact or clear | `compacting-context-safely` |
 | write CLAUDE.md/AGENTS.md/rules | `writing-agent-context-files` |

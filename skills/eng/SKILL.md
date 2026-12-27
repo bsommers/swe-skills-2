@@ -69,6 +69,8 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `chain` | `handing-off-sessions` |
 | `binaries` | `building-release-binaries` |
 | `qa-drive`, `qa-report` | `driving-browsers-for-qa` |
+| `ui-sweep`, `ui-check` | `sweeping-web-uis` |
+| `build-check`, `bundle` | `checking-web-builds` |
 | `docs`, `guide` | `writing-user-guides` |
 | `graphics`, `svg` | `rendering-graphic-examples` |
 | `showcase`, `neon` | `showcasing-graphics-in-docs` |
@@ -79,6 +81,8 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `uifeedback`, `vitefeedback` | `live-ui-feedback` |
 | `c4`, `arch-model` | `machine-readable-architecture` |
 | `capture`, `reuse-tooling`, `sibling` | `capturing-reusable-tooling` |
+| `forge`, `factory` | `building-software-forges` |
+| `lessons`, `retro` | `abstracting-lessons-from-sessions` |
 | `local-ci`, `ci` | `running-local-ci` |
 | `cross`, `macos` | `running-local-ci` |
 

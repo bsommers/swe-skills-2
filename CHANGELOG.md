@@ -8,10 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Standing-order loops (91 → 92 skills):
+- Standing-order loops (96 → 97 skills):
   - Skill `running-standing-order-loops` (`references/loop-protocol.md`): an owner-written grant, a task and decision ledger, and rules for working until only owner decisions or waits remain.
   - `scripts/loopctl.py` (ledger, gates, `may`, owner-only `grant`) and `loop-drive.sh` (headless outer loop).
   - `scripts/hooks/loop_guard.py` (stop, session start, pre-tool deny) and `install-hooks.py --loop`, `--codex`, `--codex-user`; `--claude` now honours `CLAUDE_CONFIG_DIR`. See `docs/HOOKS.md`, "Loop guard". Harness contracts are from documentation, not tested live.
+- Forges and lessons (93 → 95 skills):
+  - Skill `building-software-forges`: the build order for tools that turn a short description into finished products, with cost, checking and role rules. `/eng forge`.
+  - Skill `abstracting-lessons-from-sessions` with `scripts/session-timeline.py`: prints the requests, replies, commands and errors of a Claude Code transcript and hides common key formats. `/eng lessons`.
+  - Both are in the `build` install profile.
+  - `committing-and-releasing-cleanly`: stage files by name, not with `git add -A`.
+- Web front-end checks (91 → 93 skills):
+  - Skill `sweeping-web-uis` with `scripts/ui-sweep.mjs` (Playwright and axe): visits same-origin pages at three sizes in light and dark, checks errors, layout, accessibility and keyboard focus, and with `--explore` operates the controls while blocking writes. `/eng ui-sweep`.
+  - Skill `checking-web-builds` with `scripts/build-check.mjs` (no dependencies): secrets, build-machine paths, source maps, development leftovers, missing files, third-party hosts, gzipped size limits, growth over a baseline, and chunks that should load on demand. `/eng build-check`.
+  - Both are in the `build` and `review` install profiles. `tests/test_web_tools.py` runs their Node suites; the browser suite is skipped, with a message, until `npm ci` has been run.
+- `using-local-tool-registry`: `scripts/mcp-query.py` lists or calls the tools of an MCP server on this computer without an MCP client.
 - Review-and-QA swarm roles (87 → 91 skills), generalized from an eight-agent run (three reviewers, four QA engineers, one coordinator):
   - Skill `running-review-and-qa-swarms` (`references/shared-brief.md`, `references/role-prompts.md`): baseline first, one shared brief, a roster with disjoint write scopes, nobody fixes product code mid-run, and the orchestrator reruns the gate with the new tests before reporting. `/eng swarm`.
   - Skill `coordinating-agent-swarms`: a coordinator that reads per-agent logs in cycles, merges duplicates, steers through inbox files and writes the improvement plan and findings register. `/eng coordinate`.
