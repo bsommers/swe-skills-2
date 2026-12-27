@@ -2,7 +2,7 @@
 
 [← Back to User Manual](README.md) · [← Previous: Getting Started](01-getting-started.md) · [Next: Hooks & Context Guards →](03-hooks-and-context-guards.md)
 
-This chapter provides a structured breakdown of the **93 skills** in `swe-skills`, organized into seven functional domains (optional vendor packs like `typesafe-ai` live under `companions/`).
+This chapter provides a structured breakdown of the **95 skills** in `swe-skills`, organized into seven functional domains (optional vendor packs like `typesafe-ai` live under `companions/`).
 
 ---
 
@@ -39,6 +39,7 @@ Every skill adheres to strict authoring principles:
 | [`choosing-tools-and-substrates`](../../skills/choosing-tools-and-substrates/SKILL.md) | Picking a language, framework, database, library, or runtime for a new component, when adding a dependency, or when a proposed stack seems chosen out of habit rather than fit. | Objective trade-off rubric against maintenance burden. |
 | [`using-local-tool-registry`](../../skills/using-local-tool-registry/SKILL.md) | Discovering, indexing, or selecting local developer tools, VM managers (`cvm`, `win-devvm`, `fedora-vms`, `freebsd-kvm`), local CI runners (`gha-vm-runners`), code/flow analyzers (`flowscope`, `gitnexus`), or generators (`synth`, `eval`, `cli-anything`) in `~/src` across planning, build, execution, testing, and release cycles. | Searchable local tool catalog (`scripts/tool-registry.py`) and phase-matched tool selection (`/eng tools`, `/eng vms`, `/eng registry`). |
 | [`capturing-reusable-tooling`](../../skills/capturing-reusable-tooling/SKILL.md) | Planning or building helpers/harnesses that must be saved (not chat-only), consulting a configurable remote+local repo index before reinventing, or promoting a general capability into a sibling repo under `$SWE_SRC_ROOT`. | Persist-on-build rule, `scripts/repo-index.py`, and sibling-promotion criteria (`/eng capture`). |
+| [`abstracting-lessons-from-sessions`](../../skills/abstracting-lessons-from-sessions/SKILL.md) | Studying a session, chat log or finished project to turn it into rules, preferences, patterns, a skill or a guidance repo. | Evidence list with IDs, rules at three levels, and `session-timeline.py` (`/eng lessons`). |
 | [`adaptive-model-routing`](../../skills/adaptive-model-routing/SKILL.md) | Selecting or switching models dynamically during a session to conserve tokens, choosing model tiers for subtasks, configuring lifecycle hooks for model gating, or dispatching subagents with matched reasoning density. | Dynamic routing rules matching task complexity to model tier (`pro`, `flash`, `flash_lite`). |
 
 ---
@@ -67,6 +68,7 @@ Every skill adheres to strict authoring principles:
 
 | Skill | Trigger ("Use when...") | Primary Deliverable |
 |---|---|---|
+| [`building-software-forges`](../../skills/building-software-forges/SKILL.md) | Building a forge, factory or content pipeline that turns a short description into finished products, especially with paid generative models. | Build order, factory roles and a finish checklist (`/eng forge`). |
 | [`building-unattended-agent-loops`](../../skills/building-unattended-agent-loops/SKILL.md) | Building an LLM or agent system that generates and runs code, retries on failure, or runs for hours or days without supervision, including self-healing loops, daemons, batch runners, and sandboxes. | Hard stop conditions, isolated execution sandboxes, and circuit breakers. |
 | [`grounding-ai-outputs`](../../skills/grounding-ai-outputs/SKILL.md) | An LLM's output feeds a decision of record (compliance, audit, security mapping, requirements, status), when synthesizing specs from notes, or when a model might invent details the source never contained. | Verifiable claim extraction with direct source citations. |
 

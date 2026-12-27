@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Forges and lessons (93 → 95 skills):
+  - Skill `building-software-forges`: the build order for tools that turn a short description into finished products, with cost, checking and role rules. `/eng forge`.
+  - Skill `abstracting-lessons-from-sessions` with `scripts/session-timeline.py`: prints the requests, replies, commands and errors of a Claude Code transcript and hides common key formats. `/eng lessons`.
+  - Both are in the `build` install profile.
+  - `committing-and-releasing-cleanly`: stage files by name, not with `git add -A`.
 - Web front-end checks (91 → 93 skills):
   - Skill `sweeping-web-uis` with `scripts/ui-sweep.mjs` (Playwright and axe): visits same-origin pages at three sizes in light and dark, checks errors, layout, accessibility and keyboard focus, and with `--explore` operates the controls while blocking writes. `/eng ui-sweep`.
   - Skill `checking-web-builds` with `scripts/build-check.mjs` (no dependencies): secrets, build-machine paths, source maps, development leftovers, missing files, third-party hosts, gzipped size limits, growth over a baseline, and chunks that should load on demand. `/eng build-check`.
