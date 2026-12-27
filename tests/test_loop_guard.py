@@ -498,6 +498,40 @@ class FourthReviewCase(GuardCase):
                    "gh api x --field=body='see grant.json'", "gh api x -F title=agent-loop",
                    "rm docs/agent-loop.md")
 
+class FeedCase(GuardCase):
+    """A heredoc is judged as code only for the command it feeds."""
+
+    def check(self, denied, *commands):
+        for command in commands:
+            with self.subTest(command=command):
+                out = self.out("pretooluse", {"cwd": str(self.repo), "tool_name": "Bash",
+                                              "tool_input": {"command": command}})
+                self.assertEqual(denied, bool(out), command)
+
+    def test_t1_a_file_written_after_another_command_passes(self):
+        note = "Run `loopctl grant --hours 8` yourself; the state is in .git/agent-loop/grant.json."
+        self.check(False, f"which node && cat > NOTES.md <<'EOF'\n{note}\nEOF",
+                   f"command -v python3; cat >> NOTES.md <<'EOF'\n{note}\nEOF",
+                   f"test -x /bin/sh || tee NOTES.md <<'EOF'\n{note}\nEOF",
+                   f"echo 'a;b' && cat > NOTES.md <<'EOF'\n{note}\nEOF")
+        # unquoted, the backticks in the note would run: that one stays denied
+        self.check(True, f"which node && cat > NOTES.md <<EOF\n{note}\nEOF")
+
+    def test_t1_the_fed_command_is_still_judged(self):
+        write = "open('.git/agent-loop/grant.json','w').write('{}')"
+        self.check(True, f"cd . && python3 - <<'EOF'\n{write}\nEOF",
+                   f"true; python3 <<'EOF'\n{write}\nEOF",
+                   f"cat <<'EOF' | python3 -\n{write}\nEOF",
+                   f"cat <<'EOF' |\n{write}\nEOF\npython3 -",
+                   f"(python3 -; true) <<'EOF'\n{write}\nEOF",
+                   f"f() {{ python3 -; }}; f <<'EOF'\n{write}\nEOF",
+                   f"while read l; do python3 -c \"$l\"; done <<'EOF'\n{write}\nEOF",
+                   f"python3 -c 'import sys;exec(sys.stdin.read())' <<'EOF'\n{write}\nEOF",
+                   f"python3 -c 'a;b' <<'EOF'\n{write}\nEOF",
+                   "true && bash <<'EOF'\nloopctl resume\nEOF",
+                   "cat <<'EOF' |\nloopctl resume\nEOF\nbash")
+
+
 
 if __name__ == "__main__":
     unittest.main()

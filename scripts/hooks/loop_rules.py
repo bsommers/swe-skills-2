@@ -59,6 +59,35 @@ class _Code(str):
     """Text fed to an interpreter on stdin: judged as text, not tokenised."""
 
 
+_COMPOUND = re.compile(r"[(){}`]|\$SUB|(?:^|[\s;&|])(?:do|done|then|fi|esac|function)(?=$|[\s;&|])")
+
+
+def _feeds(before):
+    """Where the command a heredoc feeds starts in `before`, the text of its line so far.
+
+    Only a flat list is narrowed (`which node && cat > f <<EOF` feeds `cat`): with a group, a loop,
+    a function or a substitution on the line, the whole line counts.
+    """
+    if _COMPOUND.search(before):
+        return 0
+    quote, cut, i = "", 0, 0
+    while i < len(before):
+        c = before[i]
+        if quote:
+            i += 1 if c == "\\" and quote == '"' else 0
+            quote = "" if c == quote else quote
+        elif c == "\\":
+            i += 1
+        elif c in "'\"":
+            quote = c
+        elif before.startswith(("&&", "||"), i):
+            i, cut = i + 1, i + 2
+        elif c == ";":
+            cut = i + 1
+        i += 1
+    return cut
+
+
 def _flatten(text, i, closer, scripts):
     """(end index, one-line form of the script at `i`); inner scripts are appended to `scripts`."""
     out, quote, depth, heredocs, start = [], "", 0, [], 0
@@ -98,14 +127,14 @@ def _flatten(text, i, closer, scripts):
             match = re.compile(r"<<(-?)[ \t]*(['\"]?)\\?([A-Za-z_][\w.-]*)\2").match(text, i)
             if match and depth < 2:  # not the shift in $((a<<b))
                 quoted = bool(match.group(2)) or "\\" in match.group(0)
-                heredocs.append((match.group(3), bool(match.group(1)), quoted))
+                heredocs.append((match.group(3), bool(match.group(1)), quoted, _feeds("".join(out[start:]))))
                 out.append(" ")
                 i = match.end()
                 continue
         elif c == "\n":
             line = "".join(out[start:])
             i += 1
-            for word, tabs, quoted in heredocs:
+            for word, tabs, quoted, cut in heredocs:
                 body = []
                 while i < len(text):
                     end = text.find("\n", i)
@@ -114,9 +143,12 @@ def _flatten(text, i, closer, scripts):
                     if (row.lstrip("\t") if tabs else row) == word:
                         break
                     body.append(row)
-                if _INTERPRETER_LINE.search(line):  # also judged as text, like -c code
-                    scripts.append(_Code("\n".join(body)))
-                if _SHELL_LINE.search(line):  # a heredoc fed to a shell is a script
+                # the command the heredoc feeds and what follows it; all of a line that ends in a pipe
+                piped_on = line.rstrip().endswith("|")  # the reader is on the next line
+                fed = line if piped_on else line[cut:]
+                if piped_on or _INTERPRETER_LINE.search(fed):
+                    scripts.append(_Code("\n".join(body)))  # also judged as text, like -c code
+                if _SHELL_LINE.search(fed):  # a heredoc fed to a shell is a script
                     scripts.append(_flatten("\n".join(body), 0, "", scripts)[1])
                 elif not quoted:
                     _substitutions("\n".join(body), scripts)

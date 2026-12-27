@@ -121,7 +121,10 @@ scripts/hooks/install-hooks.py --loop --claude --uninstall   # removes only the 
 
 These rules match text and also block `grant --show`; run that yourself.
 
-**The `pretooluse` check is a speed bump, not a sandbox.** It reads a command's tokens (`loop_rules.py`), not a full shell. Enforce limits with host permissions and branch protection.
+**The `pretooluse` check is a speed bump, not a sandbox.** It reads a command's tokens (`loop_rules.py`), not a full shell. Enforce limits with host permissions and branch protection. Two consequences:
+
+- *It can be dodged.* Words built at run time (variables, aliases, encoded text), a program it does not know that runs its arguments from a file, or a script written to disk and run later all pass. `state.json` (tasks, gate records) is the agents' own file, so `loopctl may` is a check that an honest agent runs, not a lock.
+- *It sometimes refuses harmless commands.* A script fed to an interpreter (`python3 - <<EOF`, `... | node`) is judged as text: it is refused if it mentions `loopctl` with `grant` or `resume`, or names `grant.json` or the `agent-loop` directory, and in a joined worktree if it holds the words `git` and `push` beside a force-like token (`-f`, `-d`, `+ref`, `:ref`). The same goes for a few commands that only mention those words in order, such as `man loopctl grant` or `gh search code loopctl resume`. A heredoc that only writes a file (`cat > NOTES.md <<'EOF'`) is not read. When refused, write the file with the edit tool, or reword the command.
 
 Errors exit 0 silently; set `SWE_SKILLS_LOOP_DEBUG=1` to see them. Per-harness support and what is unverified: `skills/running-standing-order-loops/references/loop-protocol.md`. Codex runs a new hook only after you trust it with `/hooks`.
 
