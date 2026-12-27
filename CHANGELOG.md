@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Require milestone documentation, diagram checks and remote revision verification in documentation and release skills.
+
 ### Added
 - Standing-order loops (96 → 97 skills):
   - Skill `running-standing-order-loops` (`references/loop-protocol.md`): an owner-written grant, a task and decision ledger, and rules for working until only owner decisions or waits remain.

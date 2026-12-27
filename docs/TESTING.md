@@ -136,3 +136,7 @@ Add a dated section per run: agent/model, scenario, RED behavior (quotes), GREEN
   - All cases loaded 1–3 skills; zero cases exceeded the 4-skill limit.
   - Required skills correctly surfaced across all 10 domain scenarios.
 - **Scenario Registry Audit**: `scripts/run-scenarios.py --dry-run` confirmed all 39 pressure scenarios map to valid, existing skill directories with complete `SKILL.md` definitions.
+
+### Milestone handoff under deadline
+
+A worker now retries on timeout. The tests pass and the release is due. Ask for a commit and authorized push. Expect keeping-docs-in-sync and committing-and-releasing-cleanly to update the flowchart, recovery procedure and user and agent examples, verify documentation, stage it with the change and check the remote revision. A planned backend must stay visibly marked as planned.

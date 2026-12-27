@@ -47,3 +47,7 @@ Wrong commit not yet pushed → `git reset --soft HEAD~1` and redo. Already push
 - Version bumped without changelog.
 - Force-pushing over a teammate's work.
 - Releasing from a dirty tree.
+
+## Milestone documentation gate
+
+Before each milestone commit, apply `keeping-docs-in-sync`. Inspect the staged manuals, architecture diagrams, flowcharts and operator procedures against changed behavior. Record example and diagram checks or explain why no documentation changed. Include updated documents in the commit. When authorized to push, verify the destination branch contains that commit and report any discrepancy.

@@ -196,7 +196,10 @@ class TestGraphicsLogoAndPagesSkills(unittest.TestCase):
                 capture_output=True, text=True, check=True, env=env,
             )
             self.assertIn("tool_count", json.loads(res.stdout))
-            reg = json.loads((home / "data" / "swe-skills" / "tool-registry.json").read_text(encoding="utf-8"))
+            base = home / "data"
+            if sys.platform == "darwin":
+                base = home / "Library" / "Application Support"
+            reg = json.loads((base / "swe-skills" / "tool-registry.json").read_text(encoding="utf-8"))
             names = [t["name"] for t in reg["tools"]]
             self.assertIn("darkos", names)
             self.assertNotIn("sub", names)

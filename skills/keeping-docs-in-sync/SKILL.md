@@ -44,3 +44,9 @@ Current-version strings drift across badges, headers, manifests, `README.md`, an
 - Updating `README.md` while `docs/purpose.md`, `docs/architecture.md`, `docs/running.md`, or `docs/index.html` still quote stale skill counts or versions.
 - Forgetting to re-run the project's diagram/graphics render script (e.g. `scripts/render-graphics.py`) when counts or architecture tiers change.
 - Claiming coverage or grades the last scan didn't show.
+
+## Every milestone
+
+Save affected documentation beside the implementation. Link it from the README or manual index. Explain purpose, system boundaries, state ownership and trust with an architecture diagram. Draw the decision flow through success, failure, retry and cleanup. Update the human walkthrough and agent example with expected output, permissions and limits. Give operators installation, upgrade, health checks, diagnosis, recovery and rollback steps.
+
+Trace each changed path against code. Run safe examples, check links and diagram rendering, and record which paths ran live, used doubles or remain planned. Document gaps explicitly. Include the documentation in the milestone commit.
