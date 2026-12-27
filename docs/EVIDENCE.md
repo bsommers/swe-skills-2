@@ -69,6 +69,8 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `nix-environments` | `OntoLogic` and multi-substrate compiler toolchains; hermetic dev shells with `flake.nix` wrapping native toolchains while preserving unprivileged portability via `uv`/`cargo` fallback |
 | `layered-verification-gates` | multi-tier verification standards; `airflow` skip behavior; `agent-manager-fe` coverage report; constraint-weakening patterns |
 | `driving-browsers-for-qa` | `agent-manager-fe` Playwright QA driver (live tmux/xterm stack, prefixed cleanup, serial session video, fixme steps) |
+| `building-software-forges` | one music forge built start to finish, compared with two game forges, a factory-line project and an audio pipeline by the same owner; rules, sources and counts are in the `forge-guidance` repo |
+| `abstracting-lessons-from-sessions` | the study that produced `forge-guidance`; its timeline tool first missed every request typed while the agent was working, which is why it reads queued messages |
 | `sweeping-web-uis` | a themeable media-player UI whose scripted demo passed while its selected rows failed WCAG contrast in 3 of 10 themes; a button label that did not match its visible text; probe scripts left in a temp folder |
 | `checking-web-builds` | the same app: an optional visualizer chunk that must stay out of the first load, and a build with no check on what it shipped |
 | `hunting-silent-failures` | `uitoolbox` QA review (four P0 silent bugs) |

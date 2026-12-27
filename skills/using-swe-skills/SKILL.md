@@ -64,6 +64,8 @@ Unsure? `right-sizing-process`.
 | decide what "done" means | `layered-verification-gates` |
 | browser QA plan with recorded evidence | `driving-browsers-for-qa` |
 | check a whole web UI, no test plan | `sweeping-web-uis` |
+| build a content forge or factory | `building-software-forges` |
+| turn a session into rules or a skill | `abstracting-lessons-from-sessions` |
 | check a front end's dist/ before it ships | `checking-web-builds` |
 | untested code hides bugs | `hunting-silent-failures` |
 | QA shipped code: tests that try to break it | `writing-adversarial-qa-tests` |

@@ -12,7 +12,7 @@ Commits are the unit of review and rollback. Keep them **atomic, verified, and e
 ## Commit
 
 1. **Verify first:** the full local gate is green (`layered-verification-gates`); docs and changelog updated (`keeping-docs-in-sync`).
-2. **One logical change per commit.** Separate refactors from behavior changes; split a mixed tree into clean commits (stage by hunk).
+2. **One logical change per commit.** Separate refactors from behavior changes; split a mixed tree into clean commits (stage by hunk). Stage files by name and read `git status` first; `git add -A` sweeps in caches and local settings.
 3. **Conventional messages:** `type(scope): subject`, types `feat fix test refactor docs ci chore`. Subject in imperative mood, ≤ 72 chars; body explains **why**, and what was verified.
 4. **Never commit** secrets, absolute paths, build output, or unexplained hash-pin changes.
 5. **Never bypass hooks** or checks to get a commit through.

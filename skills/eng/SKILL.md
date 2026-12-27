@@ -81,6 +81,8 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `uifeedback`, `vitefeedback` | `live-ui-feedback` |
 | `c4`, `arch-model` | `machine-readable-architecture` |
 | `capture`, `reuse-tooling`, `sibling` | `capturing-reusable-tooling` |
+| `forge`, `factory` | `building-software-forges` |
+| `lessons`, `retro` | `abstracting-lessons-from-sessions` |
 | `local-ci`, `ci` | `running-local-ci` |
 | `cross`, `macos` | `running-local-ci` |
 
