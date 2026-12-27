@@ -136,13 +136,13 @@ is_in_profile() {
     build)
       case "$name" in
         using-swe-skills|getting-started|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|capturing-reusable-tooling|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|running-agents-in-sandboxes|token-finops|adaptive-model-routing|\
-        building-small-cli-tools|building-code-generators|building-installers-and-onboarding|designing-plugin-contracts|designing-testable-seams|designing-uniform-surfaces|engineering-for-determinism|scaffolding-new-projects|establishing-github-hygiene|curating-github-repos|debugging-across-layers|architecture-best-practices|machine-readable-architecture|live-ui-feedback|driving-browsers-for-qa) return 0 ;;
+        building-small-cli-tools|building-code-generators|building-installers-and-onboarding|designing-plugin-contracts|designing-testable-seams|designing-uniform-surfaces|engineering-for-determinism|scaffolding-new-projects|establishing-github-hygiene|curating-github-repos|debugging-across-layers|architecture-best-practices|machine-readable-architecture|live-ui-feedback|driving-browsers-for-qa|sweeping-web-uis|checking-web-builds) return 0 ;;
         *) return 1 ;;
       esac ;;
     review)
       case "$name" in
         using-swe-skills|planning-with-contracts|designing-exhaustive-test-cases|using-local-tool-registry|running-local-ci|compacting-context-safely|layered-verification-gates|committing-and-releasing-cleanly|orchestrating-subagents|token-finops|adaptive-model-routing|\
-        pr-review|reviewing-pr-hygiene|reviewing-code-security|auditing-egress-and-telemetry|auditing-privilege-and-writes|vetting-unfamiliar-repos|driving-browsers-for-qa|code-architecture-review|dependency-audit|api-contract-audit|test-coverage|running-multi-lens-audits|hunting-silent-failures|security-best-practices|reviewing-repo-health|auditing-doc-alignment|planning-grade-a-uplift|routing-work-across-harnesses|establishing-github-hygiene|\
+        pr-review|reviewing-pr-hygiene|reviewing-code-security|auditing-egress-and-telemetry|auditing-privilege-and-writes|vetting-unfamiliar-repos|driving-browsers-for-qa|sweeping-web-uis|checking-web-builds|code-architecture-review|dependency-audit|api-contract-audit|test-coverage|running-multi-lens-audits|hunting-silent-failures|security-best-practices|reviewing-repo-health|auditing-doc-alignment|planning-grade-a-uplift|routing-work-across-harnesses|establishing-github-hygiene|\
         running-review-and-qa-swarms|coordinating-agent-swarms|writing-adversarial-qa-tests|gating-performance-regressions) return 0 ;;
         *) return 1 ;;
       esac ;;

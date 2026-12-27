@@ -233,7 +233,7 @@ def main(argv=None):
             # only flag hyphenated tokens whose leading word matches an existing skill's
             if ref.split("-", 1)[0] in prefixes:
                 errors.append(f"{name}: references unknown skill `{ref}`")
-        for extra_file in sorted(p for p in (SKILLS / name).rglob("*") if p.is_file() and p != f):
+        for extra_file in sorted(p for p in (SKILLS / name).rglob("*") if p.is_file() and p != f and "node_modules" not in p.parts):
             rel = extra_file.relative_to(SKILLS)
             try:
                 extra_text = extra_file.read_text(encoding="utf-8")

@@ -70,6 +70,8 @@ CATEGORY_MAP: dict[str, str] = {
     "running-agents-in-sandboxes": "build",
     "layered-verification-gates": "verify",
     "driving-browsers-for-qa": "verify",
+    "sweeping-web-uis": "verify",
+    "checking-web-builds": "verify",
     "hunting-silent-failures": "verify",
     "hunting-cross-pipeline-desync": "verify",
     "debugging-across-layers": "verify",
