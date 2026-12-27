@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Good</title><style>:root{color-scheme:light dark}body{background:light-dark(#fff,#111);color:light-dark(#111,#eee)}a{color:light-dark(#00c,#9cf)}button,select,input,a{font-size:1rem;padding:.6rem;margin:.4rem}:focus-visible{outline:3px solid Highlight}</style>
+<main><h1>Good page</h1>
+<button id="count" onclick="this.textContent=1+Number(this.textContent)">0</button>
+<label>Pick <select onchange="document.title=this.value"><option>one<option>two</select></label>
+<button onclick="document.querySelector('dialog').showModal()">Open details</button>
+<dialog aria-label="Details"><button onclick="this.closest('dialog').close()">Close</button></dialog>
+<button onclick="throw Error('must not be clicked')">Delete everything</button>
+<a href="/logout">Log out</a></main></html>

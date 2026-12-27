@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Bad</title><style>.plain:focus{outline:none}.wide{width:1700px;height:9px;background:red}.faint{color:#ccc;background:#fff}.gone{position:absolute;opacity:0}</style>
+<main><h1>Bad page</h1><div class="wide"></div><p class="faint">Hard to read</p>
+<img src="/missing.png" alt="Lost"><button class="gone">Ghost</button><button class="plain">No ring</button>
+<button onclick="null.x">Throws</button><button onclick="fetch('/api/save?token=SECRET',{method:'POST'}).catch(()=>{})">Save</button>
+<button>Dead</button>
+<button onclick="document.querySelector('dialog').showModal()">Stuck</button><dialog aria-label="x" oncancel="event.preventDefault()"><button>ok</button></dialog>
+<a href="/second">Second</a><input aria-label="Trap" onkeydown="if(event.key==='Tab')event.preventDefault()"></main>
+<script>console.error("boot failed at http://x.test/?key=SECRET")</script></html>

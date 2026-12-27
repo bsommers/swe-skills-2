@@ -34,6 +34,8 @@ Before writing throwaway harness scripts, skipping cross-OS tests, or burning re
      # Pass --root <dir> (repeatable) or set SWE_SRC_ROOT for custom workspace roots
      ```
 
+4. **Ask local index servers directly.** `python3 ${SKILL_DIR}/scripts/mcp-query.py <url>` lists the tools of an MCP server on this computer; add a tool name and JSON arguments to call one.
+
 ## Reference
 
 - Complete CLI usage and tool-category discovery guide: `references/local-tools-and-vm-catalog.md`

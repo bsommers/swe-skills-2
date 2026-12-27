@@ -63,6 +63,8 @@ Unsure? `right-sizing-process`.
 | reproducible dev envs or Nix flakes | `nix-environments` |
 | decide what "done" means | `layered-verification-gates` |
 | browser QA plan with recorded evidence | `driving-browsers-for-qa` |
+| check a whole web UI, no test plan | `sweeping-web-uis` |
+| check a front end's dist/ before it ships | `checking-web-builds` |
 | untested code hides bugs | `hunting-silent-failures` |
 | QA shipped code: tests that try to break it | `writing-adversarial-qa-tests` |
 | preview/export/wire/cache desync or parity drift | `hunting-cross-pipeline-desync` |
