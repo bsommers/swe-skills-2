@@ -82,7 +82,7 @@ Unsure? `right-sizing-process`.
 | review repo, grade, A+ milestones | `reviewing-repo-health`, `planning-grade-a-uplift` |
 | check docs/plans vs code and each other | `auditing-doc-alignment` |
 | one workflow across harnesses | `routing-work-across-harnesses` |
-| run unattended for hours | `supervising-autonomous-sessions` |
+| run unattended for hours; no "continue" prompts | `supervising-autonomous-sessions`, `running-standing-order-loops` |
 | pause, resume, hand off | `handing-off-sessions` |
 | context full; compact or clear | `compacting-context-safely` |
 | write CLAUDE.md/AGENTS.md/rules | `writing-agent-context-files` |

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Standing-order loops (96 → 97 skills):
+  - Skill `running-standing-order-loops` (`references/loop-protocol.md`): an owner-written grant, a task and decision ledger, and rules for working until only owner decisions or waits remain.
+  - `scripts/loopctl.py` (ledger, gates, `may`, owner-only `grant`) and `loop-drive.sh` (headless outer loop).
+  - `scripts/hooks/loop_guard.py` (stop, session start, pre-tool deny) and `install-hooks.py --loop`, `--codex`, `--codex-user`; `--claude` now honours `CLAUDE_CONFIG_DIR`. See `docs/HOOKS.md`, "Loop guard". Harness contracts are from documentation, not tested live.
 - Forges and lessons (93 → 95 skills):
   - Skill `building-software-forges`: the build order for tools that turn a short description into finished products, with cost, checking and role rules. `/eng forge`.
   - Skill `abstracting-lessons-from-sessions` with `scripts/session-timeline.py`: prints the requests, replies, commands and errors of a Claude Code transcript and hides common key formats. `/eng lessons`.

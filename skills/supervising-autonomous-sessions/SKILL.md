@@ -26,6 +26,8 @@ The human can shift gears any time. Prefer lower gears for anything touching sha
 - Work happens on a branch or worktree.
 - Budgets set (time, tokens, retries) and a visible status output.
 
+To keep a session going across turns under a written owner grant, use `running-standing-order-loops`.
+
 ## Halt conditions
 
 Stop and report — do not push through — when:
