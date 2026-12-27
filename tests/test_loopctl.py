@@ -255,6 +255,12 @@ class MayCase(LoopCase):
         self.ok("gate", "--name", "v", "--record", "pass", "--evidence", "elsewhere")
         self.assertIn("recorded as passed (not run here)", self.ok(*push))
 
+    def test_grant_reminds_the_owner_where_enforcement_lives(self):
+        self.ok("init")
+        self.assertIn("not a lock", self.grant())
+        self.assertIn("not a lock", self.grant(allow="push"))
+        self.assertNotIn("not a lock", self.grant(allow="pr-edit"))
+
     def test_grant_gate_must_be_run_not_recorded(self):
         check = f"{sys.executable} -c pass"
         self.grant("--gate", check)

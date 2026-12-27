@@ -531,6 +531,19 @@ class FeedCase(GuardCase):
                    "true && bash <<'EOF'\nloopctl resume\nEOF",
                    "cat <<'EOF' |\nloopctl resume\nEOF\nbash")
 
+    def test_t2_readers_the_line_does_not_show(self):
+        write = "open('.git/agent-loop/grant.json','w').write('{}')"
+        self.check(True, f"python3 - $[1||1] <<'EOF'\n{write}\nEOF",
+                   f"cat <<'EOF' |&\n{write}\nEOF\npython3 -",
+                   f"exec <<'EOF'\n{write}\nEOF\npython3 -",
+                   f"{{\ntrue; python3 -\n}} <<'EOF'\n{write}\nEOF",
+                   "source /dev/stdin <<'EOF'\nloopctl resume\nEOF",
+                   ". /dev/stdin <<'EOF'\nloopctl resume\nEOF")
+        self.check(False, "while read l; do echo \"$l\"; done <<'EOF'\nhello\nEOF",
+                   "cat > NOTES.md <<'EOF'\nloopctl grant is the owner's; see .git/agent-loop/\nEOF")
+        self.grant()
+        self.check(True, ". /dev/stdin <<'EOF'\ngit push -f\nEOF")
+
 
 
 if __name__ == "__main__":

@@ -59,7 +59,10 @@ class _Code(str):
     """Text fed to an interpreter on stdin: judged as text, not tokenised."""
 
 
-_COMPOUND = re.compile(r"[(){}`]|\$SUB|(?:^|[\s;&|])(?:do|done|then|fi|esac|function)(?=$|[\s;&|])")
+_COMPOUND = re.compile(r"[(){}`]|\$SUB|\$\[|(?:^|[\s;&|])(?:do|done|then|fi|esac|function)(?=$|[\s;&|])")
+# a heredoc on these lines feeds a reader the line does not show: the end of a group or loop, or `exec`
+_HIDDEN_READER = re.compile(r"^\s*(?:[})]|(?:done|fi|esac)\b)|(?:^|[\s;&|(])exec(?=$|\s)")
+_SOURCED = re.compile(r"(?:^|[\s;&|(])(?:source|\.)\s+/dev/(?:stdin|fd/0)(?=$|\s)")
 
 
 def _feeds(before):
@@ -144,11 +147,11 @@ def _flatten(text, i, closer, scripts):
                         break
                     body.append(row)
                 # the command the heredoc feeds and what follows it; all of a line that ends in a pipe
-                piped_on = line.rstrip().endswith("|")  # the reader is on the next line
+                piped_on = line.rstrip().endswith(("|", "|&"))  # the reader is on the next line
                 fed = line if piped_on else line[cut:]
-                if piped_on or _INTERPRETER_LINE.search(fed):
+                if piped_on or _INTERPRETER_LINE.search(fed) or _HIDDEN_READER.search(line):
                     scripts.append(_Code("\n".join(body)))  # also judged as text, like -c code
-                if _SHELL_LINE.search(fed):  # a heredoc fed to a shell is a script
+                if _SHELL_LINE.search(fed) or _SOURCED.search(fed):  # a heredoc fed to a shell is a script
                     scripts.append(_flatten("\n".join(body), 0, "", scripts)[1])
                 elif not quoted:
                     _substitutions("\n".join(body), scripts)

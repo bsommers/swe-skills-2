@@ -24,6 +24,9 @@ EXIT_TASK, EXIT_REFUSED, EXIT_USAGE, EXIT_BLOCKED, EXIT_DONE, EXIT_WAITING = 0, 
 ACTIONS = ("push", "pr-open", "pr-edit", "merge")
 OPEN_STATUSES = ("todo", "doing", "waiting")
 NEVER = ["force-push", "release", "publish", "delete-remote-branch", "history-rewrite"]
+OWNER_NOTE = ("Note: agents that cooperate honour this grant; it is not a lock. Before you allow push or merge, "
+              "protect the branch with required CI, and deny `loopctl grant` and `loopctl resume` in the "
+              "harness permission rules (docs/HOOKS.md, \"Loop guard\").")
 PLAIN_NAME = re.compile(r"(?![-+])(?!.*\.\.)[A-Za-z0-9._/-]+")
 RULES = [
     "Before any outward step run `loopctl may <action>`: exit 0 means go and cite the clause; exit 1 means ask.",
@@ -654,6 +657,8 @@ def cmd_grant(a, d):
                            split_list(a.base), a.take_recommended, a.note or "", a.notify or "",
                            a.gate or "")
     print(json.dumps(grant, indent=2))
+    if {"push", "merge"} & set(allow):
+        print(OWNER_NOTE)
     if not confirm_owner("grant"):
         return EXIT_USAGE
     with transaction(d) as state:  # a new grant starts a new budget
