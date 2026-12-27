@@ -30,6 +30,7 @@ CATEGORY_MAP: dict[str, str] = {
     "choosing-tools-and-substrates": "plan",
     "using-local-tool-registry": "plan",
     "capturing-reusable-tooling": "plan",
+    "testing-workflow-improvements": "plan",
     "abstracting-lessons-from-sessions": "plan",
     "adaptive-model-routing": "plan",
     "architecture-best-practices": "arch",

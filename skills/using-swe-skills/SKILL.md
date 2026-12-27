@@ -30,6 +30,7 @@ Unsure? `right-sizing-process`.
 | pick language, library, runtime | `choosing-tools-and-substrates` |
 | discover local tools, VMs, and analyzers | `using-local-tool-registry` |
 | save plan/build helpers; repo index; siblings | `capturing-reusable-tooling` |
+| test an iterative tool or skill change against matched cases | `testing-workflow-improvements` |
 | subagent or unattended run in sandbox | `running-agents-in-sandboxes` |
 | structure multi-stage system | `designing-layered-pipelines` |
 | swappable backends/drivers | `designing-plugin-contracts` |
