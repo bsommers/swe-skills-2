@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require milestone documentation, diagram checks and remote revision verification in documentation and release skills.
 
 ### Added
+- A [dashboard QA recipe](skills/driving-browsers-for-qa/references/dashboard-freshness.md) for testing identity, stale data and agreement across views.
 - Standing-order loops (96 → 97 skills):
   - Skill `running-standing-order-loops` (`references/loop-protocol.md`): an owner-written grant, a task and decision ledger, and rules for working until only owner decisions or waits remain.
   - `scripts/loopctl.py` (ledger, gates, `may`, owner-only `grant`) and `loop-drive.sh` (headless outer loop).

@@ -25,6 +25,8 @@ Default to **Playwright**: auto-waiting, one-install runner, built-in video, tra
 
 Starters: `references/playwright.config.template.ts`, `references/plan-steps.e2e.template.ts`, `references/QA-REPORT.template.md`.
 
+For live dashboards, [replay independent feeds and compare freshness across views](references/dashboard-freshness.md).
+
 ## Rules
 
 1. **Live stack is not yours.** Take URLs from env (`QA_BASE_URL`), preflight them, never start, stop or restart servers, and never touch other ports or processes.
