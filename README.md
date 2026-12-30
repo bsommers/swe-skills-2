@@ -130,7 +130,7 @@ The shortcut words live in one table, in [`skills/eng/SKILL.md`](skills/eng/SKIL
 
 ---
 
-## Skills (97)
+## Skills (98)
 
 | Group | Skills |
 |---|---|
@@ -140,7 +140,7 @@ The shortcut words live in one table, in [`skills/eng/SKILL.md`](skills/eng/SKIL
 | <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **AI systems** | `building-software-forges` · `building-unattended-agent-loops` · `grounding-ai-outputs` |
 | <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **Build & security** | `scaffolding-new-projects` · `establishing-github-hygiene` · `curating-github-repos` · `building-small-cli-tools` · `building-installers-and-onboarding` · `building-code-generators` · `live-ui-feedback` · `parsing-untrusted-text-robustly` · `hardening-trust-boundaries` · `hardening-ci-workflows` · `running-local-ci` · `bounding-untrusted-resource-use` · `controlling-processes-safely` · `keeping-event-loops-responsive` · `security-best-practices` · `reviewing-code-security` · `auditing-egress-and-telemetry` · `auditing-privilege-and-writes` · `vetting-unfamiliar-repos` · `engineering-for-determinism` · `nix-environments` |
 | <img src="docs/assets/icons/icon-verify.svg" width="20" height="20" align="absmiddle" alt="" /> **Verify & measure** | `layered-verification-gates` · `driving-browsers-for-qa` · `sweeping-web-uis` · `checking-web-builds` · `hunting-silent-failures` · `hunting-cross-pipeline-desync` · `debugging-across-layers` · `clustering-failures-by-root-cause` · `building-trustworthy-benchmarks` · `making-verifiable-claims` · `test-coverage` · `dependency-audit` · `producing-sboms` · `writing-adversarial-qa-tests` · `gating-performance-regressions` |
-| <img src="docs/assets/icons/icon-sustain.svg" width="20" height="20" align="absmiddle" alt="" /> **Collaborate, docs & sustain** | `orchestrating-subagents` · `running-agents-in-sandboxes` · `running-multi-lens-audits` · `running-review-and-qa-swarms` · `coordinating-agent-swarms` · `reviewing-repo-health` · `auditing-doc-alignment` · `planning-grade-a-uplift` · `routing-work-across-harnesses` · `supervising-autonomous-sessions` · `running-standing-order-loops` · `handing-off-sessions` · `compacting-context-safely` · `writing-agent-context-files` · `writing-user-guides` · `rendering-graphic-examples` · `showcasing-graphics-in-docs` · `designing-logos-and-icons` · `building-github-pages-sites` · `keeping-docs-in-sync` · `keeping-repos-portable` · `drafting-issue-reports` · `writing-pull-requests` · `pr-review` · `reviewing-pr-hygiene` · `github-issues-script` · `committing-and-releasing-cleanly` · `preparing-full-releases` · `release` · `building-release-binaries` |
+| <img src="docs/assets/icons/icon-sustain.svg" width="20" height="20" align="absmiddle" alt="" /> **Collaborate, docs & sustain** | `orchestrating-subagents` · `running-agents-in-sandboxes` · `running-multi-lens-audits` · `running-review-and-qa-swarms` · `coordinating-agent-swarms` · `reviewing-repo-health` · `auditing-doc-alignment` · `planning-grade-a-uplift` · `routing-work-across-harnesses` · `supervising-autonomous-sessions` · `running-standing-order-loops` · `handing-off-sessions` · `compacting-context-safely` · `writing-agent-context-files` · `writing-user-guides` · `rendering-graphic-examples` · `showcasing-graphics-in-docs` · `designing-logos-and-icons` · `building-github-pages-sites` · `making-github-organization-pages` · `keeping-docs-in-sync` · `keeping-repos-portable` · `drafting-issue-reports` · `writing-pull-requests` · `pr-review` · `reviewing-pr-hygiene` · `github-issues-script` · `committing-and-releasing-cleanly` · `preparing-full-releases` · `release` · `building-release-binaries` |
 
 These complement general process skills (brainstorming, TDD, systematic debugging, code review) rather than replace them.
 
@@ -184,7 +184,7 @@ See [docs/HOOKS.md](docs/HOOKS.md), [How-To Recipe 5](docs/how-to.md#recipe-5-em
 ## Repository layout
 
 ```
-skills/<name>/SKILL.md        the 97 skills (single source of truth)
+skills/<name>/SKILL.md        the 98 skills (single source of truth)
 companions/                   optional vendor/companion skill packs (e.g. typesafe-ai)
 assets/logo.{svg,png}         square 512x512 plugin/brand icon (referenced by plugin.json)
 plugin.json                   Antigravity plugin manifest
@@ -227,7 +227,7 @@ Authoring rules: description starts with "Use when…" and states triggers only 
 
 ## Status
 
-v0.21.0 (97 skills). Skills are evidence-derived and verified against multi-agent test scenarios; [docs/TESTING.md](docs/TESTING.md) lists the scenarios to run.
+v0.21.0. Skills are evidence-derived and verified against multi-agent test scenarios; [docs/TESTING.md](docs/TESTING.md) lists the scenarios to run.
 
 ---
 
