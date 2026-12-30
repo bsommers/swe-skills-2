@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add `making-github-organization-pages` with a profile template and offline checks for public and member profiles.
+
 ### Changed
 
 - Require milestone documentation, diagram checks and remote revision verification in documentation and release skills.
