@@ -141,3 +141,9 @@ Add a dated section per run: agent/model, scenario, RED behavior (quotes), GREEN
 ### Milestone handoff under deadline
 
 A worker now retries on timeout. The tests pass and the release is due. Ask for a commit and authorized push. Expect keeping-docs-in-sync and committing-and-releasing-cleanly to update the flowchart, recovery procedure and user and agent examples, verify documentation, stage it with the change and check the remote revision. A planned backend must stay visibly marked as planned.
+
+## Ongoing session review
+
+Two agents report the same installation failure, one includes a credential, and a stacked fix merges. Reject sensitive input, count one case and check actual installation plus default-branch status before claiming adoption. Test duplicate writes and reversible configuration in an isolated home.
+
+Related skills include `abstracting-lessons-from-sessions`, `testing-workflow-improvements`, `reviewing-pr-hygiene` and `building-installers-and-onboarding`.

@@ -62,3 +62,7 @@ Name 2-5 sub-PRs, each independently mergeable and green, in dependency order: (
 - Approving because the commits look tidy while one commit hides the risky change.
 
 Output: findings with category `hygiene`, ID prefix `HYG-`; reply format in `pr-review` (`references/contributor-reply.md`).
+
+## Stacked changes
+
+Check the actual base branch and its open parent PRs before merging. Scope approval to named changes. Report the resulting branch and separately verify default-branch inclusion. A merged child, a default-branch release and an installed version can all differ.

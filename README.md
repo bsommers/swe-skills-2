@@ -238,3 +238,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT
 ## License
 
 Apache-2.0
+
+## [Ongoing session review](docs/SKILL-REVIEW.md)
+
+Opt in to cross-harness guidance and a local queue for sanitized improvement proposals.
