@@ -1,6 +1,6 @@
 ---
 name: running-review-and-qa-swarms
-description: Use when asked to review and test a whole codebase with several parallel agents at once, such as an adversarial review plus new tests, a pre-release shake-down, putting a fresh build through its paces, or a request for reviewer, QA tester and coordinator roles running together under an agent-count cap.
+description: Use when asked to review and test a whole codebase with several parallel agents at once, such as an adversarial review plus new tests, a pre-release shake-down, putting a fresh build through its paces, a request for reviewer, QA tester and coordinator roles running together under an agent-count cap, or a cross-agent review of a proposed change.
 ---
 
 # Running Review and QA Swarms
@@ -9,7 +9,11 @@ description: Use when asked to review and test a whole codebase with several par
 
 A review-and-QA swarm is a fixed cast working one codebase at once: adversarial reviewers who only read, QA engineers who only add tests, and a coordinator who watches both and writes the plan. It finds more than one reviewer does because each role has a single job and a single place it may write. The orchestrator keeps the baseline, the integration and the final claims.
 
-## Sequence
+## Cross-agent changes
+
+Pin the author’s revision. Use the [shared brief](references/shared-brief.md) to assign independent reviewers and decision owners. A persona supplies a perspective. Only the applicable authorization identifies who can approve a change. For read-only PR work follow `pr-review` and skip the execution and test-writing sequence below.
+
+## Sequence for authorized QA
 
 1. **Baseline first.** Update, build, install and run the full gate before any agent starts, and record the result. Note which tiers of the gate hold no tests: an empty tier passes silently.
 2. **Write one shared brief** as a file every agent reads first (`references/shared-brief.md`): orientation, shared directory, finding format, write scopes, safety rules for running the product, where builds run, test rules, reporting. Role prompts stay short and point at it.

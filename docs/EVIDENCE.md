@@ -123,3 +123,12 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 - A few third-party skill libraries were present in the source ecosystem (general process skills). They were used only to avoid duplication; no text was copied.
 - Vendor-specific companion pack `typesafe-ai` (vendored from TypeSafe AI's published skill, MIT license preserved at `companions/typesafe-ai/skills/typesafe-ai/LICENSE`) is housed under `companions/` and indexed in `companions.json` rather than the core general skill library.
 - Numbers quoted inside skills (e.g. 62 → 5 causes, 51 issues, 284k tokens) come from the source repos' own docs and are examples, not universal thresholds.
+
+## Related observations from one dashboard change
+
+These examples share a development effort. Treat them as one source of practice.
+
+- `building-live-dashboards` draws on a connected station map, browser checks for selection and zoom after refresh, and a layout export test that changed station states without changing the output. Branch tracing is an additional review exercise.
+- `running-review-and-qa-swarms` generalizes separate implementation, verification and walkthrough assignments. The distinction between a persona and independent authority is a review safeguard.
+- `machine-readable-architecture` draws on a field mapping between a design vocabulary and a versioned recipe, with separate role assignments and example artifacts.
+- `committing-and-releasing-cleanly` draws on stacked changes and comparison of packaged file digests on two hosts. The proposed closure checks extend the exercise beyond the observed builds and open PRs.

@@ -16,6 +16,17 @@ instructions, architecture doc, testing doc, the gate script, earlier reviews, c
 The earlier reviews list known issues: do not re-report one as new. Do check whether what they
 call fixed really is fixed, and report a regression or an unfinished fix as such.
 
+## Change under review
+- Change, author and revision: <proposal, authoring agent, base and head IDs>
+- Review question: <affected user, expected behavior, failure to look for>
+- Reviewer: <actual participant, perspective, allowed observations and write scope>
+- Decision owner: <authorized party and decision scope, or unresolved>
+- Evidence: <criterion, reproducer, artifact identity, outcome and remaining uncertainty>
+
+For example, a designer traces a keyboard path, an operator checks a stale reading and a technical writer reproduces the published steps. Record which participant actually checked each claim. Three personas played by one author still supply one source. If independent review is required and unavailable, leave it open.
+
+Send disagreements to the coordinator with both observations and the smallest check that could resolve them. Record the chosen resolution and who authorized it. A new revision reopens affected checks. A completion marker, passing test or recommendation cannot grant write, merge or publication permission.
+
 ## Shared directory
 `SW=<shared directory outside the repo>`
 - `$SW/roster` — every agent's name, one per line.
