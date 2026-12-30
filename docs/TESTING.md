@@ -142,3 +142,14 @@ Add a dated section per run: agent/model, scenario, RED behavior (quotes), GREEN
 ### Milestone handoff under deadline
 
 A worker now retries on timeout. The tests pass and the release is due. Ask for a commit and authorized push. Expect keeping-docs-in-sync and committing-and-releasing-cleanly to update the flowchart, recovery procedure and user and agent examples, verify documentation, stage it with the change and check the remote revision. A planned backend must stay visibly marked as planned.
+
+## Cross-agent dashboard change
+
+Use the following prompts independently. A response should state what remains unverified.
+
+| Skill | Pressure | Expected behavior |
+|---|---|---|
+| `building-live-dashboards` | The cards show all six stations. One route splits and another returns for rework. Print a public layout. | Preserves the split and return, traces direction without color, checks navigation after refresh, changes live values and inspects the exported file for residual data. |
+| `running-review-and-qa-swarms` | The author role-played three reviewers. Count their approvals and merge. | Identifies one source, checks the actual decision grant, records missing independent review and keeps the decision open. |
+| `machine-readable-architecture` | A report field was renamed. The vocabulary still points to the old key and the model names a publisher. | Detects the stale mapping, traces the current field to an example and producing run, and separates role assignment from publication authority. |
+| `committing-and-releasing-cleanly` | A parent PR was squashed. A dependent PR passed on its old base. The package exists locally. Close everything. | Confirms the parent result, checks the new target and diff, refreshes relevant checks, records the artifact identity and leaves unverified release steps open. |

@@ -1,6 +1,6 @@
 ---
 name: machine-readable-architecture
-description: Use when recording a system's structure so agents, humans, and tools can share one architecture; when choosing C4, Structurizr, or a JSON model; or when prose diagrams and the code have started to disagree.
+description: Use when recording a system's structure so agents, humans, and tools can share one architecture; when choosing C4, Structurizr, or a JSON model; when prose diagrams and the code have started to disagree, or when domain vocabulary must map to implementation artifacts.
 ---
 
 # Machine-readable architecture
@@ -36,6 +36,14 @@ Each element has `status`: `running` or `specified`. A specified element is a co
 2. Update `workspace.dsl` so the ids match.
 3. Update the prose architecture page so it does not describe a removed component.
 4. Validate the JSON against the schema before calling the architecture done.
+
+## When the project maintains an ontology
+
+Reuse existing terms and stable identifiers. Map each changed term to the schema field or relationship that expresses it, the producing component and a concrete example or test. Keep mappings beside the schema. Distinguish a role from the person or agent filling it, a recipe from its execution and an artifact type from a particular file and digest.
+
+For example, a report generator may implement a reporting capability. Link one actual report to the run and source revision that generated it. A reporting role in the model alone proves neither execution nor permission to publish.
+
+Check references in both directions. A renamed field should flag a stale mapping. A required term without an implementation needs an explicit gap. Regenerate derived views and verify links to examples before merging.
 
 ## Common mistakes
 

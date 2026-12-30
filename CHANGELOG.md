@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Guide schematic design, cross-agent review, domain mappings and PR closure with explicit evidence and decision ownership.
 - Require milestone documentation, diagram checks and remote revision verification in documentation and release skills.
 
 ### Added

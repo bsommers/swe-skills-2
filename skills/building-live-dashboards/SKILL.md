@@ -1,11 +1,19 @@
 ---
 name: building-live-dashboards
-description: Use when building or revising a dashboard that combines changing measurements, when live totals disagree across panels, or when stale or missing readings appear healthy.
+description: Use when building or revising a dashboard that combines changing measurements, when live totals disagree across panels, when stale or missing readings appear healthy, or when operators need to trace handoffs on a live schematic.
 ---
 
 # Building live dashboards
 
 Start with the operator's decision. What should they do if the value is high, missing, stale or disputed? Put the decision, units, scope and age together. Keep expensive history and diagnostic detail available on demand.
+
+## Choose a view for the question
+
+Use metric cards to compare totals. When someone needs to find the blocked handoff, draw a schematic from the actual relationships. Give stations stable IDs, label direction and use distinct ports or junction marks where orthogonal paths cross. Preserve branches, returns and disconnected stations. A row of adjacent cards establishes no connection.
+
+Pair state colors with symbols and words. Keep selection, zoom and scroll through refresh when the station survives. If it disappears, explain that change. Offer fit, keyboard movement and a way back from the expanded view.
+
+Trace a route at phone width and in a monochrome print preview. For a layout-only export, render from approved structural fields. Change every live reading and compare the outputs. Inspect the file for hidden metadata, labels and tooltips that could still identify people or work.
 
 ## Design the data path
 

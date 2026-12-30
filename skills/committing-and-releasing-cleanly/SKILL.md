@@ -1,6 +1,6 @@
 ---
 name: committing-and-releasing-cleanly
-description: Use when about to commit, push, tag a version, or cut a release; when a working tree mixes unrelated changes; or when unsure whether an action is safe to run without asking.
+description: Use when about to commit, push, tag a version, or cut a release; when a working tree mixes unrelated changes; when checking whether a pull request or its artifacts can be closed out, or when unsure whether an action is safe to run without asking.
 ---
 
 # Committing and Releasing Cleanly
@@ -23,7 +23,13 @@ Commits are the unit of review and rollback. Keep them **atomic, verified, and e
 - Work on `feature/…`, `fix/…`, `refactor/…`; `main` stays green.
 - **Conserve hosted CI minutes (`running-local-ci`):** Run the full verification suite and any cross-OS VM checks locally (`using-local-tool-registry`) before pushing. Push once per verified milestone or PR; never push WIP or unverified commits unless explicitly overridden by the user.
 - PR description: summary, why, how verified (commands + results), risks, follow-ups. For grouping issues into PRs and the full template, load `writing-pull-requests`.
-- Squash or merge per project convention; delete merged branches.
+- For authorized merges, follow the project's merge strategy. Check dependent PRs before any authorized branch cleanup.
+
+## Verify closure
+
+For each PR, record the repository, intended target, reviewed head, required checks, decision and remaining blockers. Recheck the current head before merging. Revisit affected findings after a new push. When branches are stacked, verify the parent first, confirm the child's actual target and review the resulting diff and checks again.
+
+After a merge, verify the forge's merged state and resulting commit on the intended branch. Squashing can change the commit ID. Check linked issues separately. For generated artifacts, tie each expected output to the producing revision, verification result and digest where available. Distinguish a local build from publication and deployment. Keep open follow-ups visible even when the PR has closed.
 
 ## Release
 
