@@ -5,7 +5,7 @@ description: Use when starting any software task — building a tool, feature or
 
 # Using swe-skills
 
-Load **1–3** matching skills, never all. Process skills set *how*; these add domain judgment. The `eng` skill (`/eng <task>`) is a typed shortcut.
+Load **1–3** matching skills. Use `eng` (`/eng <task>`) for shortcuts.
 
 ## 1. Size the task
 
@@ -60,6 +60,7 @@ Unsure? `right-sizing-process`.
 | flaky or churning output | `engineering-for-determinism` |
 | decouple domain logic, set module boundaries | `architecture-best-practices` |
 | machine-readable C4/Structurizr/JSON architecture | `machine-readable-architecture` |
+| live dashboards, stale panels | `building-live-dashboards` |
 | live Vite UI preview with comment inbox | `live-ui-feedback` |
 | reproducible dev envs or Nix flakes | `nix-environments` |
 | decide what "done" means | `layered-verification-gates` |
