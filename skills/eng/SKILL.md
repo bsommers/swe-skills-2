@@ -23,6 +23,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | Word | Skill |
 |---|---|
 | `start`, `quickstart`, `setup` | `getting-started` |
+| `agent-ready` | `preparing-repos-for-agents` |
 | `review` | `running-multi-lens-audits` |
 | `swarm` | `running-review-and-qa-swarms` |
 | `coordinate` | `coordinating-agent-swarms` |

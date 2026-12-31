@@ -2,7 +2,7 @@
 
 [← Back to User Manual](README.md) · [← Previous: Getting Started](01-getting-started.md) · [Next: Hooks & Context Guards →](03-hooks-and-context-guards.md)
 
-This chapter provides a structured breakdown of the **97 skills** in `swe-skills`, organized into seven functional domains (optional vendor packs like `typesafe-ai` live under `companions/`).
+This chapter provides a structured breakdown of the **98 skills** in `swe-skills`, organized into seven functional domains (optional vendor packs like `typesafe-ai` live under `companions/`).
 
 ---
 
@@ -79,6 +79,7 @@ Every skill adheres to strict authoring principles:
 | Skill | Trigger ("Use when...") | Primary Deliverable |
 |---|---|---|
 | [`scaffolding-new-projects`](../../skills/scaffolding-new-projects/SKILL.md) | Starting a new repository or project directory, when asked to "scaffold", "bootstrap", or "set up" a repo layout (src/, docs/, tests/, input/, output/, README), or when a new project is about to receive its first code with no structure yet. | Standardized repo anatomy (`src/`, `docs/`, `tests/`, `scripts/`). |
+| [`preparing-repos-for-agents`](../../skills/preparing-repos-for-agents/SKILL.md) | A new or existing repository needs a project `verify` skill, short product, design and threat-model pages that agents can consult, or both; agents call work done without running it, reopen settled decisions, or over- or under-protect code; or when asked to make a repo agent-ready. | `repo_starter.py`: `init` creates and links the files without overwriting, `check` lists what is unfinished; templates for all four files. |
 | [`establishing-github-hygiene`](../../skills/establishing-github-hygiene/SKILL.md) | Scaffolding or hardening GitHub community files and settings — `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, private vulnerability reporting, branch protection on `main` (`/eng github`, `/eng protect`, `/eng vulnreport`). | Suggested community files, private-reporting option, protection rules, and `gh` next steps (settings only with approval). |
 | [`curating-github-repos`](../../skills/curating-github-repos/SKILL.md) | Creating, structuring, splitting, or curating GitHub repositories — keeping vs. splitting core code from large examples/assets/SDKs/plugins, subtree migration, pinned compatibility, contributor routing, and lifecycle curation (`/eng curate`, `/eng repo-split`). | Keep-vs-split decision rubric, history-preserving extraction checklist, repository map routing, and lifecycle/archiving rules. |
 | [`building-small-cli-tools`](../../skills/building-small-cli-tools/SKILL.md) | Writing a command-line tool, script, or small utility (converters, generators, exporters, helpers), or adding a GUI or file format on top of one, for reliable behavior and easy sharing. | UNIX-philosophy CLI with clean exit codes and pipeable stdout/stderr. |

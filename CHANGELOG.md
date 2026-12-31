@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require milestone documentation, diagram checks and remote revision verification in documentation and release skills.
 
 ### Added
+- Agent-ready repositories (97 → 98 skills): skill `preparing-repos-for-agents` with `scripts/repo_starter.py`. `init` creates a project `verify` skill and short product, design and threat-model pages, links them from the agent file and never overwrites; `check` lists what is unfinished. `/eng agent-ready`; in the `build` install profile.
 - A [dashboard QA recipe](skills/driving-browsers-for-qa/references/dashboard-freshness.md) for testing identity, stale data and agreement across views.
 - Standing-order loops (96 → 97 skills):
   - Skill `running-standing-order-loops` (`references/loop-protocol.md`): an owner-written grant, a task and decision ledger, and rules for working until only owner decisions or waits remain.

@@ -30,7 +30,7 @@ Unsure? `right-sizing-process`.
 | pick language, library, runtime | `choosing-tools-and-substrates` |
 | discover local tools, VMs, and analyzers | `using-local-tool-registry` |
 | save plan/build helpers; repo index; siblings | `capturing-reusable-tooling` |
-| test an iterative tool or skill change against matched cases | `testing-workflow-improvements` |
+| test a tool or skill change | `testing-workflow-improvements` |
 | subagent or unattended run in sandbox | `running-agents-in-sandboxes` |
 | structure multi-stage system | `designing-layered-pipelines` |
 | swappable backends/drivers | `designing-plugin-contracts` |
@@ -43,6 +43,7 @@ Unsure? `right-sizing-process`.
 | unattended LLM/agent loop | `building-unattended-agent-loops` |
 | feed LLM output into a decision | `grounding-ai-outputs` |
 | start a new repo | `scaffolding-new-projects` |
+| make a repo agent-ready | `preparing-repos-for-agents` |
 | GitHub CoC/CONTRIBUTING, protection, hygiene | `establishing-github-hygiene` |
 | create, split, or curate GitHub repos | `curating-github-repos` |
 | write a CLI or script | `building-small-cli-tools` |
@@ -78,7 +79,7 @@ Unsure? `right-sizing-process`.
 | report a number or status | `making-verifiable-claims` |
 | delegate to subagents | `orchestrating-subagents` |
 | audit in depth | `running-multi-lens-audits` |
-| review + test a codebase with a parallel agent cast | `running-review-and-qa-swarms`, `coordinating-agent-swarms` |
+| review + test a codebase with agents | `running-review-and-qa-swarms`, `coordinating-agent-swarms` |
 | review repo, grade, A+ milestones | `reviewing-repo-health`, `planning-grade-a-uplift` |
 | check docs/plans vs code and each other | `auditing-doc-alignment` |
 | one workflow across harnesses | `routing-work-across-harnesses` |

@@ -47,6 +47,7 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `building-unattended-agent-loops` | `ai-model-learning` guardrails, progress-detection plan (284k-token trial), sandbox constraints |
 | `grounding-ai-outputs` | `oscal-xdr` (no LLM in audit path); `product-owner` grounding; `synth` blinded export and canaries |
 | `scaffolding-new-projects` | `clif2OntoLogic` bootstrap (upstream repos cloned into ignored `input/`, plan saved in-repo); recurring empty-dir and unrun-quickstart issues |
+| `preparing-repos-for-agents` | done by hand first in a TypeScript service whose clean checkout failed its own gate, then tried on a Rust scanner and an empty repo. The trials found: a test command that found no tests, a repeated section on the second run, and, while tracing defenses, a scanner that followed links out of the scanned folder |
 | `building-small-cli-tools` | `greener-noise` (CLI+GUI parity, validation), `floppy-music` (DSL, `--list`), `OntoLogic` (clean exit codes) |
 | `building-installers-and-onboarding` | `climah` (`climah init` post-init workflow gap where users lacked in-tool next-step breadcrumbs and bootstrap guidance); `swe-skills` multi-scope `scripts/install.sh` (user home, global, custom project/prefix targets) |
 | `building-code-generators` | `OntoLogic` fixes (topological class sort, OWL well-formedness, Cypher escaping, MERGE parent, per-class Java files); prototypical template isolation standard (isolated template files, zero script-embedded heredocs) |
