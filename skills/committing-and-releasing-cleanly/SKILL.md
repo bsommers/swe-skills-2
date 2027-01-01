@@ -1,6 +1,6 @@
 ---
 name: committing-and-releasing-cleanly
-description: Use when about to commit, push, tag a version, or cut a release; when a working tree mixes unrelated changes; or when unsure whether an action is safe to run without asking.
+description: Use when starting a change branch, delivering a pull request through merge, about to commit, push, tag a version, or cut a release; when a working tree mixes unrelated changes; or when unsure whether an action is safe to run without asking.
 ---
 
 # Committing and Releasing Cleanly
@@ -8,6 +8,10 @@ description: Use when about to commit, push, tag a version, or cut a release; wh
 ## Overview
 
 Commits are the unit of review and rollback. Keep them **atomic, verified, and explained**; treat anything outward-facing (push, tag, publish) as needing explicit permission. If the project has its own release skill or checklist, follow that over this.
+
+## Start on a branch
+
+Before editing, inspect status, remotes, the intended base and repository policy. Fetch the base and create a focused branch from it or reuse the task branch. Preserve unrelated changes and unpublished commits in place. Use a separate worktree when needed.
 
 ## Commit
 
@@ -20,10 +24,16 @@ Commits are the unit of review and rollback. Keep them **atomic, verified, and e
 ## Branch and PR
 
 - Default to git with GitHub as the remote (`gh` for PRs, `gh pr checks`, and releases); on other hosts, use the repo's forge CLI (`glab`, `tea`).
-- Work on `feature/…`, `fix/…`, `refactor/…`; `main` stays green.
 - **Conserve hosted CI minutes (`running-local-ci`):** Run the full verification suite and any cross-OS VM checks locally (`using-local-tool-registry`) before pushing. Push once per verified milestone or PR; never push WIP or unverified commits unless explicitly overridden by the user.
 - PR description: summary, why, how verified (commands + results), risks, follow-ups. For grouping issues into PRs and the full template, load `writing-pull-requests`.
-- Squash or merge per project convention; delete merged branches.
+- Push the verified branch with upstream tracking. Check the remote SHA against the local commit. Open or update one PR against the intended base and confirm its head matches.
+
+## Review through merge
+
+1. Use `pr-review` on the full base-to-head diff. Record the reviewed SHA. Resolve findings, rerun gates and repeat review after changes. Never substitute self-review for required independent approval.
+2. Verify required checks, approvals, resolved discussions and mergeability for the current revision. Investigate missing checks. Stop on unresolved blockers and report the PR link and reason.
+3. Merge using the project method or queue. Pin the reviewed head (GitHub example, `gh pr merge NUMBER --match-head-commit SHA`). If the head changed, review again. Never bypass protections.
+4. Wait for a queued merge. Verify merged state and the resulting merge or squash commit on the fetched base. Report the PR URL, checks and resulting SHA. Treat release and deployment as separate actions.
 
 ## Release
 
@@ -34,7 +44,7 @@ Commits are the unit of review and rollback. Keep them **atomic, verified, and e
 
 ## Ask before you act
 
-Confirm first, unless durably authorized, for: push, force-push, tag/publish, deleting branches or data, amending shared history, touching other repos, running anything that spends money. Approval for one push isn't approval for the next.
+Follow explicit task scope and standing permissions. Ask only for missing authority before pushing, opening a PR, merging, publishing, deleting, rewriting history, spending money or touching other repos. A push alone grants no merge authority.
 
 ## Quick recovery
 

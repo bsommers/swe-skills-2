@@ -33,6 +33,10 @@ scripts/install.sh --dry-run --all       # preview installation
 5. No absolute machine paths, no project-private names or secrets in skill text. Concrete incidents are generalized.
 6. Adding a skill also means: add it to `using-swe-skills`, README table, `docs/EVIDENCE.md`, and `docs/TESTING.md` (lint fails if any is missing).
 
+## Delivery
+
+Follow [the branch through merge workflow](skills/committing-and-releasing-cleanly/SKILL.md) for changes here. Use a focused branch, verify and commit, then push, open a PR, review, merge and confirm the base revision within the authorized scope.
+
 ## Before committing
 
 Lint passes (it also checks manifest versions match), `agy plugin validate .` passes, and changes to a skill are reflected in `docs/TESTING.md` if the behavior it guards changed.
