@@ -105,7 +105,7 @@ Unsure? `right-sizing-process`.
 | select/switch models; save tokens | `adaptive-model-routing` |
 | bugs or findings as issues | `drafting-issue-reports` |
 | turn issues or branch into PR | `writing-pull-requests` |
-| branch, commit, push, review and merge a PR, tag | `committing-and-releasing-cleanly` |
+| commit/push, PR-review/merge, tag | `committing-and-releasing-cleanly` |
 | full release prep: map, audit, docs, tests | `preparing-full-releases` |
 | SemVer, changelog, publish release | `release` |
 | build, package, upload binaries | `building-release-binaries` |
