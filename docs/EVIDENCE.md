@@ -114,7 +114,7 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `writing-pull-requests` | `committing-and-releasing-cleanly` PR-description rule; GitHub closing-keyword docs (one keyword per issue); `gh pr create --help` (2.88: `--dry-run` may still push); ~400-line default from the SmartBear/Cisco code-review study (defect-finding falls off beyond 200–400 lines per review) |
 | `pr-review` | `committing-and-releasing-cleanly` review standard; `feed-brain-gh` multi-lens PR review workflow with `gh pr review` |
 | `reviewing-pr-hygiene` | PR-size and bundling heuristics from `writing-pull-requests`; external-contributor review practice (bundled five-feature PR, stale base, skipped gate) |
-| `committing-and-releasing-cleanly` | commit and release hygiene standards; `flowscope` dual-remote sync; existing release skills |
+| `committing-and-releasing-cleanly` | branch delivery practice and `gh pr merge --help` (match reviewed head), commit and release hygiene standards; `flowscope` dual-remote sync; existing release skills |
 | `adaptive-model-routing` | multi-tier model router benchmarks and subagent dispatch; token conservation benchmarks across pro, flash, flash_lite tiers |
 
 ## Provenance notes

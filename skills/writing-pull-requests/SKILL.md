@@ -18,7 +18,7 @@ A PR is a request for a reviewer's attention. Give them **one coherent change, a
 5. **Write the body file** from `references/pr-body-template.md` (e.g. `.pr/<branch>.md`). Fill every section; write "None" rather than deleting one.
 6. **Write `open-pr.sh`**, which only echoes unless run with `--open`:
    `git push -u origin <branch> && gh pr create --base <default-branch> --title "<title>" --body-file .pr/<branch>.md --label <labels> [--draft]`
-7. **Report** the grouping, the title, the path to each body file, and what is unverified. Stop and wait.
+7. **Report** the grouping, the title, the path to each body file, and what is unverified. For draft text alone, stop here. When authorized, push and open or update the PR, then follow the review and merge steps in `committing-and-releasing-cleanly` within scope.
 
 ## Title
 
