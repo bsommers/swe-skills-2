@@ -121,7 +121,7 @@ Or type **`/eng`**, a shortcut into the same router:
 /eng graphics                                      # rendering-graphic-examples (SVG + PNG visuals)
 /eng pages                                         # building-github-pages-sites (docs/index.html)
 /eng chain                                         # 5-step session chain (checkpoint -> compact -> handoff -> /clear)
-/eng commit                                        # committing-and-releasing-cleanly (still asks before push)
+/eng commit                                        # committing-and-releasing-cleanly (respects authorization)
 /eng prep-release                                  # preparing-full-releases (6 coordinated subagents)
 /eng help                                          # the router's skill table
 ```
@@ -129,6 +129,8 @@ Or type **`/eng`**, a shortcut into the same router:
 The shortcut words live in one table, in [`skills/eng/SKILL.md`](skills/eng/SKILL.md), and the linter checks it. Only the first word is matched, exactly; anything else is free text.
 
 ---
+
+For end-to-end delivery, ask `/eng commit` to push the task branch, open a PR, review it and merge when checks and approvals pass. The [delivery workflow](skills/committing-and-releasing-cleanly/SKILL.md) includes verification on the destination branch.
 
 ## Skills (98)
 

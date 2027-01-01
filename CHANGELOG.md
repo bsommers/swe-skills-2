@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Standardize authorized branch delivery through PR review, merge and verification on the base branch.
+
 - Require milestone documentation, diagram checks and remote revision verification in documentation and release skills.
 
 ### Added
