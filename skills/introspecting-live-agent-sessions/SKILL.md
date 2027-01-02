@@ -12,7 +12,7 @@ Post-hoc retrospectives (`abstracting-lessons-from-sessions`) run after work end
 ## The Build → Save → Extract → Infer → Persist Loop
 
 1. **Build & Save:** Run workers in isolated sandboxes or worktrees (`running-agents-in-sandboxes`, `coordinating-agent-swarms`) and persist transcripts plus helper scripts to disk instead of throwaway chat (`capturing-reusable-tooling`).
-2. **Observe:** Poll session logs on a bounded cadence with a hard cycle limit (`--watch --interval 30 --max-cycles 20`). Flag any session with an active `RUNNING` step or tail inactivity beyond `--stall-seconds`.
+2. **Observe:** Poll session logs on a bounded cadence with a hard cycle limit (`--watch --interval 30 --max-cycles 20`). Track active `RUNNING` steps and flag a session as stalled when a running step or pending turn exceeds `--stall-seconds` of tail inactivity.
 3. **Extract:** Normalize multi-harness JSONL logs (Antigravity `transcript.jsonl` / `transcript_full.jsonl`, Claude Code, and Codex) into deterministic metrics: step counts, durations, tool histograms, non-zero exit codes, failed tool calls, and repeated retry signatures.
 4. **Infer:** Surface recurring patterns (helper script creation, test timeouts, path/secret hygiene fixes, multi-format adapters, or engine-specific pipelines) and emit candidate `SKILL.md` skeletons once a signal recurs (`--draft-dir`).
 5. **Persist:** Review drafts, tighten rules against concrete evidence, verify with repo tests and linters, and commit only curated, sanitized skills—never raw logs.
@@ -31,7 +31,7 @@ For continuous swarm supervision, replace `--once` with `--watch --interval 30 -
 
 Transcripts contain private workspace paths, identifiers, and credentials. Before writing any report, draft, or PR:
 
-- Strip home directories (`/home/<user>`, `/Users/<user>`, Windows user paths), UUIDs, IPv4 addresses, and secret tokens (`ghp_`, `gho_`, `AIza`, `sk-`, PEM keys, named secrets).
+- Strip home directories (`/home/<user>`, `/Users/<user>`, Windows user paths), UUIDs, IPv4 addresses, URL basic-auth credentials, and secret tokens (`ghp_`, `gho_`, `AIza`, `sk-`, PEM keys, named secrets).
 - Never commit raw transcripts or unsanitized excerpts. Verify generated JSON and drafts contain zero machine-local paths (`keeping-repos-portable`).
 
 ## Repository Routing Rule

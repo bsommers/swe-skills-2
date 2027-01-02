@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,12 @@ FAKE_GHO = "gho_" + "XyZ98765" * 4
 FAKE_AIZA = "AIza" + "SyB1234567890abcdefghij123456"
 FAKE_SK = "sk-" + "proj9876543210abcdef"
 FAKE_UUID = "84320ada-40fa-4018-8ebf-adec92444815"
+FAKE_UUID_2 = "95431beb-510b-4129-9fc0-befd03555926"
+FAKE_PEM = (
+    "-----BEGIN RSA PRIVATE KEY-----\n"
+    "MIIEowIBAAKCAQEAtestfakekeybody1234567890\n"
+    "-----END RSA PRIVATE KEY-----"
+)
 
 
 def _write_jsonl(path: Path, records: list[dict], extra_raw: str = "") -> Path:
@@ -370,6 +377,401 @@ class TestSessionWatcher(unittest.TestCase):
             self.assertIn("cycle=2/2", lines[1])
             report = json.loads(out_json.read_text(encoding="utf-8"))
             self.assertEqual(report["cycle"], 2)
+
+    def test_codex_jsonl_call_id_correlation_turns_and_script_signal(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            codex_log = _write_jsonl(
+                tdir / "codex.jsonl",
+                [
+                    {
+                        "type": "response_item",
+                        "timestamp": "2026-06-01T12:00:00Z",
+                        "payload": {
+                            "type": "function_call",
+                            "call_id": "call_shell_1",
+                            "name": "shell",
+                            "arguments": json.dumps({"command": "pytest tests/"}),
+                        },
+                    },
+                    {
+                        "type": "response_item",
+                        "timestamp": "2026-06-01T12:00:05Z",
+                        "payload": {
+                            "type": "function_call",
+                            "call_id": "call_write_1",
+                            "name": "write_file",
+                            "arguments": json.dumps({"path": "scripts/gen.py"}),
+                        },
+                    },
+                    {
+                        "type": "response_item",
+                        "timestamp": "2026-06-01T12:00:10Z",
+                        "payload": {
+                            "type": "function_call",
+                            "call_id": "call_patch_2",
+                            "name": "apply_patch",
+                            "arguments": json.dumps({"patch": "*** Update File: tools/run.sh\n+@@\n"}),
+                        },
+                    },
+                    {
+                        "type": "response_item",
+                        "timestamp": "2026-06-01T12:00:15Z",
+                        "payload": {
+                            "type": "function_call_output",
+                            "call_id": "call_shell_1",
+                            "output": "Command exited with code 2\nAssertionError",
+                        },
+                    },
+                    {
+                        "type": "turn.failed",
+                        "timestamp": "2026-06-01T12:00:20Z",
+                        "error": "rate limit exceeded",
+                    },
+                    {
+                        "type": "turn.completed",
+                        "timestamp": "2026-06-01T12:00:30Z",
+                        "content": "Recovered and finished.",
+                    },
+                ],
+            )
+            proc = self._run(
+                "--logs", str(codex_log),
+                "--once",
+                "--now", "2026-06-01T12:01:00Z",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            report = json.loads(proc.stdout)
+            sess = report["sessions"][0]
+            self.assertEqual(sess["format"], "codex")
+            self.assertEqual(sess["state"], "completed")
+            self.assertFalse(sess["stalled"])
+            self.assertEqual(sess["failure_count"], 2)
+            # First failure must correlate to "shell" via call_id, not last tool "apply_patch".
+            non_zero = [f for f in sess["failures"] if f["kind"] == "non_zero_exit"]
+            self.assertEqual(len(non_zero), 1)
+            self.assertEqual(non_zero[0]["tool"], "shell")
+            self.assertEqual(non_zero[0]["exit_code"], 2)
+            turn_fails = [f for f in sess["failures"] if f["kind"] == "turn_failed"]
+            self.assertEqual(len(turn_fails), 1)
+            sig_ids = {s["signal_id"]: s["count"] for s in sess["signals"]}
+            self.assertEqual(sig_ids.get("recurring-script-creation"), 2)
+
+    def test_active_non_stalled_running_vs_stalled_running_and_unindexed_completion(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            _write_jsonl(
+                tdir / "active_running.jsonl",
+                [
+                    {
+                        "step_index": 0,
+                        "type": "PLANNER_RESPONSE",
+                        "status": "RUNNING",
+                        "created_at": "2026-06-01T10:04:00Z",
+                        "tool_calls": [{"name": "run_command", "args": {"CommandLine": "make build"}}],
+                    }
+                ],
+            )
+            _write_jsonl(
+                tdir / "stalled_running.jsonl",
+                [
+                    {
+                        "step_index": 0,
+                        "type": "PLANNER_RESPONSE",
+                        "status": "RUNNING",
+                        "created_at": "2026-06-01T10:00:00Z",
+                        "tool_calls": [{"name": "run_command", "args": {"CommandLine": "make hang"}}],
+                    }
+                ],
+            )
+            _write_jsonl(
+                tdir / "unindexed_done.jsonl",
+                [
+                    {
+                        "type": "PLANNER_RESPONSE",
+                        "status": "RUNNING",
+                        "created_at": "2026-06-01T10:00:00Z",
+                        "content": "Working...",
+                    },
+                    {
+                        "type": "PLANNER_RESPONSE",
+                        "status": "DONE",
+                        "created_at": "2026-06-01T10:00:10Z",
+                        "content": "Finished cleanly.",
+                    },
+                ],
+            )
+
+            proc = self._run(
+                "--logs", str(tdir),
+                "--once",
+                "--stall-seconds", "180",
+                "--now", "2026-06-01T10:05:00Z",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            report = json.loads(proc.stdout)
+            by_name = {Path(s["session_label"]).name: s for s in report["sessions"]}
+
+            self.assertEqual(by_name["active_running.jsonl"]["state"], "running")
+            self.assertFalse(by_name["active_running.jsonl"]["stalled"])
+            self.assertIsNone(by_name["active_running.jsonl"]["stall_reason"])
+
+            self.assertEqual(by_name["stalled_running.jsonl"]["state"], "stalled")
+            self.assertTrue(by_name["stalled_running.jsonl"]["stalled"])
+            self.assertEqual(by_name["stalled_running.jsonl"]["stall_reason"], "running_step_idle_exceeded")
+
+            self.assertEqual(by_name["unindexed_done.jsonl"]["state"], "completed")
+            self.assertFalse(by_name["unindexed_done.jsonl"]["stalled"])
+            self.assertEqual(report["stalled_count"], 1)
+
+    def test_statusless_step_after_error_and_prose_exit_code_not_miscounted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            log = _write_jsonl(
+                tdir / "prose_and_error.jsonl",
+                [
+                    {
+                        "step_index": 0,
+                        "type": "USER_INPUT",
+                        "status": "DONE",
+                        "created_at": "2026-06-01T10:00:00Z",
+                        "content": "Investigate why Command exited with code 1 happened yesterday.",
+                    },
+                    {
+                        "step_index": 1,
+                        "type": "PLANNER_RESPONSE",
+                        "status": "ERROR",
+                        "created_at": "2026-06-01T10:00:05Z",
+                        "content": "Transient transport error.",
+                    },
+                    {
+                        "step_index": 2,
+                        "type": "PLANNER_RESPONSE",
+                        "created_at": "2026-06-01T10:00:10Z",
+                        "exit_code": True,
+                        "content": "I explained that Command exited with code 1 is only prose here.",
+                    },
+                ],
+            )
+            proc = self._run(
+                "--logs", str(log),
+                "--once",
+                "--now", "2026-06-01T10:00:20Z",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            report = json.loads(proc.stdout)
+            sess = report["sessions"][0]
+            # Only step 1's explicit ERROR should be counted; step 0/2 prose and bool exit_code ignored.
+            self.assertEqual(sess["failure_count"], 1, sess["failures"])
+            self.assertEqual(sess["failures"][0]["step"], 1)
+            self.assertEqual(sess["failures"][0]["kind"], "step_error")
+
+    def test_claude_tool_use_id_correlation_and_user_prompt_after_tool_result(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            log = _write_jsonl(
+                tdir / "claude_corr.jsonl",
+                [
+                    {
+                        "type": "assistant",
+                        "timestamp": "2026-06-01T10:00:00Z",
+                        "message": {
+                            "content": [
+                                {
+                                    "type": "tool_use",
+                                    "id": "tu_bash",
+                                    "name": "Bash",
+                                    "input": {"command": "pytest"},
+                                },
+                                {
+                                    "type": "tool_use",
+                                    "id": "tu_read",
+                                    "name": "Read",
+                                    "input": {"file_path": "README.md"},
+                                },
+                            ]
+                        },
+                    },
+                    {
+                        "type": "user",
+                        "timestamp": "2026-06-01T10:00:10Z",
+                        "message": {
+                            "content": [
+                                {
+                                    "type": "tool_result",
+                                    "tool_use_id": "tu_bash",
+                                    "is_error": True,
+                                    "content": "Command exited with code 1",
+                                },
+                                {
+                                    "type": "tool_result",
+                                    "tool_use_id": "tu_read",
+                                    "is_error": False,
+                                    "content": "README body",
+                                },
+                            ]
+                        },
+                    },
+                    {
+                        "type": "user",
+                        "timestamp": "2026-06-01T10:00:20Z",
+                        "message": {
+                            "content": [
+                                {"type": "text", "text": "Please fix the failing test now."}
+                            ]
+                        },
+                    },
+                ],
+            )
+            proc = self._run(
+                "--logs", str(log),
+                "--once",
+                "--stall-seconds", "180",
+                "--now", "2026-06-01T10:05:00Z",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            report = json.loads(proc.stdout)
+            sess = report["sessions"][0]
+            self.assertEqual(sess["failure_count"], 1)
+            self.assertEqual(sess["failures"][0]["tool"], "Bash")
+            self.assertEqual(sess["failures"][0]["exit_code"], 1)
+            # The user prompt right after tool_result must set pending user_input -> stalled after idle.
+            self.assertTrue(sess["stalled"])
+            self.assertEqual(sess["stall_reason"], "idle_exceeded")
+
+    def test_routine_home_path_does_not_trigger_hygiene_signal(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            log = _write_jsonl(
+                tdir / "routine.jsonl",
+                [
+                    {
+                        "step_index": 0,
+                        "type": "PLANNER_RESPONSE",
+                        "status": "DONE",
+                        "created_at": "2026-06-01T10:00:00Z",
+                        "tool_calls": [
+                            {"name": "read_file", "args": {"Path": "/home/user/proj/file.py"}},
+                            {"name": "read_file", "args": {"Path": "/home/user/proj/other.py"}},
+                        ],
+                    },
+                    {
+                        "step_index": 1,
+                        "type": "PLANNER_RESPONSE",
+                        "status": "DONE",
+                        "created_at": "2026-06-01T10:00:10Z",
+                        "content": "Read /home/user/proj/file.py and verified module layout.",
+                    },
+                ],
+            )
+            proc = self._run(
+                "--logs", str(log),
+                "--once",
+                "--now", "2026-06-01T10:00:20Z",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            report = json.loads(proc.stdout)
+            sess = report["sessions"][0]
+            sig_ids = {s["signal_id"] for s in sess["signals"]}
+            self.assertNotIn("path-or-secret-leak-hygiene", sig_ids)
+            self.assertNotIn("/home/user", proc.stdout)
+
+    def test_redacts_pem_win_forward_slash_url_auth_and_distinguishes_uuid_workers(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            dir1 = tdir / FAKE_UUID
+            dir2 = tdir / FAKE_UUID_2
+            dir1.mkdir()
+            dir2.mkdir()
+            log1 = _write_jsonl(
+                dir1 / "transcript.jsonl",
+                [
+                    {
+                        "step_index": 0,
+                        "type": "GENERIC",
+                        "status": "DONE",
+                        "exit_code": 1,
+                        "created_at": "2026-06-01T10:00:00Z",
+                        "content": (
+                            f"win1=C:/Users/alice/work/app.py win2=D:\\Users\\bob\\repo "
+                            f"url=https://deploy:s3cr3tPass@git.example.com/org/repo.git\n{FAKE_PEM}"
+                        ),
+                    }
+                ],
+            )
+            log2 = _write_jsonl(
+                dir2 / "transcript.jsonl",
+                [
+                    {
+                        "step_index": 0,
+                        "type": "PLANNER_RESPONSE",
+                        "status": "DONE",
+                        "created_at": "2026-06-01T10:00:05Z",
+                        "content": "Second worker finished.",
+                    }
+                ],
+            )
+            proc = self._run(
+                "--logs", str(log1), str(log2),
+                "--once",
+                "--now", "2026-06-01T10:00:30Z",
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            out = proc.stdout
+            for forbidden in (
+                "C:/Users/alice",
+                "D:\\Users\\bob",
+                "deploy:s3cr3tPass",
+                "s3cr3tPass",
+                "MIIEowIBAAKCAQEAtestfakekeybody1234567890",
+                FAKE_UUID,
+                FAKE_UUID_2,
+            ):
+                self.assertNotIn(forbidden, out, f"Leaked {forbidden}")
+            self.assertIn("win1=<HOME>/work/app.py", out)
+            self.assertIn("[REDACTED_KEY]", out)
+            self.assertIn("https://[REDACTED_CREDENTIALS]@git.example.com/org/repo.git", out)
+
+            report = json.loads(out)
+            self.assertEqual(report["session_count"], 2)
+            labels = [s["session_label"] for s in report["sessions"]]
+            ids = [s["session_id"] for s in report["sessions"]]
+            self.assertEqual(len(set(labels)), 2, labels)
+            self.assertEqual(len(set(ids)), 2, ids)
+
+    def test_cli_validation_and_unreadable_file_handling(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            valid_log = _write_jsonl(
+                tdir / "ok.jsonl",
+                [{"step_index": 0, "type": "PLANNER_RESPONSE", "status": "DONE", "content": "ok"}],
+            )
+            bad_cases = [
+                ("--logs", str(valid_log), "--max-cycles", "0"),
+                ("--logs", str(valid_log), "--interval", "-1"),
+                ("--logs", str(valid_log), "--stall-seconds", "-1"),
+                ("--logs", str(valid_log), "--min-signal-count", "0"),
+                ("--logs", str(valid_log), "--now", "not-a-timestamp"),
+                ("--logs", str(tdir / "does-not-exist.jsonl")),
+            ]
+            for args in bad_cases:
+                proc = self._run(*args)
+                self.assertEqual(proc.returncode, 2, f"Expected exit 2 for {args}, got {proc.returncode}: {proc.stderr}")
+
+            if hasattr(os, "geteuid") and os.geteuid() != 0:
+                locked = tdir / "locked.jsonl"
+                locked.write_text('{"step_index": 0}\n', encoding="utf-8")
+                os.chmod(locked, 0o000)
+                try:
+                    proc = self._run("--logs", str(locked), "--once")
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    report = json.loads(proc.stdout)
+                    sess = report["sessions"][0]
+                    self.assertEqual(sess["format"], "unreadable")
+                    self.assertEqual(sess["state"], "error")
+                    self.assertTrue(sess.get("error"))
+                finally:
+                    os.chmod(locked, 0o600)
 
 
 if __name__ == "__main__":

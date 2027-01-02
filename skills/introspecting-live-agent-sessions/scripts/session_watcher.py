@@ -12,10 +12,12 @@ Pure Python 3 stdlib, zero third-party dependencies.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import sys
+import tempfile
 import time
 from collections import Counter
 from datetime import datetime, timezone
@@ -29,6 +31,7 @@ PEM_KEY_RE = re.compile(
     r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)",
     re.S,
 )
+URL_CRED_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9+.-]*://)([^/\s:@]+:[^/\s@]+)@")
 TOKEN_RE = re.compile(
     r"\b(?:gh[pousr]_[A-Za-z0-9_]{8,}|github_pat_[A-Za-z0-9_]{10,}|glpat-[A-Za-z0-9_-]{10,}"
     r"|AIza[A-Za-z0-9_-]{16,}|ya29\.[A-Za-z0-9_.-]{16,}"
@@ -42,7 +45,7 @@ NAMED_SECRET_RE = re.compile(
     re.I,
 )
 UNIX_HOME_RE = re.compile(r"/(?:home|Users)/[A-Za-z0-9_.-]+")
-WIN_HOME_RE = re.compile(r"[A-Za-z]:\\Users\\[A-Za-z0-9_.-]+")
+WIN_HOME_RE = re.compile(r"[A-Za-z]:[\\/]+[Uu]sers[\\/]+[A-Za-z0-9_.-]+")
 UUID_RE = re.compile(
     r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"
 )
@@ -52,12 +55,28 @@ IPV4_RE = re.compile(
 EXIT_CODE_TEXT_RE = re.compile(r"Command exited with code (\d+)\b")
 
 SCRIPT_FILE_RE = re.compile(r"(?:scripts/|tools/|[A-Za-z0-9_.-]+\.(?:py|sh|mjs|ts|js))\b")
+SCRIPT_TOOL_NAMES = {
+    "write",
+    "edit",
+    "write_file",
+    "edit_file",
+    "create_file",
+    "replace_file_content",
+    "apply_patch",
+}
+ANTIGRAVITY_TOOL_OUTPUT_TYPES = {
+    "GENERIC",
+    "TOOL_RESULT",
+    "TOOL_OUTPUT",
+    "COMMAND_RESULT",
+    "COMMAND_OUTPUT",
+}
 TIMEOUT_SIGNAL_RE = re.compile(
     r"\b(?:timeout|timed out|SIGTERM|SIGKILL|exit(?:ed)? with code 124|hung|deadlock)\b",
     re.I,
 )
 HYGIENE_SIGNAL_RE = re.compile(
-    r"(?:<HOME>|/tmp\b|TMPDIR|hardcoded\s+path|redact|sanitize|secret\s+leak|portability)",
+    r"(?:/tmp\b|\bTMPDIR\b|hardcoded\s+path|\bredact\w*|\bsanitiz\w*|secret\s+leak|\bportability\b)",
     re.I,
 )
 MULTIFORMAT_SIGNAL_RE = re.compile(
@@ -71,17 +90,32 @@ DOMAIN_ENGINE_RE = re.compile(
 
 
 def sanitize_text(text: str) -> str:
-    """Redact secrets, home directories, UUIDs, and IPv4 addresses from text."""
+    """Redact secrets, URL credentials, home directories, UUIDs, and IPv4 addresses."""
     if not text:
         return ""
     out = PEM_KEY_RE.sub("[REDACTED_KEY]", text)
+    out = URL_CRED_RE.sub(r"\1[REDACTED_CREDENTIALS]@", out)
     out = TOKEN_RE.sub("[REDACTED_TOKEN]", out)
     out = NAMED_SECRET_RE.sub(r"\1[REDACTED_SECRET]", out)
-    out = UNIX_HOME_RE.sub("<HOME>", out)
     out = WIN_HOME_RE.sub("<HOME>", out)
+    out = UNIX_HOME_RE.sub("<HOME>", out)
     out = UUID_RE.sub("<UUID>", out)
     out = IPV4_RE.sub("<IP>", out)
     return out
+
+
+def _is_int(value: Any) -> bool:
+    """True for int values while rejecting bool (which subclasses int in Python)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _session_identity(path: Path) -> tuple[str, str]:
+    """Return (short_hash, session_label) keeping UUID-redacted paths distinguishable."""
+    raw = str(path)
+    short_hash = hashlib.sha256(raw.encode("utf-8", errors="replace")).hexdigest()[:8]
+    sanitized = sanitize_text(raw)
+    label = f"[{short_hash}] {sanitized}" if UUID_RE.search(raw) else sanitized
+    return short_hash, label
 
 
 def sanitize_obj(value: Any) -> Any:
@@ -124,22 +158,50 @@ def discover_logs(inputs: list[str]) -> tuple[list[Path], list[str]]:
     seen: set[Path] = set()
     for raw in inputs:
         p = Path(raw)
-        if not p.exists():
+        try:
+            exists = p.exists()
+        except OSError:
             missing.append(raw)
             continue
-        if p.is_file():
-            resolved = p.resolve()
+        if not exists:
+            missing.append(raw)
+            continue
+        try:
+            is_file = p.is_file()
+            is_dir = p.is_dir()
+        except OSError:
+            missing.append(raw)
+            continue
+        if is_file:
+            try:
+                resolved = p.resolve()
+            except OSError:
+                missing.append(raw)
+                continue
             if resolved not in seen:
                 seen.add(resolved)
                 found.append(resolved)
-        elif p.is_dir():
-            for child in sorted(p.rglob("*.jsonl")):
-                if child.is_file():
-                    resolved = child.resolve()
-                    if resolved not in seen:
-                        seen.add(resolved)
-                        found.append(resolved)
-    found.sort(key=lambda item: sanitize_text(str(item)))
+        elif is_dir:
+            walk_errors: list[OSError] = []
+            dir_found = 0
+            for dirpath, dirnames, filenames in os.walk(p, onerror=walk_errors.append):
+                dirnames.sort()
+                for fname in sorted(filenames):
+                    if not fname.endswith(".jsonl"):
+                        continue
+                    child = Path(dirpath) / fname
+                    try:
+                        if child.is_file():
+                            resolved = child.resolve()
+                            if resolved not in seen:
+                                seen.add(resolved)
+                                found.append(resolved)
+                            dir_found += 1
+                    except OSError:
+                        continue
+            if walk_errors and dir_found == 0:
+                missing.append(raw)
+    found.sort(key=lambda item: (_session_identity(item)[1], _session_identity(item)[0]))
     return found, missing
 
 
@@ -221,17 +283,354 @@ def parse_session(path: Path, *, now: datetime, stall_seconds: float) -> dict[st
         "domain-engine-pipeline": [],
     }
 
+    session_id, session_label = _session_identity(path)
     running_steps: set[int] = set()
-    last_status: str | None = None
+    unindexed_running = False
     last_event_kind: str = "unknown"
     pending_tool_call = False
     last_tool_name = "unknown"
+    tool_id_map: dict[str, str] = {}
 
     try:
-        raw_lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        with path.open("r", encoding="utf-8", errors="replace") as fh:
+            for line_idx, raw_line in enumerate(fh):
+                stripped = raw_line.strip()
+                if not stripped:
+                    continue
+                try:
+                    rec = json.loads(stripped)
+                except ValueError:
+                    malformed_lines += 1
+                    continue
+                if not isinstance(rec, dict):
+                    malformed_lines += 1
+                    continue
+
+                step_count += 1
+                raw_step_index = rec.get("step_index")
+                explicit_step_index = raw_step_index if _is_int(raw_step_index) else None
+                step_id = explicit_step_index if explicit_step_index is not None else line_idx
+
+                ts = parse_iso(rec.get("created_at") or rec.get("timestamp") or rec.get("time"))
+                if ts is not None:
+                    timestamps.append(ts)
+
+                rec_type = str(rec.get("type") or "")
+                rec_status: str | None = None
+                status = rec.get("status")
+                if isinstance(status, str) and status.strip():
+                    rec_status = status.strip().upper()
+                    if rec_status == "RUNNING":
+                        if explicit_step_index is not None:
+                            running_steps.add(explicit_step_index)
+                        else:
+                            unindexed_running = True
+                    elif rec_status in ("DONE", "COMPLETED", "ERROR", "FAILED", "CANCELLED"):
+                        if explicit_step_index is not None:
+                            running_steps.discard(explicit_step_index)
+                        else:
+                            unindexed_running = False
+
+                corpus_chunks: list[str] = []
+
+                # --- Antigravity shape ---
+                if (
+                    "step_index" in rec
+                    or rec_type in ("PLANNER_RESPONSE", "USER_INPUT", "SYSTEM_MESSAGE", "GENERIC")
+                ):
+                    format_votes["antigravity"] += 1
+                    content_str = rec.get("content") if isinstance(rec.get("content"), str) else ""
+                    if content_str:
+                        corpus_chunks.append(content_str)
+
+                    tool_calls = rec.get("tool_calls")
+                    if isinstance(tool_calls, list) and tool_calls:
+                        pending_tool_call = True
+                        last_event_kind = "tool_call"
+                        for tc in tool_calls:
+                            if not isinstance(tc, dict):
+                                continue
+                            tname = str(tc.get("name") or "unknown")
+                            tc_id = tc.get("id") or tc.get("call_id")
+                            if isinstance(tc_id, str) and tc_id:
+                                tool_id_map[tc_id] = tname
+                            targs = tc.get("args")
+                            target = _tool_target(targs)
+                            last_tool_name = tname
+                            tool_hist[tname] += 1
+                            sig = _normalize_signature(tname, target)
+                            call_occurrences.setdefault(sig, []).append(step_id)
+                            if target:
+                                corpus_chunks.append(target)
+                            if tname.lower() in SCRIPT_TOOL_NAMES and SCRIPT_FILE_RE.search(target):
+                                signal_hits["recurring-script-creation"].append(_clip(f"{tname} {target}", 120))
+                    elif rec_type == "PLANNER_RESPONSE":
+                        pending_tool_call = False
+                        last_event_kind = "assistant_done"
+                        if rec_status != "RUNNING":
+                            unindexed_running = False
+                    elif rec_type == "USER_INPUT":
+                        pending_tool_call = True
+                        last_event_kind = "user_input"
+                    elif rec_type in ANTIGRAVITY_TOOL_OUTPUT_TYPES:
+                        pending_tool_call = False
+                        last_event_kind = "tool_result"
+
+                    ref_id = rec.get("tool_call_id") or rec.get("tool_use_id") or rec.get("call_id")
+                    if isinstance(ref_id, str) and ref_id in tool_id_map:
+                        resolved_tool = tool_id_map[ref_id]
+                    elif isinstance(rec.get("tool_name"), str) and rec.get("tool_name"):
+                        resolved_tool = str(rec["tool_name"])
+                    else:
+                        resolved_tool = last_tool_name
+
+                    raw_exit = rec.get("exit_code")
+                    exit_code = raw_exit if _is_int(raw_exit) else None
+                    if exit_code is None and content_str and rec_type in ANTIGRAVITY_TOOL_OUTPUT_TYPES:
+                        m_exit = EXIT_CODE_TEXT_RE.search(content_str)
+                        if m_exit:
+                            exit_code = int(m_exit.group(1))
+                    if _is_int(exit_code) and exit_code != 0:
+                        failures.append(
+                            {
+                                "step": step_id,
+                                "kind": "non_zero_exit",
+                                "exit_code": exit_code,
+                                "tool": resolved_tool,
+                                "excerpt": _clip(content_str or f"exit_code={exit_code}"),
+                            }
+                        )
+                        fsig = f"exit:{resolved_tool}:{exit_code}"
+                        fail_occurrences.setdefault(fsig, []).append(step_id)
+                        if exit_code == 124:
+                            signal_hits["test-hang-or-timeout"].append(f"step {step_id}: exit_code 124")
+                    elif rec_status in ("ERROR", "FAILED"):
+                        failures.append(
+                            {
+                                "step": step_id,
+                                "kind": "step_error",
+                                "exit_code": exit_code if _is_int(exit_code) else None,
+                                "tool": resolved_tool,
+                                "excerpt": _clip(content_str or rec_status),
+                            }
+                        )
+                        fsig = f"status:{resolved_tool}:{rec_status}"
+                        fail_occurrences.setdefault(fsig, []).append(step_id)
+
+                # --- Claude Code shape ---
+                elif rec_type in ("user", "assistant", "attachment") or isinstance(rec.get("message"), dict):
+                    format_votes["claude"] += 1
+                    att = rec.get("attachment")
+                    if isinstance(att, dict) and att.get("type") == "queued_command":
+                        prompt = str(att.get("prompt") or "")
+                        if prompt:
+                            corpus_chunks.append(prompt)
+                        pending_tool_call = True
+                        last_event_kind = "user_input"
+                    else:
+                        msg = rec.get("message") if isinstance(rec.get("message"), dict) else {}
+                        blocks = _extract_claude_blocks(msg.get("content"))
+                        has_tool_use = False
+                        has_tool_result = False
+                        has_text = False
+                        for blk in blocks:
+                            btype = blk.get("type")
+                            if btype == "tool_use":
+                                has_tool_use = True
+                                tname = str(blk.get("name") or "unknown")
+                                tid = blk.get("id")
+                                if isinstance(tid, str) and tid:
+                                    tool_id_map[tid] = tname
+                                tinp = blk.get("input")
+                                target = _tool_target(tinp)
+                                last_tool_name = tname
+                                tool_hist[tname] += 1
+                                sig = _normalize_signature(tname, target)
+                                call_occurrences.setdefault(sig, []).append(step_id)
+                                if target:
+                                    corpus_chunks.append(target)
+                                if tname.lower() in SCRIPT_TOOL_NAMES and SCRIPT_FILE_RE.search(target):
+                                    signal_hits["recurring-script-creation"].append(_clip(f"{tname} {target}", 120))
+                            elif btype == "tool_result":
+                                has_tool_result = True
+                                tuse_id = blk.get("tool_use_id")
+                                res_tool = (
+                                    tool_id_map.get(tuse_id, last_tool_name)
+                                    if isinstance(tuse_id, str) and tuse_id
+                                    else last_tool_name
+                                )
+                                text = _plain_content(blk.get("content"))
+                                if text:
+                                    corpus_chunks.append(text)
+                                is_err = bool(blk.get("is_error"))
+                                raw_code = blk.get("exit_code")
+                                code = raw_code if _is_int(raw_code) else None
+                                if code is None and text:
+                                    m_exit = EXIT_CODE_TEXT_RE.search(text)
+                                    if m_exit:
+                                        code = int(m_exit.group(1))
+                                if is_err or (_is_int(code) and code != 0):
+                                    failures.append(
+                                        {
+                                            "step": step_id,
+                                            "kind": "tool_error" if is_err else "non_zero_exit",
+                                            "exit_code": code,
+                                            "tool": res_tool,
+                                            "excerpt": _clip(text or "tool error"),
+                                        }
+                                    )
+                                    fsig = f"claude_err:{res_tool}:{code if code is not None else 'err'}"
+                                    fail_occurrences.setdefault(fsig, []).append(step_id)
+                                    if code == 124:
+                                        signal_hits["test-hang-or-timeout"].append(f"step {step_id}: exit_code 124")
+                                pending_tool_call = False
+                                last_event_kind = "tool_result"
+                            elif btype == "text":
+                                txt = str(blk.get("text") or "")
+                                if txt.strip():
+                                    has_text = True
+                                    corpus_chunks.append(txt)
+                        if rec_type == "assistant":
+                            if has_tool_use:
+                                pending_tool_call = True
+                                last_event_kind = "tool_call"
+                            elif has_text:
+                                pending_tool_call = False
+                                last_event_kind = "assistant_done"
+                                unindexed_running = False
+                        elif rec_type == "user" and not has_tool_result:
+                            pending_tool_call = True
+                            last_event_kind = "user_input"
+
+                # --- Codex / OpenAI Responses JSONL shape ---
+                elif rec_type in (
+                    "event_msg",
+                    "response_item",
+                    "item.completed",
+                    "turn.completed",
+                    "turn.failed",
+                    "function_call",
+                    "function_call_output",
+                ) or rec.get("role") in ("user", "assistant", "tool"):
+                    format_votes["codex"] += 1
+                    payload = rec.get("payload") if isinstance(rec.get("payload"), dict) else rec
+                    ptype = str(payload.get("type") or rec_type)
+                    if ptype == "function_call":
+                        tname = str(payload.get("name") or "unknown")
+                        cid = payload.get("call_id") or payload.get("id") or rec.get("call_id")
+                        if isinstance(cid, str) and cid:
+                            tool_id_map[cid] = tname
+                        args_raw = payload.get("arguments")
+                        if isinstance(args_raw, str):
+                            try:
+                                args_obj = json.loads(args_raw)
+                            except ValueError:
+                                args_obj = {"command": args_raw}
+                        else:
+                            args_obj = args_raw
+                        target = _tool_target(args_obj)
+                        last_tool_name = tname
+                        tool_hist[tname] += 1
+                        sig = _normalize_signature(tname, target)
+                        call_occurrences.setdefault(sig, []).append(step_id)
+                        if target:
+                            corpus_chunks.append(target)
+                        if tname.lower() in SCRIPT_TOOL_NAMES:
+                            script_target = target
+                            if not script_target and isinstance(args_obj, dict):
+                                for pk in ("patch", "input", "content"):
+                                    pv = args_obj.get(pk)
+                                    if isinstance(pv, str) and pv.strip():
+                                        script_target = pv.strip()
+                                        break
+                            if script_target and SCRIPT_FILE_RE.search(script_target):
+                                signal_hits["recurring-script-creation"].append(
+                                    _clip(f"{tname} {script_target}", 120)
+                                )
+                        pending_tool_call = True
+                        last_event_kind = "tool_call"
+                    elif ptype == "function_call_output":
+                        cid = payload.get("call_id") or rec.get("call_id")
+                        res_tool = (
+                            tool_id_map.get(cid, last_tool_name)
+                            if isinstance(cid, str) and cid
+                            else last_tool_name
+                        )
+                        out_str = str(payload.get("output") or "")
+                        corpus_chunks.append(out_str)
+                        raw_code = payload.get("exit_code")
+                        code = raw_code if _is_int(raw_code) else None
+                        if code is None and out_str:
+                            m_exit = EXIT_CODE_TEXT_RE.search(out_str)
+                            if m_exit:
+                                code = int(m_exit.group(1))
+                        if _is_int(code) and code != 0:
+                            failures.append(
+                                {
+                                    "step": step_id,
+                                    "kind": "non_zero_exit",
+                                    "exit_code": code,
+                                    "tool": res_tool,
+                                    "excerpt": _clip(out_str),
+                                }
+                            )
+                            fsig = f"codex_exit:{res_tool}:{code}"
+                            fail_occurrences.setdefault(fsig, []).append(step_id)
+                            if code == 124:
+                                signal_hits["test-hang-or-timeout"].append(f"step {step_id}: exit_code 124")
+                        pending_tool_call = False
+                        last_event_kind = "tool_result"
+                    elif ptype == "turn.failed" or payload.get("error"):
+                        err_text = str(payload.get("error") or payload.get("message") or ptype)
+                        corpus_chunks.append(err_text)
+                        failures.append(
+                            {
+                                "step": step_id,
+                                "kind": "turn_failed",
+                                "exit_code": None,
+                                "tool": last_tool_name,
+                                "excerpt": _clip(err_text),
+                            }
+                        )
+                        fsig = f"codex_fail:{last_tool_name}"
+                        fail_occurrences.setdefault(fsig, []).append(step_id)
+                        pending_tool_call = False
+                        last_event_kind = "tool_result"
+                        unindexed_running = False
+                    elif ptype == "turn.completed" or payload.get("role") == "assistant":
+                        txt = _plain_content(payload.get("content"))
+                        if txt:
+                            corpus_chunks.append(txt)
+                        pending_tool_call = False
+                        last_event_kind = "assistant_done"
+                        unindexed_running = False
+                    else:
+                        txt = _plain_content(payload.get("content") or payload.get("text"))
+                        if txt:
+                            corpus_chunks.append(txt)
+
+                else:
+                    format_votes["generic"] += 1
+                    for k in ("content", "text", "message", "error"):
+                        val = rec.get(k)
+                        if isinstance(val, str) and val:
+                            corpus_chunks.append(val)
+
+                # Extract pattern signals from sanitized corpus chunks.
+                joined = sanitize_text("\n".join(corpus_chunks))
+                if joined:
+                    if TIMEOUT_SIGNAL_RE.search(joined):
+                        signal_hits["test-hang-or-timeout"].append(f"step {step_id}: {_clip(joined, 90)}")
+                    if HYGIENE_SIGNAL_RE.search(joined):
+                        signal_hits["path-or-secret-leak-hygiene"].append(f"step {step_id}: {_clip(joined, 90)}")
+                    if MULTIFORMAT_SIGNAL_RE.search(joined):
+                        signal_hits["multi-format-adapter-matching"].append(f"step {step_id}: {_clip(joined, 90)}")
+                    if DOMAIN_ENGINE_RE.search(joined):
+                        signal_hits["domain-engine-pipeline"].append(f"step {step_id}: {_clip(joined, 90)}")
     except OSError as exc:
         return {
-            "session_label": sanitize_text(str(path)),
+            "session_id": session_id,
+            "session_label": session_label,
             "format": "unreadable",
             "error": sanitize_text(str(exc)),
             "step_count": 0,
@@ -251,273 +650,6 @@ def parse_session(path: Path, *, now: datetime, stall_seconds: float) -> dict[st
             "signals": [],
         }
 
-    for line_idx, raw_line in enumerate(raw_lines):
-        stripped = raw_line.strip()
-        if not stripped:
-            continue
-        try:
-            rec = json.loads(stripped)
-        except ValueError:
-            malformed_lines += 1
-            continue
-        if not isinstance(rec, dict):
-            malformed_lines += 1
-            continue
-
-        step_count += 1
-        step_id = rec.get("step_index") if isinstance(rec.get("step_index"), int) else line_idx
-
-        ts = parse_iso(rec.get("created_at") or rec.get("timestamp") or rec.get("time"))
-        if ts is not None:
-            timestamps.append(ts)
-
-        rec_type = str(rec.get("type") or "")
-        status = rec.get("status")
-        if isinstance(status, str) and status:
-            last_status = status.upper()
-            if last_status == "RUNNING":
-                running_steps.add(step_id)
-            elif last_status in ("DONE", "COMPLETED", "ERROR", "FAILED"):
-                running_steps.discard(step_id)
-
-        corpus_chunks: list[str] = []
-
-        # --- Antigravity shape ---
-        if (
-            "step_index" in rec
-            or rec_type in ("PLANNER_RESPONSE", "USER_INPUT", "SYSTEM_MESSAGE", "GENERIC")
-        ):
-            format_votes["antigravity"] += 1
-            content_str = rec.get("content") if isinstance(rec.get("content"), str) else ""
-            if content_str:
-                corpus_chunks.append(content_str)
-
-            tool_calls = rec.get("tool_calls")
-            if isinstance(tool_calls, list) and tool_calls:
-                pending_tool_call = True
-                last_event_kind = "tool_call"
-                for tc in tool_calls:
-                    if not isinstance(tc, dict):
-                        continue
-                    tname = str(tc.get("name") or "unknown")
-                    targs = tc.get("args")
-                    target = _tool_target(targs)
-                    last_tool_name = tname
-                    tool_hist[tname] += 1
-                    sig = _normalize_signature(tname, target)
-                    call_occurrences.setdefault(sig, []).append(step_id)
-                    if target:
-                        corpus_chunks.append(target)
-                    if tname in ("write_file", "edit_file", "replace_file_content") and SCRIPT_FILE_RE.search(target):
-                        signal_hits["recurring-script-creation"].append(_clip(f"{tname} {target}", 120))
-            elif rec_type == "PLANNER_RESPONSE":
-                pending_tool_call = False
-                last_event_kind = "assistant_done"
-            elif rec_type == "USER_INPUT":
-                pending_tool_call = True
-                last_event_kind = "user_input"
-            elif rec_type == "GENERIC":
-                pending_tool_call = False
-                last_event_kind = "tool_result"
-
-            exit_code = rec.get("exit_code")
-            if exit_code is None and content_str:
-                m_exit = EXIT_CODE_TEXT_RE.search(content_str)
-                if m_exit:
-                    exit_code = int(m_exit.group(1))
-            if isinstance(exit_code, int) and exit_code != 0:
-                failures.append(
-                    {
-                        "step": step_id,
-                        "kind": "non_zero_exit",
-                        "exit_code": exit_code,
-                        "tool": last_tool_name,
-                        "excerpt": _clip(content_str or f"exit_code={exit_code}"),
-                    }
-                )
-                fsig = f"exit:{last_tool_name}:{exit_code}"
-                fail_occurrences.setdefault(fsig, []).append(step_id)
-                if exit_code == 124:
-                    signal_hits["test-hang-or-timeout"].append(f"step {step_id}: exit_code 124")
-            elif last_status in ("ERROR", "FAILED"):
-                failures.append(
-                    {
-                        "step": step_id,
-                        "kind": "step_error",
-                        "exit_code": exit_code if isinstance(exit_code, int) else None,
-                        "tool": last_tool_name,
-                        "excerpt": _clip(content_str or last_status),
-                    }
-                )
-                fsig = f"status:{last_tool_name}:{last_status}"
-                fail_occurrences.setdefault(fsig, []).append(step_id)
-
-        # --- Claude Code shape ---
-        elif rec_type in ("user", "assistant", "attachment") or isinstance(rec.get("message"), dict):
-            format_votes["claude"] += 1
-            att = rec.get("attachment")
-            if isinstance(att, dict) and att.get("type") == "queued_command":
-                prompt = str(att.get("prompt") or "")
-                if prompt:
-                    corpus_chunks.append(prompt)
-                pending_tool_call = True
-                last_event_kind = "user_input"
-            else:
-                msg = rec.get("message") if isinstance(rec.get("message"), dict) else {}
-                blocks = _extract_claude_blocks(msg.get("content"))
-                has_tool_use = False
-                has_text = False
-                for blk in blocks:
-                    btype = blk.get("type")
-                    if btype == "tool_use":
-                        has_tool_use = True
-                        tname = str(blk.get("name") or "unknown")
-                        tinp = blk.get("input")
-                        target = _tool_target(tinp)
-                        last_tool_name = tname
-                        tool_hist[tname] += 1
-                        sig = _normalize_signature(tname, target)
-                        call_occurrences.setdefault(sig, []).append(step_id)
-                        if target:
-                            corpus_chunks.append(target)
-                        if tname.lower() in ("write", "edit", "write_file", "edit_file") and SCRIPT_FILE_RE.search(target):
-                            signal_hits["recurring-script-creation"].append(_clip(f"{tname} {target}", 120))
-                    elif btype == "tool_result":
-                        text = _plain_content(blk.get("content"))
-                        if text:
-                            corpus_chunks.append(text)
-                        is_err = bool(blk.get("is_error"))
-                        m_exit = EXIT_CODE_TEXT_RE.search(text)
-                        code = int(m_exit.group(1)) if m_exit else None
-                        if is_err or (code is not None and code != 0):
-                            failures.append(
-                                {
-                                    "step": step_id,
-                                    "kind": "tool_error" if is_err else "non_zero_exit",
-                                    "exit_code": code,
-                                    "tool": last_tool_name,
-                                    "excerpt": _clip(text or "tool error"),
-                                }
-                            )
-                            fsig = f"claude_err:{last_tool_name}:{code or 'err'}"
-                            fail_occurrences.setdefault(fsig, []).append(step_id)
-                        pending_tool_call = False
-                        last_event_kind = "tool_result"
-                    elif btype == "text":
-                        txt = str(blk.get("text") or "")
-                        if txt.strip():
-                            has_text = True
-                            corpus_chunks.append(txt)
-                if rec_type == "assistant":
-                    if has_tool_use:
-                        pending_tool_call = True
-                        last_event_kind = "tool_call"
-                    elif has_text:
-                        pending_tool_call = False
-                        last_event_kind = "assistant_done"
-                elif rec_type == "user" and last_event_kind != "tool_result":
-                    pending_tool_call = True
-                    last_event_kind = "user_input"
-
-        # --- Codex / OpenAI Responses JSONL shape ---
-        elif rec_type in (
-            "event_msg",
-            "response_item",
-            "item.completed",
-            "turn.completed",
-            "turn.failed",
-            "function_call",
-            "function_call_output",
-        ) or rec.get("role") in ("user", "assistant", "tool"):
-            format_votes["codex"] += 1
-            payload = rec.get("payload") if isinstance(rec.get("payload"), dict) else rec
-            ptype = str(payload.get("type") or rec_type)
-            if ptype == "function_call":
-                tname = str(payload.get("name") or "unknown")
-                args_raw = payload.get("arguments")
-                if isinstance(args_raw, str):
-                    try:
-                        args_obj = json.loads(args_raw)
-                    except ValueError:
-                        args_obj = {"command": args_raw}
-                else:
-                    args_obj = args_raw
-                target = _tool_target(args_obj)
-                last_tool_name = tname
-                tool_hist[tname] += 1
-                sig = _normalize_signature(tname, target)
-                call_occurrences.setdefault(sig, []).append(step_id)
-                if target:
-                    corpus_chunks.append(target)
-                pending_tool_call = True
-                last_event_kind = "tool_call"
-            elif ptype == "function_call_output":
-                out_str = str(payload.get("output") or "")
-                corpus_chunks.append(out_str)
-                m_exit = EXIT_CODE_TEXT_RE.search(out_str)
-                code = payload.get("exit_code")
-                if code is None and m_exit:
-                    code = int(m_exit.group(1))
-                if isinstance(code, int) and code != 0:
-                    failures.append(
-                        {
-                            "step": step_id,
-                            "kind": "non_zero_exit",
-                            "exit_code": code,
-                            "tool": last_tool_name,
-                            "excerpt": _clip(out_str),
-                        }
-                    )
-                    fsig = f"codex_exit:{last_tool_name}:{code}"
-                    fail_occurrences.setdefault(fsig, []).append(step_id)
-                pending_tool_call = False
-                last_event_kind = "tool_result"
-            elif ptype == "turn.failed" or payload.get("error"):
-                err_text = str(payload.get("error") or payload.get("message") or ptype)
-                corpus_chunks.append(err_text)
-                failures.append(
-                    {
-                        "step": step_id,
-                        "kind": "turn_failed",
-                        "exit_code": None,
-                        "tool": last_tool_name,
-                        "excerpt": _clip(err_text),
-                    }
-                )
-                fsig = f"codex_fail:{last_tool_name}"
-                fail_occurrences.setdefault(fsig, []).append(step_id)
-                pending_tool_call = False
-                last_event_kind = "tool_result"
-            elif ptype == "turn.completed" or payload.get("role") == "assistant":
-                txt = _plain_content(payload.get("content"))
-                if txt:
-                    corpus_chunks.append(txt)
-                pending_tool_call = False
-                last_event_kind = "assistant_done"
-            else:
-                txt = _plain_content(payload.get("content") or payload.get("text"))
-                if txt:
-                    corpus_chunks.append(txt)
-
-        else:
-            format_votes["generic"] += 1
-            for k in ("content", "text", "message", "error"):
-                val = rec.get(k)
-                if isinstance(val, str) and val:
-                    corpus_chunks.append(val)
-
-        # Extract pattern signals from sanitized corpus chunks.
-        joined = sanitize_text("\n".join(corpus_chunks))
-        if joined:
-            if TIMEOUT_SIGNAL_RE.search(joined):
-                signal_hits["test-hang-or-timeout"].append(f"step {step_id}: {_clip(joined, 90)}")
-            if HYGIENE_SIGNAL_RE.search(joined):
-                signal_hits["path-or-secret-leak-hygiene"].append(f"step {step_id}: {_clip(joined, 90)}")
-            if MULTIFORMAT_SIGNAL_RE.search(joined):
-                signal_hits["multi-format-adapter-matching"].append(f"step {step_id}: {_clip(joined, 90)}")
-            if DOMAIN_ENGINE_RE.search(joined):
-                signal_hits["domain-engine-pipeline"].append(f"step {step_id}: {_clip(joined, 90)}")
-
     # Compute timing & stall status.
     first_ts = min(timestamps) if timestamps else None
     last_ts = max(timestamps) if timestamps else None
@@ -532,15 +664,16 @@ def parse_session(path: Path, *, now: datetime, stall_seconds: float) -> dict[st
         else None
     )
 
-    has_running = bool(running_steps) or last_status == "RUNNING"
+    has_running = bool(running_steps) or unindexed_running
     stalled = False
     stall_reason: str | None = None
     if has_running:
-        stalled = True
-        if idle_seconds is not None and idle_seconds > stall_seconds:
+        if idle_seconds is None:
+            stalled = True
+            stall_reason = "running_step_no_timestamp"
+        elif idle_seconds > stall_seconds:
+            stalled = True
             stall_reason = "running_step_idle_exceeded"
-        else:
-            stall_reason = "running_step"
     elif (
         idle_seconds is not None
         and idle_seconds > stall_seconds
@@ -551,6 +684,8 @@ def parse_session(path: Path, *, now: datetime, stall_seconds: float) -> dict[st
 
     if stalled:
         state = "stalled"
+    elif has_running:
+        state = "running"
     elif step_count > 0 and not pending_tool_call and last_event_kind == "assistant_done":
         state = "completed"
     else:
@@ -648,7 +783,8 @@ def parse_session(path: Path, *, now: datetime, stall_seconds: float) -> dict[st
 
     return sanitize_obj(
         {
-            "session_label": sanitize_text(str(path)),
+            "session_id": session_id,
+            "session_label": session_label,
             "format": detected_format,
             "step_count": step_count,
             "malformed_lines": malformed_lines,
@@ -722,14 +858,26 @@ description: Use when encountering {title.lower()} across automated coding sessi
 
 
 def write_atomic(dest: Path, content: str) -> None:
-    """Write file atomically using a sibling temp file (never /tmp)."""
+    """Write file atomically using a unique 0600 sibling temp file (never /tmp)."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = dest.parent / f".{dest.name}.tmp.{os.getpid()}"
+    tmp_path: Path | None = None
     try:
-        tmp_path.write_text(content, encoding="utf-8")
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=dest.parent,
+            prefix=f".{dest.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_path = Path(fh.name)
+            fh.write(content)
+            fh.flush()
+        os.chmod(tmp_path, 0o600)
         os.replace(tmp_path, dest)
+        tmp_path = None
     finally:
-        if tmp_path.exists():
+        if tmp_path is not None and tmp_path.exists():
             try:
                 tmp_path.unlink()
             except OSError:
@@ -747,7 +895,7 @@ def build_report(
 ) -> dict[str, Any]:
     """Scan all log files, aggregate sanitized telemetry, and optionally emit skill drafts."""
     sessions = [parse_session(p, now=now, stall_seconds=stall_seconds) for p in log_files]
-    sessions.sort(key=lambda s: s["session_label"])
+    sessions.sort(key=lambda s: (s["session_label"], s["session_id"]))
 
     agg_tools: Counter[str] = Counter()
     agg_signals: dict[str, dict[str, Any]] = {}
@@ -868,6 +1016,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.stall_seconds < 0:
         print("--stall-seconds must be >= 0", file=sys.stderr)
         return 2
+    if args.min_signal_count < 1:
+        print("--min-signal-count must be >= 1", file=sys.stderr)
+        return 2
 
     fixed_now: datetime | None = None
     if args.now is not None:
@@ -879,37 +1030,45 @@ def main(argv: list[str] | None = None) -> int:
     cycles = args.max_cycles if args.watch else 1
     last_report: dict[str, Any] | None = None
 
-    for cycle in range(1, cycles + 1):
-        log_files, missing = discover_logs(args.logs)
-        if missing and not log_files:
-            print(f"no readable log inputs found (missing: {', '.join(sanitize_text(m) for m in missing)})", file=sys.stderr)
-            return 2
+    try:
+        for cycle in range(1, cycles + 1):
+            log_files, missing = discover_logs(args.logs)
+            if missing and not log_files:
+                print(
+                    f"no readable log inputs found (missing: {', '.join(sanitize_text(m) for m in missing)})",
+                    file=sys.stderr,
+                )
+                return 2
 
-        now = fixed_now if fixed_now is not None else datetime.now(timezone.utc)
-        report = build_report(
-            log_files,
-            cycle=cycle,
-            stall_seconds=args.stall_seconds,
-            now=now,
-            draft_dir=args.draft_dir,
-            min_signal_count=args.min_signal_count,
-        )
-        last_report = report
-        rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
-
-        if args.out is not None:
-            write_atomic(args.out, rendered)
-        if args.watch:
-            print(
-                f"cycle={cycle}/{cycles} sessions={report['session_count']} "
-                f"stalled={report['stalled_count']} failures={report['total_failures']} "
-                f"candidates={len(report['candidate_skills'])}"
+            now = fixed_now if fixed_now is not None else datetime.now(timezone.utc)
+            report = build_report(
+                log_files,
+                cycle=cycle,
+                stall_seconds=args.stall_seconds,
+                now=now,
+                draft_dir=args.draft_dir,
+                min_signal_count=args.min_signal_count,
             )
-        elif args.out is None:
-            sys.stdout.write(rendered)
+            last_report = report
+            rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
 
-        if args.watch and cycle < cycles and args.interval > 0:
-            time.sleep(args.interval)
+            if args.out is not None:
+                write_atomic(args.out, rendered)
+            if args.watch:
+                print(
+                    f"cycle={cycle}/{cycles} sessions={report['session_count']} "
+                    f"stalled={report['stalled_count']} failures={report['total_failures']} "
+                    f"candidates={len(report['candidate_skills'])}"
+                )
+            elif args.out is None:
+                sys.stdout.write(rendered)
+
+            if args.watch and cycle < cycles and args.interval > 0:
+                time.sleep(args.interval)
+    except KeyboardInterrupt:
+        if args.watch:
+            print("watch interrupted", file=sys.stderr)
+        return 130
 
     return 0 if last_report is not None else 1
 
