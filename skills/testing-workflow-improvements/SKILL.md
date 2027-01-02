@@ -36,3 +36,7 @@ A workflow earns a permanent change by solving fresh cases while retaining earli
 - Reusing a tuning set as independent confirmation.
 - Promoting a new instruction after one favorable example.
 - Treating saved logs as permission to publish them.
+
+## Close the loop
+
+If using the [private queue](../../docs/SKILL-REVIEW.md), keep observations pending while a fix is proposed. Check the deployed revision, capture any regression as a new case and resolve the original only after verifying the outcome. A change to the criteria for evaluating future changes needs independent review under the previous criteria.

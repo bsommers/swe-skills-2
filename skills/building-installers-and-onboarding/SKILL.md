@@ -60,3 +60,7 @@ Never leave a user asking "`<tool> init` — then what?" (`references/onboarding
 - **Hardcoded or relative paths:** Forcing `/usr/local/bin` or emitting relative paths in `export PATH`.
 - **Interactive-only `init`:** Hanging in CI/agent runs when stdin prompts lack `--non-interactive`.
 - **Doc/CLI drift:** `README.md` quickstart differing from `Next steps:` hints (`keeping-docs-in-sync`).
+
+## Refresh a shared installation
+
+Map each installed entry to its source before updating. If local and upstream history diverge, preserve local commits and test a clean worktree. Replace only verified managed links and retain local-only additions. Reinstall twice and compare versions outside the source tree in a fresh session, including noninteractive SSH where supported. Verify the current binary, configuration discovery and actual behavior separately.

@@ -124,3 +124,9 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 - A few third-party skill libraries were present in the source ecosystem (general process skills). They were used only to avoid duplication; no text was copied.
 - Vendor-specific companion pack `typesafe-ai` (vendored from TypeSafe AI's published skill, MIT license preserved at `companions/typesafe-ai/skills/typesafe-ai/LICENSE`) is housed under `companions/` and indexed in `companions.json` rather than the core general skill library.
 - Numbers quoted inside skills (e.g. 62 → 5 causes, 51 issues, 284k tokens) come from the source repos' own docs and are examples, not universal thresholds.
+
+## Ongoing session review
+
+Hands-on deployment review found divergent skill sources, repeated shell lookup failures and child merges that left the default branch unchanged. These observations share one project and are not independent confirmations.
+
+Related skills include `abstracting-lessons-from-sessions`, `testing-workflow-improvements`, `reviewing-pr-hygiene` and `building-installers-and-onboarding`.
