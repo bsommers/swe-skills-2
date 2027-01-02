@@ -35,6 +35,7 @@ CATEGORY_MAP: dict[str, str] = {
     "adaptive-model-routing": "plan",
     "architecture-best-practices": "arch",
     "machine-readable-architecture": "arch",
+    "building-live-dashboards": "build",
     "live-ui-feedback": "build",
     "designing-layered-pipelines": "arch",
     "designing-plugin-contracts": "arch",
