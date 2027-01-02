@@ -44,6 +44,7 @@ Unsure? `right-sizing-process`.
 | feed LLM output into a decision | `grounding-ai-outputs` |
 | start a new repo | `scaffolding-new-projects`, `bootstrapping-new-repos` |
 | make a repo agent-ready | `preparing-repos-for-agents` |
+| chat exports to offline repos | `materializing-chat-exports` |
 | GitHub CoC/CONTRIBUTING, protection, hygiene | `establishing-github-hygiene` |
 | create, split, or curate GitHub repos | `curating-github-repos` |
 | write a CLI or script | `building-small-cli-tools` |
@@ -68,7 +69,7 @@ Unsure? `right-sizing-process`.
 | browser QA plan with recorded evidence | `driving-browsers-for-qa` |
 | check a whole web UI, no test plan | `sweeping-web-uis` |
 | build a content forge or factory | `building-software-forges` |
-| session lessons, live log watch, chat exports | `abstracting-lessons-from-sessions`, `introspecting-live-agent-sessions`, `materializing-chat-exports` |
+| session lessons; watch live swarms, infer skills | `abstracting-lessons-from-sessions`, `introspecting-live-agent-sessions` |
 | check a front end's dist/ before it ships | `checking-web-builds` |
 | untested code hides bugs | `hunting-silent-failures` |
 | QA shipped code: tests that try to break it | `writing-adversarial-qa-tests` |
@@ -82,9 +83,9 @@ Unsure? `right-sizing-process`.
 | audit in depth | `running-multi-lens-audits` |
 | review + test a codebase with agents | `running-review-and-qa-swarms`, `coordinating-agent-swarms` |
 | review repo, grade, A+ milestones | `reviewing-repo-health`, `planning-grade-a-uplift` |
-| check docs/plans vs code and each other | `auditing-doc-alignment` |
+| check docs/plans vs code | `auditing-doc-alignment` |
 | one workflow across harnesses | `routing-work-across-harnesses` |
-| run unattended for hours; no "continue" prompts | `supervising-autonomous-sessions`, `running-standing-order-loops` |
+| run unattended for hours; no prompts | `supervising-autonomous-sessions`, `running-standing-order-loops` |
 | pause, resume, hand off | `handing-off-sessions` |
 | context full; compact or clear | `compacting-context-safely` |
 | write CLAUDE.md/AGENTS.md/rules | `writing-agent-context-files` |
@@ -106,21 +107,21 @@ Unsure? `right-sizing-process`.
 | select/switch models; save tokens | `adaptive-model-routing` |
 | bugs or findings as issues | `drafting-issue-reports` |
 | turn issues or branch into PR | `writing-pull-requests` |
-| commit/push, PR-review/merge, tag | `committing-and-releasing-cleanly` |
+| branch, commit, PR, merge, tag | `committing-and-releasing-cleanly` |
 | full release prep: map, audit, docs, tests | `preparing-full-releases` |
 | SemVer, changelog, publish release | `release` |
 | build, package, upload binaries | `building-release-binaries` |
 
 ## Companion packs
 
-`companions.json` lists optional packs (today: security-skills, typesafe-ai). If triggers match and no `detect` path exists, offer once with pinned install command; run only on explicit yes. If detected, route to the pack. No is final for this session.
+`companions.json` lists optional packs (security-skills, typesafe-ai). When triggers match and `detect` is absent, offer once with its pinned install command; run only on explicit yes. If detected, route to it. No is final this session.
 
 ## Rules
 
 - Announce loaded skills and why in one line.
-- **Bounded active set:** ≤3 skills (replayed every turn).
+- **Bounded active set:** ≤3 skills in context.
 - **Phase eviction:** keep only active-phase skills (`compacting-context-safely`).
-- Missing from `~/.claude/skills/`? Read `skills/<skill-name>/SKILL.md` directly.
-- Skip steps that cost more than the risk they remove.
-- Default to **git and GitHub** (`gh`) unless the project uses another host.
-- User instructions and project context files override this library.
+- Missing from `~/.claude/skills/`? Read `skills/<skill-name>/SKILL.md`.
+- Skip steps costing more than the risk they remove.
+- Default to **git/GitHub** (`gh`) unless another host is used.
+- User and project context files override this library.

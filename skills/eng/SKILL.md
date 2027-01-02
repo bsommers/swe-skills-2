@@ -84,6 +84,7 @@ Only the first word is matched, and only exactly. "review the auth module" runs 
 | `capture`, `reuse-tooling`, `sibling` | `capturing-reusable-tooling` |
 | `forge`, `factory` | `building-software-forges` |
 | `lessons`, `retro` | `abstracting-lessons-from-sessions` |
+| `introspect`, `watch-sessions` | `introspecting-live-agent-sessions` |
 | `local-ci`, `ci` | `running-local-ci` |
 | `cross`, `macos` | `running-local-ci` |
 

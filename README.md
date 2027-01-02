@@ -138,12 +138,12 @@ For end-to-end delivery, ask `/eng commit` to push the task branch, open a PR, r
 | Group | Skills |
 |---|---|
 | <img src="docs/assets/icons/icon-entry.svg" width="20" height="20" align="absmiddle" alt="" /> **Entry** | `using-swe-skills` · `eng` · `getting-started` |
-| <img src="docs/assets/icons/icon-plan.svg" width="20" height="20" align="absmiddle" alt="" /> **Frame & plan** | `right-sizing-process` · `writing-intent-briefs` · `planning-with-contracts` · `designing-exhaustive-test-cases` · `sizing-limits-from-measurement` · `token-finops` · `choosing-tools-and-substrates` · `using-local-tool-registry` · `capturing-reusable-tooling` · `testing-workflow-improvements` · `abstracting-lessons-from-sessions` · `introspecting-live-agent-sessions` · `materializing-chat-exports` · `adaptive-model-routing` |
+| <img src="docs/assets/icons/icon-plan.svg" width="20" height="20" align="absmiddle" alt="" /> **Frame & plan** | `right-sizing-process` · `writing-intent-briefs` · `planning-with-contracts` · `designing-exhaustive-test-cases` · `sizing-limits-from-measurement` · `token-finops` · `choosing-tools-and-substrates` · `using-local-tool-registry` · `capturing-reusable-tooling` · `testing-workflow-improvements` · `abstracting-lessons-from-sessions` · `adaptive-model-routing` |
 | <img src="docs/assets/icons/icon-arch.svg" width="20" height="20" align="absmiddle" alt="" /> **Architecture** | `architecture-best-practices` · `machine-readable-architecture` · `designing-layered-pipelines` · `designing-plugin-contracts` · `designing-uniform-surfaces` · `designing-testable-seams` · `evolving-schemas-and-contracts` · `defending-architecture-decisions` · `managing-complexity-budgets` · `designing-data-pipelines` · `code-architecture-review` · `api-contract-audit` · `refactor-execute` |
 | <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **AI systems** | `building-software-forges` · `building-unattended-agent-loops` · `grounding-ai-outputs` |
-| <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **Build & security** | `scaffolding-new-projects` · `bootstrapping-new-repos` · `preparing-repos-for-agents` · `establishing-github-hygiene` · `curating-github-repos` · `building-small-cli-tools` · `building-installers-and-onboarding` · `building-code-generators` · `building-live-dashboards` · `live-ui-feedback` · `parsing-untrusted-text-robustly` · `hardening-trust-boundaries` · `hardening-ci-workflows` · `running-local-ci` · `bounding-untrusted-resource-use` · `controlling-processes-safely` · `keeping-event-loops-responsive` · `security-best-practices` · `reviewing-code-security` · `auditing-egress-and-telemetry` · `auditing-privilege-and-writes` · `vetting-unfamiliar-repos` · `engineering-for-determinism` · `nix-environments` |
+| <img src="docs/assets/icons/icon-build.svg" width="20" height="20" align="absmiddle" alt="" /> **Build & security** | `scaffolding-new-projects` · `bootstrapping-new-repos` · `preparing-repos-for-agents` · `materializing-chat-exports` · `establishing-github-hygiene` · `curating-github-repos` · `building-small-cli-tools` · `building-installers-and-onboarding` · `building-code-generators` · `building-live-dashboards` · `live-ui-feedback` · `parsing-untrusted-text-robustly` · `hardening-trust-boundaries` · `hardening-ci-workflows` · `running-local-ci` · `bounding-untrusted-resource-use` · `controlling-processes-safely` · `keeping-event-loops-responsive` · `security-best-practices` · `reviewing-code-security` · `auditing-egress-and-telemetry` · `auditing-privilege-and-writes` · `vetting-unfamiliar-repos` · `engineering-for-determinism` · `nix-environments` |
 | <img src="docs/assets/icons/icon-verify.svg" width="20" height="20" align="absmiddle" alt="" /> **Verify & measure** | `layered-verification-gates` · `driving-browsers-for-qa` · `sweeping-web-uis` · `checking-web-builds` · `hunting-silent-failures` · `hunting-cross-pipeline-desync` · `debugging-across-layers` · `clustering-failures-by-root-cause` · `building-trustworthy-benchmarks` · `making-verifiable-claims` · `test-coverage` · `dependency-audit` · `producing-sboms` · `writing-adversarial-qa-tests` · `gating-performance-regressions` |
-| <img src="docs/assets/icons/icon-sustain.svg" width="20" height="20" align="absmiddle" alt="" /> **Collaborate, docs & sustain** | `orchestrating-subagents` · `running-agents-in-sandboxes` · `running-multi-lens-audits` · `running-review-and-qa-swarms` · `coordinating-agent-swarms` · `reviewing-repo-health` · `auditing-doc-alignment` · `planning-grade-a-uplift` · `routing-work-across-harnesses` · `supervising-autonomous-sessions` · `running-standing-order-loops` · `handing-off-sessions` · `compacting-context-safely` · `writing-agent-context-files` · `writing-user-guides` · `rendering-graphic-examples` · `showcasing-graphics-in-docs` · `designing-logos-and-icons` · `building-github-pages-sites` · `keeping-docs-in-sync` · `keeping-repos-portable` · `drafting-issue-reports` · `writing-pull-requests` · `pr-review` · `reviewing-pr-hygiene` · `github-issues-script` · `committing-and-releasing-cleanly` · `preparing-full-releases` · `release` · `building-release-binaries` |
+| <img src="docs/assets/icons/icon-sustain.svg" width="20" height="20" align="absmiddle" alt="" /> **Collaborate, docs & sustain** | `orchestrating-subagents` · `running-agents-in-sandboxes` · `running-multi-lens-audits` · `running-review-and-qa-swarms` · `coordinating-agent-swarms` · `introspecting-live-agent-sessions` · `reviewing-repo-health` · `auditing-doc-alignment` · `planning-grade-a-uplift` · `routing-work-across-harnesses` · `supervising-autonomous-sessions` · `running-standing-order-loops` · `handing-off-sessions` · `compacting-context-safely` · `writing-agent-context-files` · `writing-user-guides` · `rendering-graphic-examples` · `showcasing-graphics-in-docs` · `designing-logos-and-icons` · `building-github-pages-sites` · `keeping-docs-in-sync` · `keeping-repos-portable` · `drafting-issue-reports` · `writing-pull-requests` · `pr-review` · `reviewing-pr-hygiene` · `github-issues-script` · `committing-and-releasing-cleanly` · `preparing-full-releases` · `release` · `building-release-binaries` |
 
 These complement general process skills (brainstorming, TDD, systematic debugging, code review) rather than replace them.
 
@@ -187,7 +187,11 @@ See [docs/HOOKS.md](docs/HOOKS.md), [How-To Recipe 5](docs/how-to.md#recipe-5-em
 ## Repository layout
 
 ```
+<<<<<<< HEAD
 skills/<name>/SKILL.md        the 102 skills (single source of truth)
+=======
+skills/<name>/SKILL.md        the 100 skills (single source of truth)
+>>>>>>> origin/main
 companions/                   optional vendor/companion skill packs (e.g. typesafe-ai)
 assets/logo.{svg,png}         square 512x512 plugin/brand icon (referenced by plugin.json)
 plugin.json                   Antigravity plugin manifest
@@ -230,7 +234,11 @@ Authoring rules: description starts with "Use when…" and states triggers only 
 
 ## Status
 
+<<<<<<< HEAD
 The working tree includes 102 skills. See [docs/TESTING.md](docs/TESTING.md) for pressure scenarios and their verification status.
+=======
+The working tree includes 100 skills. See [docs/TESTING.md](docs/TESTING.md) for pressure scenarios and their verification status.
+>>>>>>> origin/main
 
 ---
 

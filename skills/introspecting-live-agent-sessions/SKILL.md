@@ -1,71 +1,49 @@
 ---
 name: introspecting-live-agent-sessions
-description: Use when monitoring live or recent coding-agent session logs incrementally to extract sanitized tool workflows and failure-to-fix patterns into candidate skill stubs without duplicating work or leaking secrets.
+description: Use when monitoring active or completed multi-agent sessions and swarms to catch stalls, failures, and retry loops mid-flight, extract reusable tooling, and infer sanitized candidate skills across harnesses.
 ---
 
 # Introspecting Live Agent Sessions
 
 ## Overview
 
-Live session introspection watches agent transcript roots incrementally and promotes repeated, sanitized workflows into candidate skill stubs. Unlike retrospective analysis in `abstracting-lessons-from-sessions`, it maintains a cursor so each pass processes only newly appended records.
+Post-hoc retrospectives (`abstracting-lessons-from-sessions`) run after work ends. Live introspection watches active and completed transcripts in a bounded loop during multi-agent execution so stalls, retry spirals, reusable helpers, and candidate skills are captured while context is still fresh.
 
-## Five-Stage Loop
+## The Build → Save → Extract → Infer → Persist Loop
 
-Run the deterministic pipeline in order on every cycle:
-
-1. **build (`build_index`)**: Walk configured log roots without following symlinks, collecting eligible `.jsonl` and `.json` files with size, modification timestamp, and format metadata.
-2. **save (`save_cursor`)**: Persist byte offsets, file sizes, and seen item counts atomically via temp-file write and replace to `state.json`.
-3. **extract (`extract_events`)**: Read bounded new lines or array entries from the saved offset, normalizing tool calls, command verbs, retries, and failure markers into redacted event summaries.
-4. **infer (`infer_candidates`)**: Group events per session to detect recurring tool sequences and failure-to-fix pairs meeting `--min-count`, deduplicating candidates by deterministic slug.
-5. **persist (`persist_candidates`)**: Merge sanitized candidates into `candidates.jsonl` and write draft Markdown skill stubs into the `--out` directory.
-
-## Privacy and Sanitization Boundaries
-
-- **Local state only**: Store cursors, intermediate indexes, and raw candidate queues under `~/.local/state/session-introspector/` outside versioned repositories.
-- **No raw prompts or secrets**: Drop user prompt text; redact PEM private keys, Bearer/Basic headers, API key assignments, known token prefixes, long hex strings, and high-entropy base64 tokens before summarizing.
-- **No personal paths**: Normalize home directory prefixes to `~/` in summaries and never embed machine-specific paths, hostnames, or credentials in shared skill stubs.
-- **Human review gate**: Draft stubs in `--out` remain unpromoted until reviewed and generalized.
-
-## CLI Usage
-
-Run a single incremental pass with JSON output:
+1. **Build & Save:** Run workers in isolated sandboxes or worktrees (`running-agents-in-sandboxes`, `coordinating-agent-swarms`) and persist transcripts plus helper scripts to disk instead of throwaway chat (`capturing-reusable-tooling`).
+2. **Observe:** Poll session logs on a bounded cadence with a hard cycle limit (`--watch --interval 30 --max-cycles 20`). Track active `RUNNING` steps and flag a session as stalled when a running step or pending turn exceeds `--stall-seconds` of tail inactivity.
+3. **Extract:** Normalize multi-harness JSONL logs (Antigravity `transcript.jsonl` / `transcript_full.jsonl`, Claude Code, and Codex) into deterministic metrics: step counts, durations, tool histograms, non-zero exit codes, failed tool calls, and repeated retry signatures.
+4. **Infer:** Surface recurring patterns (helper script creation, test timeouts, path/secret hygiene fixes, multi-format adapters, or engine-specific pipelines) and emit candidate `SKILL.md` skeletons once a signal recurs (`--draft-dir`).
+5. **Persist:** Review drafts, tighten rules against concrete evidence, verify with repo tests and linters, and commit only curated, sanitized skills—never raw logs.
 
 ```bash
 python3 ${SKILL_DIR}/scripts/session_watcher.py \
-  --once \
-  --root ~/.codex/sessions \
-  --state ~/.local/state/session-introspector/state.json \
-  --out ~/.local/state/session-introspector/candidates \
-  --json
+  --logs ./logs/transcript_full.jsonl \
+  --once --stall-seconds 180 \
+  --out ./out/introspection.json \
+  --draft-dir ./out/candidate-skills
 ```
 
-Run a bounded polling loop (for example, 10 cycles every 30 seconds):
+For continuous swarm supervision, replace `--once` with `--watch --interval 30 --max-cycles 20`.
 
-```bash
-python3 ${SKILL_DIR}/scripts/session_watcher.py \
-  --interval 30 \
-  --max-cycles 10 \
-  --min-count 2 \
-  --root ~/.claude/projects \
-  --root ~/.codex/sessions \
-  --state ~/.local/state/session-introspector/state.json \
-  --out ~/.local/state/session-introspector/candidates
-```
+## Privacy & Sanitization Gate
 
-| Flag | Purpose |
-| --- | --- |
-| `--once` | Execute one `build -> save -> extract -> infer -> persist` pass and exit |
-| `--interval` | Seconds to wait between polling cycles (default `5`) |
-| `--max-cycles` | Stop after `M` cycles when running without `--once` |
-| `--root` | Session log directory to scan (repeatable; skips symlinks) |
-| `--state` | Path to incremental cursor `state.json` |
-| `--out` | Output directory for `candidates.jsonl` and `<slug>.md` stubs |
-| `--min-count` | Minimum occurrences required before emitting a candidate |
-| `--json` | Print machine-readable cycle summary to stdout |
+Transcripts contain private workspace paths, identifiers, and credentials. Before writing any report, draft, or PR:
+
+- Strip home directories (`/home/<user>`, `/Users/<user>`, Windows user paths), UUIDs, IPv4 addresses, URL basic-auth credentials, and secret tokens (`ghp_`, `gho_`, `AIza`, `sk-`, PEM keys, named secrets).
+- Never commit raw transcripts or unsanitized excerpts. Verify generated JSON and drafts contain zero machine-local paths (`keeping-repos-portable`).
+
+## Repository Routing Rule
+
+Route every promoted skill to the right library before opening a PR:
+
+- **General engineering library (e.g., `swe-skills-2`):** Domain-agnostic software engineering, debugging, verification, security, CLI, and multi-agent orchestration patterns reusable across any language or codebase.
+- **Domain or engine skill repository:** Engine-, asset-, or stack-specific workflows (game engines, sprite/asset pipelines, domain ontologies, or vendor SDKs) that only apply inside one ecosystem.
 
 ## Common Mistakes
 
-- Following symlinks in log directories, causing duplicate reads or directory loops.
-- Writing `state.json` in place without temp-file replacement, corrupting offsets on interruption.
-- Emitting raw command arguments or environment dumps without secret redaction.
-- Promoting a single-session observation before reaching `--min-count` across sessions.
+- Running an unbounded watcher loop without `--max-cycles` (`supervising-autonomous-sessions`).
+- Writing raw transcripts or unredacted host paths into committed reports or skill drafts.
+- Promoting a single transient typo into a skill before observing recurrence across steps or sessions.
+- Mixing engine-specific asset recipes into a general engineering skill library instead of routing them to the domain skill repo.

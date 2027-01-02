@@ -56,6 +56,7 @@ CATEGORY_MAP: dict[str, str] = {
     "scaffolding-new-projects": "build",
     "bootstrapping-new-repos": "build",
     "preparing-repos-for-agents": "build",
+    "materializing-chat-exports": "build",
     "establishing-github-hygiene": "build",
     "curating-github-repos": "build",
     "building-small-cli-tools": "build",
