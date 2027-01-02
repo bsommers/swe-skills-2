@@ -52,6 +52,7 @@ CATEGORY_MAP: dict[str, str] = {
     "building-unattended-agent-loops": "build",
     "grounding-ai-outputs": "build",
     "scaffolding-new-projects": "build",
+    "bootstrapping-new-repos": "build",
     "materializing-chat-exports": "build",
     "establishing-github-hygiene": "build",
     "curating-github-repos": "build",
