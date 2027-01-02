@@ -133,7 +133,7 @@ The shortcut words live in one table, in [`skills/eng/SKILL.md`](skills/eng/SKIL
 
 For end-to-end delivery, ask `/eng commit` to push the task branch, open a PR, review it and merge when checks and approvals pass. The [delivery workflow](skills/committing-and-releasing-cleanly/SKILL.md) includes verification on the destination branch.
 
-## Skills (99)
+## Skills (102)
 
 | Group | Skills |
 |---|---|
@@ -187,7 +187,7 @@ See [docs/HOOKS.md](docs/HOOKS.md), [How-To Recipe 5](docs/how-to.md#recipe-5-em
 ## Repository layout
 
 ```
-skills/<name>/SKILL.md        the 100 skills (single source of truth)
+skills/<name>/SKILL.md        the 102 skills (single source of truth)
 companions/                   optional vendor/companion skill packs (e.g. typesafe-ai)
 assets/logo.{svg,png}         square 512x512 plugin/brand icon (referenced by plugin.json)
 plugin.json                   Antigravity plugin manifest
@@ -230,7 +230,7 @@ Authoring rules: description starts with "Use when…" and states triggers only 
 
 ## Status
 
-The working tree includes 100 skills. See [docs/TESTING.md](docs/TESTING.md) for pressure scenarios and their verification status.
+The working tree includes 102 skills. See [docs/TESTING.md](docs/TESTING.md) for pressure scenarios and their verification status.
 
 ---
 

@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>swe-skills v0.21.0 — Deterministic Engineering &amp; Architecture Skills for AI Coding Agents</title>
-  <meta name="description" content="98 evidence-derived software engineering, planning, architecture, and verification skills for Claude Code, Antigravity (agy), and Cursor." />
-  <meta property="og:title" content="swe-skills v0.21.0 — 98 Engineering Skills for AI Agents" />
+  <meta name="description" content="102 evidence-derived software engineering, planning, architecture, and verification skills for Claude Code, Antigravity (agy), and Cursor." />
+  <meta property="og:title" content="swe-skills v0.21.0 — 102 Engineering Skills for AI Agents" />
   <meta property="og:description" content="Deterministic software engineering, architecture, Tri-OS drivers, 8-tier verification, and context-guard skills for Claude Code, Antigravity, and Cursor." />
   <meta property="og:image" content="assets/logo.png" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
@@ -610,12 +610,12 @@
       <div class="brand">
         <img src="assets/icon.svg" alt="swe-skills icon" width="32" height="32" />
         <span>SWE-SKILLS</span>
-        <span class="brand-badge">v0.21.0 • 98 SKILLS</span>
+        <span class="brand-badge">v0.21.0 • 102 SKILLS</span>
       </div>
       <div class="nav-links">
         <a href="#showcase">Visual Showcase</a>
         <a href="#quickstart">Quickstart &amp; Examples</a>
-        <a href="#explorer">Skill Explorer (98)</a>
+        <a href="#explorer">Skill Explorer (102)</a>
         <a href="#docs-hub">Documentation Hub</a>
         <a href="usermanual/README.md">User Manual</a>
         <a href="https://github.com/bsommers/swe-skills-2">GitHub</a>
@@ -635,7 +635,7 @@
         Distilled from real-world incidents across 20+ production repositories.
       </p>
       <div class="hero-actions">
-        <a href="#explorer" class="btn btn-primary">Explore All 98 Skills</a>
+        <a href="#explorer" class="btn btn-primary">Explore All 102 Skills</a>
         <a href="#showcase" class="btn btn-secondary">View Graphic Examples</a>
         <a href="usermanual/README.md" class="btn btn-secondary">Read 7-Chapter User Manual</a>
       </div>
@@ -644,7 +644,7 @@
     <!-- Telemetry Strip -->
     <section class="telemetry-grid">
       <div class="stat-card">
-        <div class="stat-value">98</div>
+        <div class="stat-value">102</div>
         <div class="stat-label">Verified Engineering Skills</div>
       </div>
       <div class="stat-card">
@@ -684,7 +684,7 @@
           </div>
           <div class="showcase-meta">
             <p class="showcase-caption">
-              <strong>5-Tier Runtime Governance Architecture:</strong> Multi-harness adapters, stdlib lifecycle hooks (<code>context_guard.py</code>, <code>model_router.py</code>), <code>/eng</code> task sizer, 98-skill taxonomy, and subagent log isolation.
+              <strong>5-Tier Runtime Governance Architecture:</strong> Multi-harness adapters, stdlib lifecycle hooks (<code>context_guard.py</code>, <code>model_router.py</code>), <code>/eng</code> task sizer, 102-skill taxonomy, and subagent log isolation.
             </p>
             <div class="format-links">
               <a class="format-pill" href="assets/examples/architecture-overview.svg">Vector SVG</a>
@@ -783,7 +783,7 @@
         <div class="recipe-card">
           <div>
             <div class="recipe-title">1. Multi-Harness Install &amp; Profiles</div>
-            <p class="recipe-desc">Install all 98 skills across Claude Code, Antigravity, and Cursor, or mount a focused profile to save ~85% prompt tokens.</p>
+            <p class="recipe-desc">Install all 102 skills across Claude Code, Antigravity, and Cursor, or mount a focused profile to save ~85% prompt tokens.</p>
           </div>
           <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">Copy</button>scripts/install.sh --all
 scripts/install.sh --claude --profile core
@@ -819,7 +819,7 @@ python3 -m unittest discover tests -q</div>
       <div class="section-head">
         <div>
           <span class="section-tag">INTERACTIVE CATALOG</span>
-          <h2 class="section-title">Skill &amp; Shortcut Explorer (<span id="visible-count">98</span> / 98)</h2>
+          <h2 class="section-title">Skill &amp; Shortcut Explorer (<span id="visible-count">102</span> / 102)</h2>
         </div>
       </div>
 
@@ -828,11 +828,11 @@ python3 -m unittest discover tests -q</div>
           type="search"
           id="skill-search"
           class="search-input"
-          placeholder="Search 98 skills by name, trigger keyword, or /eng shortcut..."
+          placeholder="Search 102 skills by name, trigger keyword, or /eng shortcut..."
           oninput="filterSkills()"
         />
         <div class="filter-tabs">
-          <button class="filter-btn active" data-cat="all" onclick="setCategory('all', this)">All (98)</button>
+          <button class="filter-btn active" data-cat="all" onclick="setCategory('all', this)">All (102)</button>
           <button class="filter-btn" data-cat="entry" onclick="setCategory('entry', this)">Entry</button>
           <button class="filter-btn" data-cat="plan" onclick="setCategory('plan', this)">Frame &amp; Plan</button>
           <button class="filter-btn" data-cat="arch" onclick="setCategory('arch', this)">Architecture</button>
@@ -930,6 +930,19 @@ python3 -m unittest discover tests -q</div>
           </div>
         </div>
         <p class="skill-desc">Use when reviewing a diff or unfamiliar code for writes outside the project or runtime directory, shell-rc or ssh or cron or service edits, permissions and temp files, path traversal and symlinks, process spawning, unsafe or FFI code, local servers and tokens, deserialization, terminal-escape injection, or secrets in logs and argv.</p>
+        <div class="skill-footer">
+          <div class="sc-wrap"><span class="sc-none">Router auto-selects</span></div>
+        </div>
+      </article>
+      <article class="skill-card" data-category="build" data-search="bootstrapping-new-repos use when taking one or more new repositories from an empty directory to published github repos complete with layout, community hygiene, brand logos, svg/png diagrams, docs, github pages, verified initial commit, and cross-linked companion readmes. ">
+        <div class="skill-card-head">
+          <img src="assets/icons/icon-build.svg" alt="Build, AI &amp; Security" class="skill-cat-icon" width="28" height="28" />
+          <div class="skill-title-wrap">
+            <h3 class="skill-name"><code>bootstrapping-new-repos</code></h3>
+            <span class="skill-cat-tag" style="border-color:#00e5ff;color:#00e5ff">Build, AI &amp; Security</span>
+          </div>
+        </div>
+        <p class="skill-desc">Use when taking one or more new repositories from an empty directory to published GitHub repos complete with layout, community hygiene, brand logos, SVG/PNG diagrams, docs, GitHub Pages, verified initial commit, and cross-linked companion READMEs.</p>
         <div class="skill-footer">
           <div class="sc-wrap"><span class="sc-none">Router auto-selects</span></div>
         </div>
@@ -1129,7 +1142,7 @@ python3 -m unittest discover tests -q</div>
           <div class="sc-wrap"><span class="sc-pill">/eng arch</span></div>
         </div>
       </article>
-      <article class="skill-card" data-category="sustain" data-search="committing-and-releasing-cleanly use when about to commit, push, tag a version, or cut a release; when a working tree mixes unrelated changes; or when unsure whether an action is safe to run without asking. commit">
+      <article class="skill-card" data-category="sustain" data-search="committing-and-releasing-cleanly use when starting a change branch, delivering a pull request through merge, about to commit, push, tag a version, or cut a release; when a working tree mixes unrelated changes; or when unsure whether an action is safe to run without asking. commit">
         <div class="skill-card-head">
           <img src="assets/icons/icon-sustain.svg" alt="Collaborate, Docs &amp; Release" class="skill-cat-icon" width="28" height="28" />
           <div class="skill-title-wrap">
@@ -1137,7 +1150,7 @@ python3 -m unittest discover tests -q</div>
             <span class="skill-cat-tag" style="border-color:#38bdf8;color:#38bdf8">Collaborate, Docs &amp; Release</span>
           </div>
         </div>
-        <p class="skill-desc">Use when about to commit, push, tag a version, or cut a release; when a working tree mixes unrelated changes; or when unsure whether an action is safe to run without asking.</p>
+        <p class="skill-desc">Use when starting a change branch, delivering a pull request through merge, about to commit, push, tag a version, or cut a release; when a working tree mixes unrelated changes; or when unsure whether an action is safe to run without asking.</p>
         <div class="skill-footer">
           <div class="sc-wrap"><span class="sc-pill">/eng commit</span></div>
         </div>
@@ -1519,6 +1532,19 @@ python3 -m unittest discover tests -q</div>
           <div class="sc-wrap"><span class="sc-pill">/eng coverage</span></div>
         </div>
       </article>
+      <article class="skill-card" data-category="plan" data-search="introspecting-live-agent-sessions use when monitoring live or recent coding-agent session logs incrementally to extract sanitized tool workflows and failure-to-fix patterns into candidate skill stubs without duplicating work or leaking secrets. ">
+        <div class="skill-card-head">
+          <img src="assets/icons/icon-plan.svg" alt="Frame, Plan &amp; FinOps" class="skill-cat-icon" width="28" height="28" />
+          <div class="skill-title-wrap">
+            <h3 class="skill-name"><code>introspecting-live-agent-sessions</code></h3>
+            <span class="skill-cat-tag" style="border-color:#00e5ff;color:#00e5ff">Frame, Plan &amp; FinOps</span>
+          </div>
+        </div>
+        <p class="skill-desc">Use when monitoring live or recent coding-agent session logs incrementally to extract sanitized tool workflows and failure-to-fix patterns into candidate skill stubs without duplicating work or leaking secrets.</p>
+        <div class="skill-footer">
+          <div class="sc-wrap"><span class="sc-none">Router auto-selects</span></div>
+        </div>
+      </article>
       <article class="skill-card" data-category="sustain" data-search="keeping-docs-in-sync use when a change alters commands, flags, behavior, capabilities, counts, or architecture that documentation describes; before committing feature work; or when docs, rendered graphics, or github pages contain numbers or examples that may have drifted. ">
         <div class="skill-card-head">
           <img src="assets/icons/icon-sustain.svg" alt="Collaborate, Docs &amp; Release" class="skill-cat-icon" width="28" height="28" />
@@ -1619,6 +1645,19 @@ python3 -m unittest discover tests -q</div>
           </div>
         </div>
         <p class="skill-desc">Use when files or functions are growing large, before adding a feature to an already big module, when an agent&#x27;s edits keep breaking unrelated things, or when planning where new code should live.</p>
+        <div class="skill-footer">
+          <div class="sc-wrap"><span class="sc-none">Router auto-selects</span></div>
+        </div>
+      </article>
+      <article class="skill-card" data-category="plan" data-search="materializing-chat-exports use when converting heterogeneous ai chat or session exports (jsonl transcripts, json conversation dumps, or markdown chat logs) into a normalized, redacted, tool-ready directory with provenance hashes. ">
+        <div class="skill-card-head">
+          <img src="assets/icons/icon-plan.svg" alt="Frame, Plan &amp; FinOps" class="skill-cat-icon" width="28" height="28" />
+          <div class="skill-title-wrap">
+            <h3 class="skill-name"><code>materializing-chat-exports</code></h3>
+            <span class="skill-cat-tag" style="border-color:#00e5ff;color:#00e5ff">Frame, Plan &amp; FinOps</span>
+          </div>
+        </div>
+        <p class="skill-desc">Use when converting heterogeneous AI chat or session exports (JSONL transcripts, JSON conversation dumps, or Markdown chat logs) into a normalized, redacted, tool-ready directory with provenance hashes.</p>
         <div class="skill-footer">
           <div class="sc-wrap"><span class="sc-none">Router auto-selects</span></div>
         </div>
@@ -2180,7 +2219,7 @@ python3 -m unittest discover tests -q</div>
   </main>
 
   <footer>
-    <p>swe-skills v0.21.0 • 98 Evidence-Derived Engineering Skills • Apache-2.0 License</p>
+    <p>swe-skills v0.21.0 • 102 Evidence-Derived Engineering Skills • Apache-2.0 License</p>
   </footer>
 
   <script>

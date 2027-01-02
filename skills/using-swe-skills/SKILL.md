@@ -68,9 +68,7 @@ Unsure? `right-sizing-process`.
 | browser QA plan with recorded evidence | `driving-browsers-for-qa` |
 | check a whole web UI, no test plan | `sweeping-web-uis` |
 | build a content forge or factory | `building-software-forges` |
-| turn a session into rules or a skill | `abstracting-lessons-from-sessions` |
-| watch live sessions | `introspecting-live-agent-sessions` |
-| normalize exports | `materializing-chat-exports` |
+| session lessons, live log watch, chat exports | `abstracting-lessons-from-sessions`, `introspecting-live-agent-sessions`, `materializing-chat-exports` |
 | check a front end's dist/ before it ships | `checking-web-builds` |
 | untested code hides bugs | `hunting-silent-failures` |
 | QA shipped code: tests that try to break it | `writing-adversarial-qa-tests` |
