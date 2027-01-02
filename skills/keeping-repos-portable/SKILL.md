@@ -18,6 +18,7 @@ A repo should work from a fresh clone on another machine, in CI, and in a contai
    REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
    ```
    Python: `Path(__file__).resolve().parent`.
+   - Derive CLI `argparse` path defaults from `Path(__file__).resolve().parents[N]` (never machine-local strings), and serialize repo-relative POSIX paths in generated JSON indexes and manifests.
 3. **Env override with a relative fallback** for anything outside the repo:
    `SIBLING_DIR="${SIBLING_DIR:-$REPO_ROOT/../sibling}"`.
 4. **Shebangs:** `#!/usr/bin/env bash`, `#!/usr/bin/env python3`.
@@ -49,3 +50,4 @@ Also run a **clean-clone** test in a container or temp dir. For full pre-release
 - Committing `.env` values instead of `.env.example`.
 - "Works on my machine" env state: cached data, stale venvs, untracked outputs.
 - Renaming a package after paths were hardcoded elsewhere.
+- Hardcoding absolute paths in CLI `argparse` defaults or generated JSON manifests/indexes.

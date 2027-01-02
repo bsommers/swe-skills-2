@@ -38,6 +38,7 @@ Subagents buy parallelism and fresh context; they cost tokens and can conflict. 
 15. **One shared brief for a cast.** When several agents share rules (write scopes, safety, finding format, where builds run), write them once in a file every agent reads first, and keep each prompt to that agent's role and full task. Rules retyped into every prompt drift apart.
 16. **File channels for parallel agents.** In a shared directory outside the repo, give each agent an append-only log it writes as it works, an inbox for steering, and an empty done marker it creates last. Work survives an agent that stops early, and you watch sizes and markers, not transcripts (`coordinating-agent-swarms`).
 17. **Roster and time budget.** Name the agents in a roster file and wait on the roster, never on a count, so a late joiner is not missed. Give every agent a time budget with the write-up inside it. A whole review-and-test cast: `running-review-and-qa-swarms`.
+18. **Bound verify commands and watch stalls.** Wrap subagent test and verification commands in explicit wall-clock timeouts (for example `timeout 60 <cmd>`) so one hung runner cannot wedge a batch. Inspect any dependency-wait stalls (e.g., `waiting_for_dependents`) exceeding 3 minutes rather than waiting silently.
 
 ## Dispatch template
 
@@ -60,3 +61,4 @@ Report: status · files changed · verify output · blockers (≤10 lines)
 - Accepting "all tests pass" without seeing the output.
 - Using subagent review as a rubber stamp by including the executor's justification.
 - Waiting for "all six agents" after a seventh was added.
+- Leaving subagent test commands unbounded or ignoring dependency-wait stalls (e.g., `waiting_for_dependents`) past 3 minutes.

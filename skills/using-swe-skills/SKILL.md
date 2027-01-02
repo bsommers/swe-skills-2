@@ -30,7 +30,7 @@ Unsure? `right-sizing-process`.
 | pick language, library, runtime | `choosing-tools-and-substrates` |
 | discover local tools, VMs, and analyzers | `using-local-tool-registry` |
 | save plan/build helpers; repo index; siblings | `capturing-reusable-tooling` |
-| test an iterative tool or skill change against matched cases | `testing-workflow-improvements` |
+| test iterative tool/skill changes on matched cases | `testing-workflow-improvements` |
 | subagent or unattended run in sandbox | `running-agents-in-sandboxes` |
 | structure multi-stage system | `designing-layered-pipelines` |
 | swappable backends/drivers | `designing-plugin-contracts` |
@@ -43,6 +43,7 @@ Unsure? `right-sizing-process`.
 | unattended LLM/agent loop | `building-unattended-agent-loops` |
 | feed LLM output into a decision | `grounding-ai-outputs` |
 | start a new repo | `scaffolding-new-projects` |
+| turn chat/design exports into offline repos | `materializing-chat-exports` |
 | GitHub CoC/CONTRIBUTING, protection, hygiene | `establishing-github-hygiene` |
 | create, split, or curate GitHub repos | `curating-github-repos` |
 | write a CLI or script | `building-small-cli-tools` |
@@ -81,7 +82,7 @@ Unsure? `right-sizing-process`.
 | audit in depth | `running-multi-lens-audits` |
 | review + test codebase with parallel agent swarm | `running-review-and-qa-swarms`, `coordinating-agent-swarms` |
 | review repo, grade, A+ milestones | `reviewing-repo-health`, `planning-grade-a-uplift` |
-| check docs/plans vs code and each other | `auditing-doc-alignment` |
+| check docs/plans vs code | `auditing-doc-alignment` |
 | one workflow across harnesses | `routing-work-across-harnesses` |
 | run unattended for hours; no prompts | `supervising-autonomous-sessions`, `running-standing-order-loops` |
 | pause, resume, hand off | `handing-off-sessions` |
@@ -105,14 +106,14 @@ Unsure? `right-sizing-process`.
 | select/switch models; save tokens | `adaptive-model-routing` |
 | bugs or findings as issues | `drafting-issue-reports` |
 | turn issues or branch into PR | `writing-pull-requests` |
-| branch, commit, push, PR review, merge, tag | `committing-and-releasing-cleanly` |
+| branch, commit, push, review, merge PR, tag | `committing-and-releasing-cleanly` |
 | full release prep: map, audit, docs, tests | `preparing-full-releases` |
 | SemVer, changelog, publish release | `release` |
 | build, package, upload binaries | `building-release-binaries` |
 
 ## Companion packs
 
-`companions.json` lists optional packs (security-skills, typesafe-ai). On trigger match without `detect`, offer once with pinned install command; run only on explicit yes. If detected, route to it. No is final for this session.
+`companions.json` lists optional packs (security-skills, typesafe-ai). When triggers match and `detect` is absent, offer once with its pinned install command; run only on explicit yes. If detected, route to it. No is final this session.
 
 ## Rules
 
