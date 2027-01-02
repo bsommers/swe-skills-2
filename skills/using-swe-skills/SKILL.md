@@ -11,8 +11,8 @@ Load **1–3** matching skills. Use `eng` (`/eng <task>`) for shortcuts.
 
 | Scale | Signals | Process |
 |---|---|---|
-| **Tool** | single purpose, one user, ≤ 1 day | 3-line intent, stdlib, happy + failure test |
-| **App** | multiple modules, state or UI, days | intent brief, verified tasks, layers |
+| **Tool** | 1 purpose, 1 user, ≤ 1 day | 3-line intent, stdlib, smoke + fail test |
+| **App** | multi-module, state/UI, days | intent brief, verified tasks, layers |
 | **System** | services, agents, or repos; unattended | contracts, ADRs, budgets, audits, checkpoints |
 
 Unsure? `right-sizing-process`.
@@ -42,7 +42,7 @@ Unsure? `right-sizing-process`.
 | build ETL, DAGs, graph loads | `designing-data-pipelines` |
 | unattended LLM/agent loop | `building-unattended-agent-loops` |
 | feed LLM output into a decision | `grounding-ai-outputs` |
-| start a new repo | `scaffolding-new-projects` |
+| start a new repo | `scaffolding-new-projects`, `bootstrapping-new-repos` |
 | make a repo agent-ready | `preparing-repos-for-agents` |
 | GitHub CoC/CONTRIBUTING, protection, hygiene | `establishing-github-hygiene` |
 | create, split, or curate GitHub repos | `curating-github-repos` |
@@ -69,6 +69,8 @@ Unsure? `right-sizing-process`.
 | check a whole web UI, no test plan | `sweeping-web-uis` |
 | build a content forge or factory | `building-software-forges` |
 | turn a session into rules or a skill | `abstracting-lessons-from-sessions` |
+| watch live sessions | `introspecting-live-agent-sessions` |
+| normalize exports | `materializing-chat-exports` |
 | check a front end's dist/ before it ships | `checking-web-builds` |
 | untested code hides bugs | `hunting-silent-failures` |
 | QA shipped code: tests that try to break it | `writing-adversarial-qa-tests` |
@@ -118,8 +120,8 @@ Unsure? `right-sizing-process`.
 ## Rules
 
 - Announce loaded skills and why in one line.
-- **Bounded active set:** ≤3 skills in context (each replays tokens every turn).
-- **Phase-transition eviction:** plan → build → ship: keep only active-phase skills (`compacting-context-safely`).
+- **Bounded active set:** ≤3 skills (replayed every turn).
+- **Phase eviction:** keep only active-phase skills (`compacting-context-safely`).
 - Missing from `~/.claude/skills/`? Read `skills/<skill-name>/SKILL.md` directly.
 - Skip steps that cost more than the risk they remove.
 - Default to **git and GitHub** (`gh`) unless the project uses another host.

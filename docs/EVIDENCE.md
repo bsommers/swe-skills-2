@@ -48,6 +48,7 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `building-unattended-agent-loops` | `ai-model-learning` guardrails, progress-detection plan (284k-token trial), sandbox constraints |
 | `grounding-ai-outputs` | `oscal-xdr` (no LLM in audit path); `product-owner` grounding; `synth` blinded export and canaries |
 | `scaffolding-new-projects` | `clif2OntoLogic` bootstrap (upstream repos cloned into ignored `input/`, plan saved in-repo); recurring empty-dir and unrun-quickstart issues |
+| `bootstrapping-new-repos` | end-to-end bootstrap workflow synthesized from `scaffolding-new-projects`, `establishing-github-hygiene`, `designing-logos-and-icons`, `rendering-graphic-examples`, `building-github-pages-sites`, and `curating-github-repos` so new single- and multi-repo launches ship with verified layout, community files, dual SVG/PNG visuals, docs, GitHub Pages, published remotes, and cross-linked companion READMEs |
 | `preparing-repos-for-agents` | done by hand first in a TypeScript service whose clean checkout failed its own gate, then tried on a Rust scanner and an empty repo. The trials found: a test command that found no tests, a repeated section on the second run, and, while tracing defenses, a scanner that followed links out of the scanned folder |
 | `building-small-cli-tools` | `greener-noise` (CLI+GUI parity, validation), `floppy-music` (DSL, `--list`), `OntoLogic` (clean exit codes) |
 | `building-installers-and-onboarding` | `climah` (`climah init` post-init workflow gap where users lacked in-tool next-step breadcrumbs and bootstrap guidance); `swe-skills` multi-scope `scripts/install.sh` (user home, global, custom project/prefix targets) |
@@ -75,6 +76,8 @@ Skills were distilled from the standards, specs, audits, changelogs, fix-commit 
 | `driving-browsers-for-qa` | Generalized dashboard QA observations and a synthetic [replay sequence](../skills/driving-browsers-for-qa/references/dashboard-freshness.md) for independent producer clocks, aliases and stale rows. |
 | `building-software-forges` | one music forge built start to finish, compared with two game forges, a factory-line project and an audio pipeline by the same owner; rules, sources and counts are in the `forge-guidance` repo |
 | `abstracting-lessons-from-sessions` | the study that produced `forge-guidance`; its timeline tool first missed every request typed while the agent was working, which is why it reads queued messages |
+| `introspecting-live-agent-sessions` | incremental local session watcher (`session_watcher.py`) turning recurring agent workflows and failure-fix loops into redacted draft skills |
+| `materializing-chat-exports` | normalizing heterogeneous JSONL/JSON/Markdown chat exports with SHA-256 provenance and redaction |
 | `sweeping-web-uis` | a themeable media-player UI whose scripted demo passed while its selected rows failed WCAG contrast in 3 of 10 themes; a button label that did not match its visible text; probe scripts left in a temp folder |
 | `checking-web-builds` | the same app: an optional visualizer chunk that must stay out of the first load, and a build with no check on what it shipped |
 | `hunting-silent-failures` | `uitoolbox` QA review (four P0 silent bugs) |
