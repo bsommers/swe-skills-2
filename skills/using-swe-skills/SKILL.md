@@ -42,7 +42,7 @@ Unsure? `right-sizing-process`.
 | build ETL, DAGs, graph loads | `designing-data-pipelines` |
 | unattended LLM/agent loop | `building-unattended-agent-loops` |
 | feed LLM output into a decision | `grounding-ai-outputs` |
-| start a new repo | `scaffolding-new-projects` |
+| start a new repo | `scaffolding-new-projects`, `bootstrapping-new-repos` |
 | turn chat/design exports into offline repos | `materializing-chat-exports` |
 | GitHub CoC/CONTRIBUTING, protection, hygiene | `establishing-github-hygiene` |
 | create, split, or curate GitHub repos | `curating-github-repos` |
